@@ -383,7 +383,7 @@
         "tax dependant",
         "death benefit tax dependant"
       ],
-      "a": "A spouse or former spouse, children under 18, an interdependent, or a financial dependant at the date of death. {{adult-children-tax:Adult children are usually not tax dependants.}}",
+      "a": "A spouse or former spouse, children under 18, an interdependent, or a financial dependant at the date of death. Adult children count only if they were financially dependent on the member.",
       "sources": [
         {
           "doc": "flexi",
@@ -392,6 +392,16 @@
       ],
       "see": [
         "death-tax-lump"
+      ],
+      "ato": [
+        {
+          "doc": "ato-death",
+          "quote": "For tax purposes, you are a dependant of the deceased if, at the time of their death you were:"
+        },
+        {
+          "doc": "ato-death",
+          "quote": "Children over 18 years old must be financially dependent on the deceased to be considered a dependant."
+        }
       ]
     },
     {
@@ -407,6 +417,12 @@
         {
           "doc": "flexi",
           "quote": "Before any benefit can be paid to a person with whom you had an interdependency relationship, the Trustee requires a statutory declaration"
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-death",
+          "quote": "An interdependency relationship exists between 2 people if all the following conditions are met:"
         }
       ]
     },
@@ -443,6 +459,20 @@
         {
           "doc": "hsw",
           "quote": "up to 17% tax is withheld on any taxed element, and 32% on any untaxed element"
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "If you are a dependant of the deceased, you don't need to pay tax on the taxable component of a death benefit if you receive it as a lump sum."
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "taxed element – maximum of 15% plus Medicare levy"
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "untaxed element – maximum of 30% plus Medicare levy."
         }
       ]
     },

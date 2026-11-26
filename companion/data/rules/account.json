@@ -222,6 +222,12 @@
           "doc": "hsw",
           "quote": "you have not electronically accessed details about your superannuation account within the last 12 months"
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-held",
+          "quote": "lost members whose account balance is less than $6,000"
+        }
       ]
     },
     {
@@ -245,6 +251,16 @@
       "ages": [
         65,
         100
+      ],
+      "ato": [
+        {
+          "doc": "ato-held",
+          "quote": "aged 65 years or over, haven't made a contribution for the past 2 years and who the fund has been unable to contact for 5 years"
+        },
+        {
+          "doc": "ato-held",
+          "quote": "former temporary Australian residents, after 6 months of leaving Australia or their visa having expired or cancelled"
+        }
       ]
     },
     {

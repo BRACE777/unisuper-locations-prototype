@@ -52,7 +52,7 @@ npm run companion:test      # search, dates and drawdown tests
 npm run companion:workbook-check   # recalculates the workbook in Excel and checks 21 scenarios
 ```
 
-Needs Node 20+, `pdftotext` (Poppler), Python with `openpyxl`, and Excel for the workbook check.
+Needs Node 20+, `pdftotext` (Poppler), Python with `openpyxl` (and `pdfplumber` for `tools/pds-sections.py`), and Excel for the workbook check.
 
 ## What is checked automatically
 
@@ -70,7 +70,9 @@ Needs Node 20+, `pdftotext` (Poppler), Python with `openpyxl`, and Excel for the
 | `glossary.json` | Acronyms and member phrasing used to expand searches | Hand |
 | `timeframes.json` | 39 timeframes from the PDS, with wording to say | Hand |
 | `explainers.json` | 22 concepts, each in three levels (simple, standard, detailed) made of steps, options, tables, examples and notes, with links | Hand |
-| `web-excerpts.json` | UniSuper website wording (Retirement Bonus page), supplementary to the PDS | Hand, from a browser visit |
+| `ato-excerpts.json` | ATO wording (27 pages), supplementary to the PDS, with each page's QC number and the heading each excerpt sits under | Hand from browser visits; QC, dates and headings by `tools/apply-ato-check.mjs` |
+| `web-excerpts.json` | UniSuper website wording (Retirement Bonus, Flexi Pension withdrawals), supplementary to the PDS, with `where` (the heading, panel or footnote holding each excerpt) | Hand, from a browser visit |
+| `pds-sections.json` | The PDS heading each quote sits under, found from the PDF fonts | `tools/pds-sections.py` |
 | `forms-extra.json` | Directions, requirements and keywords added to each form | Hand |
 | `forms.json` | Generated from the public forms page plus `forms-extra.json` | `tools/fetch-forms.mjs` |
 | `form-pages.json` | Text of the 41 PDF forms, one entry per page, with each form's printed issue date. Git-ignored, like `pages.json` | `tools/fetch-form-pdfs.mjs` |
@@ -95,10 +97,11 @@ Local-only files, never committed: `glossary.local.json` (team shorthand), `time
 1. `npm run companion:sources`. It warns if an issue date or file changed.
 2. `npm run companion:check`. Any quote that no longer appears word for word is listed: update the card and its figures.
 3. Update `rates.json` for changed figures, then rebuild and run the tests.
+4. `python companion/tools/pds-sections.py` to refresh the heading shown next to each page number.
 
 ## Assumptions
 
-Anything the companion assumes rather than takes straight from the PDS has a **red dotted underline**. Hover over it (or tab to it) to see what's assumed, what the PDS actually says, and how to be sure. The footer link lists all 21. They live in `data/assumptions.json`; in text, mark the words that rely on one as `{{assumption-id:the words}}`. A test fails if a marker names an unknown assumption or an assumption is never shown. In the Excel workbook, labels that rely on an assumption are red, with the details in a cell comment, and listed on the Assumptions sheet.
+Anything the companion assumes rather than takes straight from the PDS has a **red dotted underline**. Hover over it (or tab to it) to see what's assumed, what the PDS actually says, and how to be sure. The footer link lists all 27 (five were settled by ATO wording on 27 Nov 2026: the spouse offset taper, compassionate grounds examples, adult children as tax dependants, what changes the transfer balance account, and what makes up each tax component). They live in `data/assumptions.json`; in text, mark the words that rely on one as `{{assumption-id:the words}}`. A test fails if a marker names an unknown assumption or an assumption is never shown. In the Excel workbook, labels that rely on an assumption are red, with the details in a cell comment, and listed on the Assumptions sheet.
 
 ## Checklists
 
@@ -132,9 +135,21 @@ The built page is committed in `site/` and published by the repository's GitHub 
 
 ## ATO sources (supplementary)
 
-The UniSuper PDS is the primary source for every card. 24 rule cards and 3 timeframes also show an **ATO · supplementary** block with the relevant ATO page, its "last updated" date and the sentence that backs the rule up (for example the co-contribution age limit of 71, which the PDS doesn't mention). The build refuses a card that cites the ATO as its main source.
+The UniSuper PDS is the primary source for every card. 43 rule cards, 5 explainers, 3 timeframes, the hardship checklist and 25 calculator figures also show an **ATO · supplementary** block with the sentence from the ATO that backs them up (for example the co-contribution age limit of 71, which the PDS doesn't mention). The build refuses a card that cites the ATO as its main source.
 
-ato.gov.au refuses automated downloads, so the ATO wording was copied from ordinary browser visits into `data/ato-excerpts.json` (15 pages, read 13 Nov 2026). Every ATO quote on a card is checked against that file. The same applies to UniSuper's public website: `data/web-excerpts.json` holds the Retirement Bonus page wording (rate, $14,700 lifetime cap, clawback), shown as "UniSuper website · supplementary" under the PDS source. To refresh: open each page listed there, compare, and update the excerpt, `updated` and `retrieved`.
+**Each link opens at the quoted sentence, highlighted.** ATO links carry a text fragment (`#:~:text=first six words,last four words`, made by `tools/lib/fragment.mjs`), which Chrome, Edge, Safari 16.1+ and Firefox 131+ follow; other browsers just open the page. Under the link, **Under:** names the heading (and sub-heading) the sentence sits in, so it can be found by eye too, and the line shows the page's QC number, the ATO's own fixed reference for the page, which finds it on ato.gov.au even if the address changes. The heading's id is stored too, but isn't used in the link when there's a sentence: the ATO site's own scrolling to a heading cancels the highlight. **Copy answer and source** lists each supplementary page as `ATO: page › heading <link>` (or `UniSuper website:` / `UniSuper form:`).
+
+PDS sources do the same within the PDF: the link opens at the page, and **Under:** gives the heading the quote sits under (from `data/pds-sections.json`), which is also in copied notes. PDF viewers can't jump to a sentence, so the heading is how to find it on the page.
+
+ato.gov.au refuses automated downloads, so the ATO wording was copied from ordinary browser visits into `data/ato-excerpts.json` (27 pages), and is re-checked the same way:
+
+1. `node companion/tools/make-ato-check.mjs` writes `dist/ato-check.js`.
+2. Open any page on www.ato.gov.au, open the browser console (F12), paste it in and press Enter. It reads each quoted page as the browser normally would and checks that every excerpt is still there, that every link's words are on the page exactly as written (apostrophes included) and land on the right sentence (not an earlier one with the same opening words), and records each page's QC number and "Last updated" date and the heading above each excerpt.
+3. Save what it prints (it's also on the clipboard) as a `.json` file and run `node companion/tools/apply-ato-check.mjs <file>`. It updates the QC numbers, dates and headings, and lists anything that needs fixing by hand.
+
+Last checked 27 Nov 2026: all 27 pages and 92 links passed.
+
+The same applies to UniSuper's public website: `data/web-excerpts.json` holds the Retirement Bonus and Flexi Pension withdrawal wording, shown as "UniSuper website · supplementary" under the PDS source. That site loads its text after the page opens and keeps much of it in collapsed panels, so links can't jump to a sentence; **Look under:** names the heading, FAQ panel or footnote instead (for example "FAQs › How do you count my 12 months and which accounts count?"). To refresh: open each page listed there, compare, and update the excerpt, `where` and `retrieved`.
 
 The 41 PDF forms are a third supplementary source. `tools/fetch-form-pdfs.mjs` downloads them into `sources/forms/` (git-ignored) and extracts their text into `data/form-pages.json`, so a card can quote a form by page, shown as "UniSuper form · supplementary" with the form's issue date. `check-data` finds each quote word for word, like a PDS quote. Timeframes stated only in a form (hardship processing, rollovers in and out, third party authority) have `kind: 'form'`. Form cards list what the form itself says under its requirements, with the form's own words as the source (`form_quotes` in `forms-extra.json`). Where a form and the PDS disagree (rollovers out: four a year on the form, eight in How super works), the card shows both and underlines it. Form text isn't shipped in the page; the "PDS text" search stays PDS-only.
 

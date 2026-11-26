@@ -60,7 +60,8 @@ var CompanionCalcs = (function () {
     return out;
   }
 
-  // Spouse contribution tax offset: 18% of up to $3,000, reducing as the spouse's income goes from $37,000 to $40,000.
+  // Spouse contribution tax offset: 18% of the lesser of the contribution and $3,000 minus the spouse's income over
+  // $37,000 (the ATO's own formula), so it reaches nil at $40,000.
   function spouseAmount(spouseIncome, contribution, r) {
     var limit = r.spouse_offset_max / 0.18, room = Math.max(0, limit - Math.max(0, spouseIncome - r.spouse_offset_income));
     return 0.18 * Math.max(0, Math.min(limit, contribution, room));
@@ -68,7 +69,7 @@ var CompanionCalcs = (function () {
   function spouseOffset(input, rates) {
     var r = R(rates), inc = num(input.spouseIncome), c = num(input.contribution);
     var out = { offset: Math.round(spouseAmount(inc, c, r) * 100) / 100, limit: r.spouse_offset_max / 0.18, max: r.spouse_offset_max,
-      from: r.spouse_offset_income, to: r.spouse_offset_cutout, assumed: ['offset-taper'], curve: [] };
+      from: r.spouse_offset_income, to: r.spouse_offset_cutout, assumed: [], curve: [] };
     var forC = c > 0 ? c : out.limit;
     for (var x = 34000; x <= 41000; x += 100) out.curve.push([x, spouseAmount(x, forC, r)]);
     return out;

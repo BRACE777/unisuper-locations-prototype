@@ -415,8 +415,8 @@
             "rows": [
               [
                 "Money moved into a Retirement Phase pension, a TTR pension when it converts, and the Retirement Bonus",
-                "{{tbc-debits:Lump sum withdrawals from a retirement pension}}",
-                "{{tbc-debits:Investment growth or losses, and regular pension payments}}"
+                "Lump sum withdrawals from a retirement pension",
+                "Investment growth or losses, and regular pension payments"
               ]
             ]
           }
@@ -436,8 +436,8 @@
             "rows": [
               [
                 "Money moved into a Retirement Phase pension, a TTR pension when it converts, and the Retirement Bonus",
-                "{{tbc-debits:Lump sum withdrawals from a retirement pension}}",
-                "{{tbc-debits:Investment growth or losses, and regular pension payments}}"
+                "Lump sum withdrawals from a retirement pension",
+                "Investment growth or losses, and regular pension payments"
               ]
             ]
           }
@@ -472,6 +472,20 @@
       },
       "terms": [
         "transfer balance cap"
+      ],
+      "also": [
+        {
+          "doc": "ato-tba",
+          "quote": "debited when you commute or remove money from retirement phase."
+        },
+        {
+          "doc": "ato-tba",
+          "quote": "If investment earnings on your retirement phase account results in its balance exceeding your personal transfer balance cap, you won’t exceed your cap."
+        },
+        {
+          "doc": "ato-tba",
+          "quote": "If the amount in your retirement phase account goes down over time, you can’t top it up if you've already used all of your personal cap space."
+        }
       ]
     },
     {
@@ -1421,7 +1435,7 @@
       "topic": "Access and tax",
       "title": "Taxable and tax-free components",
       "simple": [
-        "Your super has two components: {{component-sources:tax-free (mostly your after-tax contributions) and taxable (pre-tax contributions and earnings)}}.",
+        "Your super has two components: tax-free (mostly your after-tax contributions) and taxable (pre-tax contributions and earnings).",
         "Every withdrawal takes from both in the same proportion. You can't choose.",
         "From 60, withdrawals are tax-free, so the components mainly matter under 60 and for death benefits."
       ],
@@ -1430,7 +1444,7 @@
           "table": {
             "head": [
               "Component",
-              "{{component-sources:Mostly made up of}}"
+              "Mostly made up of"
             ],
             "rows": [
               [
@@ -1482,6 +1496,20 @@
         "taxable component",
         "tax-free component",
         "taxable and tax-free"
+      ],
+      "also": [
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "Tax-free withdrawals are generally from your non-concessional (after-tax) contributions, including personal contributions you made from your after-tax income, unless you were allowed a tax deduction for them."
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "contributions and related investment earnings on which your fund has paid tax (at the rate of 15%) forms the 'taxed element' of your taxable super"
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "You can't choose to withdraw only from the tax-free component of your super account unless the total amount of your account is tax-free."
+        }
       ]
     },
     {
@@ -1550,7 +1578,7 @@
         },
         "Only dependants or the legal personal representative can be nominated.",
         {
-          "note": "Who counts as a dependant for tax is narrower: {{adult-children-tax:adult children usually aren't}}, so a lump sum to them may be taxed."
+          "note": "Who counts as a dependant for tax is narrower: adult children count only if they were financially dependent, so a lump sum to them may be taxed."
         }
       ],
       "links": [
@@ -1581,6 +1609,12 @@
       "aliases": [
         "types of beneficiary",
         "binding vs non binding"
+      ],
+      "also": [
+        {
+          "doc": "ato-death",
+          "quote": "Children over 18 years old must be financially dependent on the deceased to be considered a dependant."
+        }
       ]
     },
     {

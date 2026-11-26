@@ -206,6 +206,71 @@ test('data: ATO sources are supplementary only', () => {
   assert.ok(data.rules.filter((r) => r.ato && r.ato.length).length >= 20, 'expected ATO links on at least 20 cards');
 });
 
+test('sources: ATO links open at the quoted words, under the heading they sit in', async () => {
+  const { textFragment } = await import(new URL('tools/lib/fragment.mjs', root));
+  // Short quotes whole; longer ones by first six and last four words; '-' and ',' escaped.
+  assert.equal(textFragment('From 1 July 2026, the cap is $32,500.'), 'From%201%20July%202026%2C%20the%20cap%20is%20%2432%2C500.');
+  assert.equal(textFragment('one two three four five six seven eight nine ten eleven'), 'one%20two%20three%20four%20five%20six,eight%20nine%20ten%20eleven');
+  assert.ok(textFragment('non-concessional').includes('non%2Dconcessional'));
+
+  const kinds = Object.fromEntries(data.sources.map((d) => [d.id, d.kind]));
+  const supp = [];
+  const walk = (n) => {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (!n || typeof n !== 'object') return;
+    if (typeof n.doc === 'string' && typeof n.quote === 'string' && kinds[n.doc] !== 'pds' && kinds[n.doc] !== 'form') supp.push(n);
+    Object.values(n).forEach(walk);
+  };
+  walk([data.rules, data.explainers, data.procedures, data.timeframes, data.rates]);
+  const ato = supp.filter((s) => kinds[s.doc] === 'ato');
+  assert.ok(ato.length > 80, 'expected ATO quotes across cards, explainers, checklists and rates');
+  for (const s of ato) {
+    assert.ok(s.frag && s.anchor && s.section, `${s.doc} "${s.quote.slice(0, 50)}" has no sentence link or heading`);
+    assert.ok(s.anchor.startsWith('ato-'), `${s.doc}: unexpected anchor ${s.anchor}`);
+    // Page summaries ("How to…", "Eligibility criteria…") were swapped for the rule pages themselves.
+    assert.ok(!/^(How to access|When you can access super early|Eligibility criteria|How much you can access|How to deal with)/.test(s.quote), `${s.doc} quotes a page summary`);
+  }
+  assert.ok(data.sources.filter((d) => d.kind === 'ato').every((d) => /^QC\d+$/.test(d.qc)), 'every ATO page has its QC number');
+  for (const s of supp.filter((x) => kinds[x.doc] === 'web')) assert.ok(s.where, `${s.doc} "${s.quote.slice(0, 50)}" has no location on the page`);
+
+  const app = loadApp();
+  const run = (code) => vm.runInContext(code, app, { timeout: 3000 });
+  app.item = data.rules.find((r) => r.id === 'carry-forward');
+  const html = run('api.RENDER.rule(item)');
+  assert.ok(html.includes('concessional-contributions-cap#:~:text=You%20can%20carry%20forward'), 'carry-forward links to its sentence');
+  assert.ok(html.includes('Under: Carry forward unused contribution cap amounts'));
+  assert.ok(html.includes('QC 19749'));
+  // Copied notes label each supplementary page by kind, with the link that opens at the sentence.
+  const copy = html.match(/data-copy="([^"]*)"/)[1].replace(/&#10;|\n/g, '\n');
+  assert.ok(/See also:\s+ATO: Concessional contributions cap › Carry forward unused contribution cap amounts https:\/\/www\.ato\.gov\.au\/\S+:~:text=/.test(copy), 'copy text names the ATO page and section');
+  assert.ok(!copy.includes('(ATO)'));
+  app.item = data.rules.find((r) => r.id === 'hardship');
+  const hard = run('api.RENDER.rule(item)');
+  assert.ok(hard.includes('UniSuper form · supplementary') && hard.includes('ATO · supplementary'));
+  app.item = data.timeframes.find((t) => t.id === 'pension-lump-sum');
+  assert.ok(run('api.RENDER.timeframe(item)').includes('Look under: Currently retired? Withdrawing from your Flexi Pension is easy › Eligibility'));
+  app.item = data.procedures.find((p) => p.id === 'hardship');
+  const proc = run('api.procedureView(item)');
+  assert.ok(proc.includes('Open on ato.gov.au') && proc.includes('preventing foreclosure or forced sale of your home.'));
+
+  // PDS quotes name the heading they sit under (tools/pds-sections.py), on the card and in copied notes.
+  const pds = [];
+  const walkPds = (n) => {
+    if (Array.isArray(n)) return n.forEach(walkPds);
+    if (!n || typeof n !== 'object') return;
+    if (typeof n.doc === 'string' && typeof n.quote === 'string' && kinds[n.doc] === 'pds') pds.push(n);
+    Object.values(n).forEach(walkPds);
+  };
+  walkPds([data.rules, data.explainers, data.procedures, data.timeframes, data.rates]);
+  assert.ok(pds.filter((s) => s.section).length / pds.length > 0.9, 'most PDS quotes have a section heading');
+  const nom = pds.find((s) => s.quote.startsWith('you can make a separate binding nomination for each account'));
+  assert.equal(nom.section, 'Nominating your beneficiaries › Binding death benefit nominations');
+  app.item = data.rules.find((r) => r.sources.some((s) => s === nom || s.quote === nom.quote));
+  const card = run('api.RENDER.rule(item)');
+  assert.ok(card.includes('Under: Nominating your beneficiaries › Binding death benefit nominations'));
+  assert.ok(card.includes('under &quot;Nominating your beneficiaries › Binding death benefit nominations&quot;') || card.includes('under "Nominating your beneficiaries'), 'copied source names the heading');
+});
+
 const TODAY = new Date(2026, 10, 13);
 const member = (n) => data.members.find((m) => m.number === n);
 const has = (n, re) => M.insights(member(n), data.rates, TODAY).some((i) => re.test(strip(i.text)));

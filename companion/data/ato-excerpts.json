@@ -1,5 +1,5 @@
 {
-  "note": "Supplementary ATO material. The UniSuper PDS stays the primary source for every card; these excerpts back it up or add context. ato.gov.au refuses automated downloads, so each page was opened in an ordinary browser visit and the relevant sentences were copied here word for word. check-data.mjs verifies every 'ato' quote on a card against these excerpts. To refresh: open the page, compare, update 'excerpts', 'updated' and 'retrieved'.",
+  "note": "Supplementary ATO material. The UniSuper PDS stays the primary source for every card; these excerpts back it up or add context. ato.gov.au refuses automated downloads, so each page was opened in an ordinary browser visit and the relevant sentences were copied here word for word. check-data.mjs verifies every 'ato' quote on a card against these excerpts. 'qc' is the ATO's own fixed reference for the page; 'anchors' gives the id of the heading each excerpt sits under and 'sections' that heading's wording, so links open at the right section and highlight the sentence. To refresh: run `node tools/make-ato-check.mjs`, paste dist/ato-check.js into the browser console on any ato.gov.au page, save what it prints as a .json file and run `node tools/apply-ato-check.mjs <file>`.",
   "retrieved": "2026-11-13",
   "pages": [
     {
@@ -11,13 +11,37 @@
         "From 1 July 2026, the concessional contributions cap is $32,500.",
         "Contributions count towards a cap in the year your super fund receives them.",
         "You can carry forward unused cap amounts from up to 5 previous financial years, including when you were not a member of a super fund.",
-        "Your available carry-forward contribution amounts are shown on ATO online services External Link (select Super, Information, then Carry forward concessional contributions).",
+        "a total super balance of less than $500,000 at 30 June of the previous financial year",
+        "Your available carry-forward contribution amounts are shown on ATO online services",
         "You can withdraw up to 85% of your ECC from your super fund to pay your income tax liability.",
         "Unused cap amounts are available for 5 years and expire after this.",
         "The oldest available unused cap amounts are carried forward first.",
         "Unused concessional cap amounts are applied automatically once you exceed the cap in any year.",
         "Any ECC not released from your super fund counts towards your non-concessional contributions cap."
-      ]
+      ],
+      "qc": "QC19749",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "From 1 July 2026, the concessional contributions cap is $32,500.": "ato-Abouttheconcessionalcontributionscap",
+        "Contributions count towards a cap in the year your super fund receives them.": "ato-Keepingtrackofyourconcessionalcontributions",
+        "You can carry forward unused cap amounts from up to 5 previous financial years, including when you were not a member of a super fund.": "ato-Carryforwardunusedcontributioncapamounts",
+        "a total super balance of less than $500,000 at 30 June of the previous financial year": "ato-Carryforwardunusedcontributioncapamounts",
+        "Your available carry-forward contribution amounts are shown on ATO online services": "ato-Carryforwardunusedcontributioncapamounts",
+        "You can withdraw up to 85% of your ECC from your super fund to pay your income tax liability.": "ato-Ifyouexceedyourconcessionalcontributionscap",
+        "Unused cap amounts are available for 5 years and expire after this.": "ato-Carryforwardunusedcontributioncapamounts",
+        "The oldest available unused cap amounts are carried forward first.": "ato-Carryforwardunusedcontributioncapamounts",
+        "Unused concessional cap amounts are applied automatically once you exceed the cap in any year.": "ato-Carryforwardunusedcontributioncapamounts",
+        "Any ECC not released from your super fund counts towards your non-concessional contributions cap.": "ato-Ifyouexceedyourconcessionalcontributionscap"
+      },
+      "subsections": {
+        "You can withdraw up to 85% of your ECC from your super fund to pay your income tax liability.": "Releasing excess concessional contributions from your fund"
+      },
+      "sections": {
+        "ato-Abouttheconcessionalcontributionscap": "About the concessional contributions cap",
+        "ato-Keepingtrackofyourconcessionalcontributions": "Keeping track of your concessional contributions",
+        "ato-Carryforwardunusedcontributioncapamounts": "Carry forward unused contribution cap amounts",
+        "ato-Ifyouexceedyourconcessionalcontributionscap": "If you exceed your concessional contributions cap"
+      }
     },
     {
       "id": "ato-ncc",
@@ -28,8 +52,30 @@
         "From 1 July 2026, the non-concessional contributions cap is $130,000. This is now reviewed annually to remain in line with average weekly ordinary time earnings (AWOTE). If you contribute more, you may have to pay extra tax.",
         "If your total super balance is equal to or more than the general transfer balance cap ($1.7 million from 2021–22, $1.9 million from 2023–24, $2 million from 2025–26, $2.1 million from 2026-27) at the end of the previous financial year, your non-concessional contributions cap is nil ($0) for the current financial year.",
         "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.",
-        "This allows you to bring forward the equivalent of 1 or 2 years of your annual cap from future years. This means you can make contributions up to 2 or 3 times the annual cap amount in the first year of the bring-forward period."
-      ]
+        "This allows you to bring forward the equivalent of 1 or 2 years of your annual cap from future years. This means you can make contributions up to 2 or 3 times the annual cap amount in the first year of the bring-forward period.",
+        "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.",
+        "a non-refundable tax offset of 15% of the associated earnings."
+      ],
+      "qc": "QC73087",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "From 1 July 2026, the non-concessional contributions cap is $130,000. This is now reviewed annually to remain in line with average weekly ordinary time earnings (AWOTE). If you contribute more, you may have to pay extra tax.": "ato-Aboutthenonconcessionalcontributionscap",
+        "If your total super balance is equal to or more than the general transfer balance cap ($1.7 million from 2021–22, $1.9 million from 2023–24, $2 million from 2025–26, $2.1 million from 2026-27) at the end of the previous financial year, your non-concessional contributions cap is nil ($0) for the current financial year.": "ato-Aboutthenonconcessionalcontributionscap",
+        "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.": "ato-Bringforwardarrangement",
+        "This allows you to bring forward the equivalent of 1 or 2 years of your annual cap from future years. This means you can make contributions up to 2 or 3 times the annual cap amount in the first year of the bring-forward period.": "ato-Bringforwardarrangement",
+        "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.": "ato-Exceedingyournonconcessionalcontributionscap",
+        "a non-refundable tax offset of 15% of the associated earnings.": "ato-Exceedingyournonconcessionalcontributionscap"
+      },
+      "subsections": {
+        "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.": "Age eligibility",
+        "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.": "Option 1 – release the excess from your super funds",
+        "a non-refundable tax offset of 15% of the associated earnings.": "Option 1 – release the excess from your super funds"
+      },
+      "sections": {
+        "ato-Aboutthenonconcessionalcontributionscap": "About the non-concessional contributions cap",
+        "ato-Bringforwardarrangement": "Bring-forward arrangement",
+        "ato-Exceedingyournonconcessionalcontributionscap": "Exceeding your non-concessional contributions cap"
+      }
     },
     {
       "id": "ato-div293",
@@ -39,7 +85,197 @@
       "excerpts": [
         "Division 293 tax is an additional tax on super contributions, reducing the tax concession for individuals whose combined income and concessional contributions for Division 293 purposes is more than $250,000.",
         "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less."
-      ]
+      ],
+      "qc": "QC36272",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "Division 293 tax is an additional tax on super contributions, reducing the tax concession for individuals whose combined income and concessional contributions for Division 293 purposes is more than $250,000.": "ato-AboutDivision293tax",
+        "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less.": "ato-AboutDivision293tax"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-AboutDivision293tax": "About Division 293 tax"
+      }
+    },
+    {
+      "id": "ato-div296",
+      "title": "Division 296 tax on large super balances",
+      "updated": "3 November 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/caps-limits-and-tax-on-super-contributions/division-296-tax/division-296-tax-on-large-super-balances",
+      "excerpts": [
+        "From 1 July 2026, Division 296 tax will reduce the tax concessions available to individuals through their super.",
+        "Division 296 tax applies at a rate of an additional 15% to your taxable super earnings.",
+        "For the 2026–27 income year, the LSBT is $3 million and the VLSBT is $10 million."
+      ],
+      "qc": "QC107622",
+      "anchors": {
+        "From 1 July 2026, Division 296 tax will reduce the tax concessions available to individuals through their super.": "ato-AboutDivision296tax",
+        "Division 296 tax applies at a rate of an additional 15% to your taxable super earnings.": "ato-AboutDivision296tax",
+        "For the 2026–27 income year, the LSBT is $3 million and the VLSBT is $10 million.": "ato-AboutDivision296tax"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-AboutDivision296tax": "About Division 296 tax"
+      }
+    },
+    {
+      "id": "ato-personal",
+      "title": "Personal super contributions",
+      "updated": "23 May 2024",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/how-to-save-more-in-your-super/personal-super-contributions",
+      "excerpts": [
+        "If you claim a tax deduction for them, they're concessional contributions and are effectively from your pre-tax income. They are taxed in the fund at a rate of 15%.",
+        "To claim a deduction for your personal super contributions, you must give your super fund a notice in the approved form and get an acknowledgment from the fund.",
+        "The personal super contributions you claim as a deduction will count towards your concessional contributions cap.",
+        "the day you lodge your income tax return for the income year in which the contribution was made",
+        "your fund still holds the contribution",
+        "your fund has not started paying a super income stream using any of the contribution"
+      ],
+      "qc": "QC23225",
+      "anchors": {
+        "If you claim a tax deduction for them, they're concessional contributions and are effectively from your pre-tax income. They are taxed in the fund at a rate of 15%.": "ato-Whatarepersonalsupercontributions",
+        "To claim a deduction for your personal super contributions, you must give your super fund a notice in the approved form and get an acknowledgment from the fund.": "ato-Claimingdeductionsforpersonalsupercontributions",
+        "The personal super contributions you claim as a deduction will count towards your concessional contributions cap.": "ato-Claimingdeductionsforpersonalsupercontributions",
+        "the day you lodge your income tax return for the income year in which the contribution was made": "ato-Claimingdeductionsforpersonalsupercontributions",
+        "your fund still holds the contribution": "ato-Claimingdeductionsforpersonalsupercontributions",
+        "your fund has not started paying a super income stream using any of the contribution": "ato-Claimingdeductionsforpersonalsupercontributions"
+      },
+      "subsections": {
+        "the day you lodge your income tax return for the income year in which the contribution was made": "Eligibility to claim a deduction",
+        "your fund still holds the contribution": "How to claim a deduction",
+        "your fund has not started paying a super income stream using any of the contribution": "How to claim a deduction"
+      },
+      "sections": {
+        "ato-Whatarepersonalsupercontributions": "What are personal super contributions?",
+        "ato-Claimingdeductionsforpersonalsupercontributions": "Claiming deductions for personal super contributions"
+      }
+    },
+    {
+      "id": "ato-restrictions",
+      "title": "Restrictions on voluntary contributions",
+      "updated": "24 July 2025",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/caps-limits-and-tax-on-super-contributions/restrictions-on-voluntary-contributions",
+      "excerpts": [
+        "If you're under 75 years of age your fund can accept all types of contributions.",
+        "If you're 67 to 74 years old, you will be required to meet the work test or work test exemption in order to claim a deduction for a personal superannuation contribution.",
+        "If you're 75 years or older, your fund can always accept compulsory employer contributions and downsizer contributions.",
+        "In the 28 days after the end of the month in which you turn 75 years old, your fund can accept the following types of voluntary contributions:"
+      ],
+      "qc": "QC73089",
+      "anchors": {
+        "If you're under 75 years of age your fund can accept all types of contributions.": "ato-202223financialyearandlater",
+        "If you're 67 to 74 years old, you will be required to meet the work test or work test exemption in order to claim a deduction for a personal superannuation contribution.": "ato-202223financialyearandlater",
+        "If you're 75 years or older, your fund can always accept compulsory employer contributions and downsizer contributions.": "ato-202223financialyearandlater",
+        "In the 28 days after the end of the month in which you turn 75 years old, your fund can accept the following types of voluntary contributions:": "ato-202223financialyearandlater"
+      },
+      "subsections": {
+        "If you're under 75 years of age your fund can accept all types of contributions.": "Aged under 75 years",
+        "If you're 67 to 74 years old, you will be required to meet the work test or work test exemption in order to claim a deduction for a personal superannuation contribution.": "Aged under 75 years",
+        "If you're 75 years or older, your fund can always accept compulsory employer contributions and downsizer contributions.": "Aged 75 years or older",
+        "In the 28 days after the end of the month in which you turn 75 years old, your fund can accept the following types of voluntary contributions:": "Aged 75 years or older"
+      },
+      "sections": {
+        "ato-202223financialyearandlater": "2022–23 financial year and later"
+      }
+    },
+    {
+      "id": "ato-salary",
+      "title": "Salary sacrificing super",
+      "updated": "21 April 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/how-to-save-more-in-your-super/salary-sacrificing-super",
+      "excerpts": [
+        "mean you exceed your concessional (before-tax) contributions cap, which limits the amount that can be contributed to your super fund that is taxed at the concessional rate of 15%",
+        "be subject to Division 293 tax, which applies in respect of your concessional contributions when your combined income and concessional super contributions for Division 293 purposes is more than $250,000."
+      ],
+      "qc": "QC23227",
+      "anchors": {
+        "mean you exceed your concessional (before-tax) contributions cap, which limits the amount that can be contributed to your super fund that is taxed at the concessional rate of 15%": "ato-Salarysacrificelimitations",
+        "be subject to Division 293 tax, which applies in respect of your concessional contributions when your combined income and concessional super contributions for Division 293 purposes is more than $250,000.": "ato-Salarysacrificelimitations"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Salarysacrificelimitations": "Salary sacrifice limitations"
+      }
+    },
+    {
+      "id": "ato-covid",
+      "title": "Re-contributing COVID-19 early release super withdrawals",
+      "updated": "2 August 2023",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/how-to-save-more-in-your-super/re-contributing-covid-19-early-release-super-withdrawals",
+      "excerpts": [
+        "you re-contribute the amounts to your fund from 1 July 2021 to 30 June 2030",
+        "you're not claiming a deduction in your income tax return for amounts you re-contribute",
+        "you give your fund the approved form notifying it of the re-contribution at the time or before it is made."
+      ],
+      "qc": "QC66702",
+      "anchors": {
+        "you re-contribute the amounts to your fund from 1 July 2021 to 30 June 2030": "ato-Eligibility",
+        "you're not claiming a deduction in your income tax return for amounts you re-contribute": "ato-Eligibility",
+        "you give your fund the approved form notifying it of the re-contribution at the time or before it is made.": "ato-Eligibility"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Eligibility": "Eligibility"
+      }
+    },
+    {
+      "id": "ato-choice",
+      "title": "Choosing a super fund",
+      "updated": "27 June 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/choosing-a-super-fund",
+      "excerpts": [
+        "If you're eligible to choose a fund, your employer must give you a Superannuation standard choice form or advise you to get it directly online.",
+        "If you don’t choose a super fund, or you're not eligible to choose one, your employer must pay super to your existing super fund (called a stapled super fund).",
+        "employed under an enterprise agreement or another formal agreement such as workplace determination, made on or after 1 January 2021"
+      ],
+      "qc": "QC50360",
+      "anchors": {
+        "If you're eligible to choose a fund, your employer must give you a Superannuation standard choice form or advise you to get it directly online.": "ato-Howtotellyouremployerwhatsuperfundyouvechosen",
+        "If you don’t choose a super fund, or you're not eligible to choose one, your employer must pay super to your existing super fund (called a stapled super fund).": "ato-Howtotellyouremployerwhatsuperfundyouvechosen",
+        "employed under an enterprise agreement or another formal agreement such as workplace determination, made on or after 1 January 2021": "ato-Whocanchooseasuperfund"
+      },
+      "subsections": {
+        "employed under an enterprise agreement or another formal agreement such as workplace determination, made on or after 1 January 2021": "Employees and contractors"
+      },
+      "sections": {
+        "ato-Howtotellyouremployerwhatsuperfundyouvechosen": "How to tell your employer what super fund you've chosen",
+        "ato-Whocanchooseasuperfund": "Who can choose a super fund?"
+      }
+    },
+    {
+      "id": "ato-held",
+      "title": "ATO-held super",
+      "updated": "11 May 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/keeping-track-of-your-super/ato-held-super",
+      "excerpts": [
+        "Super funds must report and pay lost or unclaimed super benefits to us for account holders who are:",
+        "aged 65 years or over, haven't made a contribution for the past 2 years and who the fund has been unable to contact for 5 years",
+        "former temporary Australian residents, after 6 months of leaving Australia or their visa having expired or cancelled",
+        "lost members whose account balance is less than $6,000"
+      ],
+      "qc": "QC25544",
+      "anchors": {
+        "Super funds must report and pay lost or unclaimed super benefits to us for account holders who are:": "ato-WhereATOheldsupercomesfrom",
+        "aged 65 years or over, haven't made a contribution for the past 2 years and who the fund has been unable to contact for 5 years": "ato-WhereATOheldsupercomesfrom",
+        "former temporary Australian residents, after 6 months of leaving Australia or their visa having expired or cancelled": "ato-WhereATOheldsupercomesfrom",
+        "lost members whose account balance is less than $6,000": "ato-WhereATOheldsupercomesfrom"
+      },
+      "subsections": {
+        "Super funds must report and pay lost or unclaimed super benefits to us for account holders who are:": "Unclaimed super money received from super funds",
+        "aged 65 years or over, haven't made a contribution for the past 2 years and who the fund has been unable to contact for 5 years": "Unclaimed super money received from super funds",
+        "former temporary Australian residents, after 6 months of leaving Australia or their visa having expired or cancelled": "Unclaimed super money received from super funds",
+        "lost members whose account balance is less than $6,000": "Unclaimed super money received from super funds"
+      },
+      "sections": {
+        "ato-WhereATOheldsupercomesfrom": "Where ATO-held super comes from"
+      }
     },
     {
       "id": "ato-tbc",
@@ -49,7 +285,64 @@
       "excerpts": [
         "The transfer balance cap applies from 1 July 2017. It is a limit on the total amount of superannuation that can be transferred into the retirement phase.",
         "You can make transfers into the retirement phase as long as you remain below the transfer balance cap."
-      ]
+      ],
+      "qc": "QC18123",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "The transfer balance cap applies from 1 July 2017. It is a limit on the total amount of superannuation that can be transferred into the retirement phase.": "ato-Aboutthetransferbalancecap",
+        "You can make transfers into the retirement phase as long as you remain below the transfer balance cap.": "ato-Aboutthetransferbalancecap"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Aboutthetransferbalancecap": "About the transfer balance cap"
+      }
+    },
+    {
+      "id": "ato-tba",
+      "title": "Transfer balance account",
+      "updated": "18 June 2025",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/retirement-withdrawal-lump-sum-or-income-stream/transfer-balance-account",
+      "excerpts": [
+        "credited when you transfer money into a retirement phase account (normally this is when a new retirement phase account is created) or your transition to retirement income stream moves into retirement phase",
+        "debited when you commute or remove money from retirement phase.",
+        "commute the excess into a lump sum payment or back into accumulation phase",
+        "pay tax on the notional earnings related to the excess.",
+        "If investment earnings on your retirement phase account results in its balance exceeding your personal transfer balance cap, you won’t exceed your cap.",
+        "If the amount in your retirement phase account goes down over time, you can’t top it up if you've already used all of your personal cap space."
+      ],
+      "qc": "QC54354",
+      "anchors": {
+        "credited when you transfer money into a retirement phase account (normally this is when a new retirement phase account is created) or your transition to retirement income stream moves into retirement phase": "ato-Yourtransferbalanceaccount",
+        "debited when you commute or remove money from retirement phase.": "ato-Yourtransferbalanceaccount",
+        "commute the excess into a lump sum payment or back into accumulation phase": "ato-Exceedingyourpersonaltransferbalancecap",
+        "pay tax on the notional earnings related to the excess.": "ato-Exceedingyourpersonaltransferbalancecap",
+        "If investment earnings on your retirement phase account results in its balance exceeding your personal transfer balance cap, you won’t exceed your cap.": "ato-Exceedingyourpersonaltransferbalancecap",
+        "If the amount in your retirement phase account goes down over time, you can’t top it up if you've already used all of your personal cap space.": "ato-Exceedingyourpersonaltransferbalancecap"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Yourtransferbalanceaccount": "Your transfer balance account",
+        "ato-Exceedingyourpersonaltransferbalancecap": "Exceeding your personal transfer balance cap"
+      }
+    },
+    {
+      "id": "ato-tbc-personal",
+      "title": "Calculating your personal transfer balance cap",
+      "updated": "31 March 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/retirement-withdrawal-lump-sum-or-income-stream/calculating-your-personal-transfer-balance-cap",
+      "excerpts": [
+        "The general transfer balance cap is increased (indexed) in line with the consumer price index in $100,000 increments."
+      ],
+      "qc": "QC60627",
+      "anchors": {
+        "The general transfer balance cap is increased (indexed) in line with the consumer price index in $100,000 increments.": "ato-Yourpersonaltransferbalancecap"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Yourpersonaltransferbalancecap": "Your personal transfer balance cap"
+      }
     },
     {
       "id": "ato-payments",
@@ -62,7 +355,100 @@
         "Superannuation and annuity providers calculate the minimum annual payment required as at 1 July each year, based on the account balance of the member or annuitant.",
         "As the pension commenced on 1 January 2020, the required minimum amount is calculated proportionately from the commencement day to the end of the financial year:",
         "From 1 July 2026, the low rate cap is $260,000."
-      ]
+      ],
+      "qc": "QC18123",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "A minimum amount must be paid each year from pensions or annuities that started on or after 1 July 2007.": "ato-Minimumannualpaymentsforsuperincomestreams",
+        "This reduction has not been extended for the 2023–24 income year and onwards.": "ato-Minimumannualpaymentsforsuperincomestreams",
+        "Superannuation and annuity providers calculate the minimum annual payment required as at 1 July each year, based on the account balance of the member or annuitant.": "ato-Minimumannualpaymentsforsuperincomestreams",
+        "As the pension commenced on 1 January 2020, the required minimum amount is calculated proportionately from the commencement day to the end of the financial year:": "ato-Minimumannualpaymentsforsuperincomestreams",
+        "From 1 July 2026, the low rate cap is $260,000.": "ato-Lowratecapamount"
+      },
+      "subsections": {
+        "This reduction has not been extended for the 2023–24 income year and onwards.": "Temporarily reducing superannuation minimum payment amounts",
+        "Superannuation and annuity providers calculate the minimum annual payment required as at 1 July each year, based on the account balance of the member or annuitant.": "Temporarily reducing superannuation minimum payment amounts",
+        "As the pension commenced on 1 January 2020, the required minimum amount is calculated proportionately from the commencement day to the end of the financial year:": "Superannuation pensions and annuities that have already commenced"
+      },
+      "sections": {
+        "ato-Minimumannualpaymentsforsuperincomestreams": "Minimum annual payments for super income streams",
+        "ato-Lowratecapamount": "Low rate cap amount"
+      }
+    },
+    {
+      "id": "ato-tax-benefits",
+      "title": "Tax on super benefits",
+      "updated": "2 August 2023",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/tax-on-super-benefits",
+      "excerpts": [
+        "Tax-free withdrawals are generally from your non-concessional (after-tax) contributions, including personal contributions you made from your after-tax income, unless you were allowed a tax deduction for them.",
+        "contributions and related investment earnings on which your fund has paid tax (at the rate of 15%) forms the 'taxed element' of your taxable super",
+        "When you make a withdrawal, your fund calculates the components of the withdrawal based on the proportion of components that make up the total value of your super account.",
+        "You can't choose to withdraw only from the tax-free component of your super account unless the total amount of your account is tax-free.",
+        "Where you are receiving an account-based pension, you don't pay tax on the taxed element or tax-free component after you turn 60 years old.",
+        "You don’t pay tax on the tax-free component of your super where you:",
+        "withdraw it as a lump sum",
+        "If you are a dependant of the deceased, you don't need to pay tax on the taxable component of a death benefit if you receive it as a lump sum.",
+        "taxed element – maximum of 15% plus Medicare levy",
+        "untaxed element – maximum of 30% plus Medicare levy."
+      ],
+      "qc": "QC23237",
+      "anchors": {
+        "Tax-free withdrawals are generally from your non-concessional (after-tax) contributions, including personal contributions you made from your after-tax income, unless you were allowed a tax deduction for them.": "ato-Taxfreeandtaxablesuper",
+        "contributions and related investment earnings on which your fund has paid tax (at the rate of 15%) forms the 'taxed element' of your taxable super": "ato-Taxfreeandtaxablesuper",
+        "When you make a withdrawal, your fund calculates the components of the withdrawal based on the proportion of components that make up the total value of your super account.": "ato-Taxfreeandtaxablesuper",
+        "You can't choose to withdraw only from the tax-free component of your super account unless the total amount of your account is tax-free.": "ato-Taxfreeandtaxablesuper",
+        "Where you are receiving an account-based pension, you don't pay tax on the taxed element or tax-free component after you turn 60 years old.": "ato-Youre60yearsoldorolderorreceivingadeathbenefitreversionarycappeddefinedbenefitincomestream",
+        "You don’t pay tax on the tax-free component of your super where you:": "ato-Youreunderyourpreservationage",
+        "withdraw it as a lump sum": "ato-Youreunderyourpreservationage",
+        "If you are a dependant of the deceased, you don't need to pay tax on the taxable component of a death benefit if you receive it as a lump sum.": "ato-Taxonsuperdeathbenefits",
+        "taxed element – maximum of 15% plus Medicare levy": "ato-Taxonsuperdeathbenefits",
+        "untaxed element – maximum of 30% plus Medicare levy.": "ato-Taxonsuperdeathbenefits"
+      },
+      "subsections": {
+        "Tax-free withdrawals are generally from your non-concessional (after-tax) contributions, including personal contributions you made from your after-tax income, unless you were allowed a tax deduction for them.": "Why some super is tax-free and some taxable",
+        "contributions and related investment earnings on which your fund has paid tax (at the rate of 15%) forms the 'taxed element' of your taxable super": "Why some super is tax-free and some taxable",
+        "When you make a withdrawal, your fund calculates the components of the withdrawal based on the proportion of components that make up the total value of your super account.": "Why some super is tax-free and some taxable",
+        "You can't choose to withdraw only from the tax-free component of your super account unless the total amount of your account is tax-free.": "Why some super is tax-free and some taxable",
+        "You don’t pay tax on the tax-free component of your super where you:": "Tax on withdrawals of tax-free component",
+        "withdraw it as a lump sum": "Tax on withdrawals of tax-free component"
+      },
+      "sections": {
+        "ato-Taxfreeandtaxablesuper": "Tax-free and taxable super",
+        "ato-Youre60yearsoldorolderorreceivingadeathbenefitreversionarycappeddefinedbenefitincomestream": "You're 60 years old or older, or receiving a death benefit (reversionary) capped defined benefit income stream",
+        "ato-Youreunderyourpreservationage": "You're under your preservation age",
+        "ato-Taxonsuperdeathbenefits": "Tax on super death benefits"
+      }
+    },
+    {
+      "id": "ato-death",
+      "title": "Superannuation death benefits",
+      "updated": "10 July 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/superannuation-death-benefits",
+      "excerpts": [
+        "someone who is not a dependant, it must be paid as a lump sum.",
+        "An interdependency relationship exists between 2 people if all the following conditions are met:",
+        "For tax purposes, you are a dependant of the deceased if, at the time of their death you were:",
+        "Children over 18 years old must be financially dependent on the deceased to be considered a dependant."
+      ],
+      "qc": "QC44997",
+      "anchors": {
+        "someone who is not a dependant, it must be paid as a lump sum.": "ato-Paymentmethods",
+        "An interdependency relationship exists between 2 people if all the following conditions are met:": "ato-Whoisadependant",
+        "For tax purposes, you are a dependant of the deceased if, at the time of their death you were:": "ato-Whoisadependant",
+        "Children over 18 years old must be financially dependent on the deceased to be considered a dependant.": "ato-Whoisadependant"
+      },
+      "subsections": {
+        "An interdependency relationship exists between 2 people if all the following conditions are met:": "Dependant under superannuation law",
+        "For tax purposes, you are a dependant of the deceased if, at the time of their death you were:": "Dependant under tax law",
+        "Children over 18 years old must be financially dependent on the deceased to be considered a dependant.": "Dependant under tax law"
+      },
+      "sections": {
+        "ato-Paymentmethods": "Payment methods",
+        "ato-Whoisadependant": "Who is a dependant"
+      }
     },
     {
       "id": "ato-access",
@@ -75,8 +461,140 @@
         "You reach your preservation age, continue working, and start a transition to retirement income stream.",
         "Your preservation age is the age at which you can access your super if you're either retired or you have started a transition to retirement income stream.",
         "Your preservation age depends on when you were born, as shown in this table.",
-        "Your preservation age is not the same as your pension age. Check with Services Australia External Link for the rules about accessing an age pension."
-      ]
+        "Your preservation age is not the same as your pension age."
+      ],
+      "qc": "QC44996",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "You turn 65 years old, even if you're still working.": "ato-Conditionsofsuperrelease",
+        "You reach your preservation age and choose to retire.": "ato-Conditionsofsuperrelease",
+        "You reach your preservation age, continue working, and start a transition to retirement income stream.": "ato-Conditionsofsuperrelease",
+        "Your preservation age is the age at which you can access your super if you're either retired or you have started a transition to retirement income stream.": "ato-Conditionsofsuperrelease",
+        "Your preservation age depends on when you were born, as shown in this table.": "ato-Conditionsofsuperrelease",
+        "Your preservation age is not the same as your pension age.": "ato-Conditionsofsuperrelease"
+      },
+      "subsections": {
+        "Your preservation age is the age at which you can access your super if you're either retired or you have started a transition to retirement income stream.": "Preservation age",
+        "Your preservation age depends on when you were born, as shown in this table.": "Preservation age",
+        "Your preservation age is not the same as your pension age.": "Preservation age"
+      },
+      "sections": {
+        "ato-Conditionsofsuperrelease": "Conditions of super release"
+      }
+    },
+    {
+      "id": "ato-hardship",
+      "title": "Access due to severe financial hardship",
+      "updated": "",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/access-due-to-severe-financial-hardship",
+      "excerpts": [
+        "You have received eligible government income support payments for a continuous period of 26 weeks.",
+        "The minimum amount that can be withdrawn is $1,000 and the maximum is $10,000."
+      ],
+      "qc": "QC107676",
+      "anchors": {
+        "You have received eligible government income support payments for a continuous period of 26 weeks.": "ato-Eligibility",
+        "The minimum amount that can be withdrawn is $1,000 and the maximum is $10,000.": "ato-Eligibility"
+      },
+      "subsections": {
+        "You have received eligible government income support payments for a continuous period of 26 weeks.": "1. Under preservation age",
+        "The minimum amount that can be withdrawn is $1,000 and the maximum is $10,000.": "1. Under preservation age"
+      },
+      "sections": {
+        "ato-Eligibility": "Eligibility"
+      }
+    },
+    {
+      "id": "ato-terminal",
+      "title": "Access due to a terminal medical condition",
+      "updated": "8 July 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/access-due-to-a-terminal-medical-condition",
+      "excerpts": [
+        "Two registered medical practitioners have certified (jointly or separately) that you suffer from an illness or an injury that is likely to result in death within 24 months of the date of the certification.",
+        "At least one of the registered medical practitioners is a specialist practising in an area related your illness or injury."
+      ],
+      "qc": "QC61870",
+      "anchors": {
+        "Two registered medical practitioners have certified (jointly or separately) that you suffer from an illness or an injury that is likely to result in death within 24 months of the date of the certification.": "ato-Eligibility",
+        "At least one of the registered medical practitioners is a specialist practising in an area related your illness or injury.": "ato-Eligibility"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Eligibility": "Eligibility"
+      }
+    },
+    {
+      "id": "ato-compassionate",
+      "title": "Access to super on compassionate grounds – what you need to know",
+      "updated": "20 November 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/access-on-compassionate-grounds/access-on-compassionate-grounds-what-you-need-to-know",
+      "excerpts": [
+        "medical treatment for you or your dependant",
+        "palliative care for you or your dependant's terminal illness",
+        "death, funeral or burial expenses for your dependant",
+        "preventing foreclosure or forced sale of your home."
+      ],
+      "qc": "QC60034",
+      "anchors": {
+        "medical treatment for you or your dependant": "ato-Whenyoucanaccessyoursuper",
+        "palliative care for you or your dependant's terminal illness": "ato-Whenyoucanaccessyoursuper",
+        "death, funeral or burial expenses for your dependant": "ato-Whenyoucanaccessyoursuper",
+        "preventing foreclosure or forced sale of your home.": "ato-Whenyoucanaccessyoursuper"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Whenyoucanaccessyoursuper": "When you can access your super"
+      }
+    },
+    {
+      "id": "ato-fhss",
+      "title": "About FHSS release amounts",
+      "updated": "",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/first-home-super-saver-scheme/about-fhss-release-amounts",
+      "excerpts": [
+        "$15,000 of total contributions made in any single financial year starting on or after 1 July 2017",
+        "$50,000 of total contributions made from 1 July 2017.",
+        "100% of your non-concessional contributions",
+        "85% of your concessional contributions"
+      ],
+      "qc": "QC107681",
+      "anchors": {
+        "$15,000 of total contributions made in any single financial year starting on or after 1 July 2017": "ato-Howmuchyoucanaccess",
+        "$50,000 of total contributions made from 1 July 2017.": "ato-Howmuchyoucanaccess",
+        "100% of your non-concessional contributions": "ato-Howmuchyoucanaccess",
+        "85% of your concessional contributions": "ato-Howmuchyoucanaccess"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Howmuchyoucanaccess": "How much you can access"
+      }
+    },
+    {
+      "id": "ato-dasp",
+      "title": "Departing Australia superannuation payment (DASP)",
+      "updated": "21 April 2026",
+      "retrieved": "2026-11-27",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation/departing-australia-superannuation-payment-dasp",
+      "excerpts": [
+        "your visa has ceased to be in effect (expired or cancelled)",
+        "you have left Australia and you do not hold any other active Australian visa",
+        "it has been 6 months or more since you left Australia"
+      ],
+      "qc": "QC24169",
+      "anchors": {
+        "your visa has ceased to be in effect (expired or cancelled)": "ato-EligibilityforDASP",
+        "you have left Australia and you do not hold any other active Australian visa": "ato-EligibilityforDASP",
+        "it has been 6 months or more since you left Australia": "ato-Locatingyoursuper"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-EligibilityforDASP": "Eligibility for DASP",
+        "ato-Locatingyoursuper": "Locating your super"
+      }
     },
     {
       "id": "ato-cocontrib",
@@ -86,8 +604,29 @@
       "excerpts": [
         "If you're a low or middle-income earner and make personal non-concessional (after-tax) contributions to your super fund, the government may also make a co-contribution up to a maximum of $500.",
         "be less than 71 years old at the end of the financial year",
+        "If your total income is equal to or less than the lower threshold and you make personal non-concessional contributions of $1,000 to your super account, you will receive the maximum co-contribution of $500.",
+        "You won't receive any co-contribution if your income is equal to or greater than the higher threshold.",
         "The minimum co-contribution payment is $20 and the maximum is $500. Payment amounts are rounded up to the nearest multiple of 5 cents."
-      ]
+      ],
+      "qc": "QC17469",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "If you're a low or middle-income earner and make personal non-concessional (after-tax) contributions to your super fund, the government may also make a co-contribution up to a maximum of $500.": "ato-Whatisasupercocontribution",
+        "be less than 71 years old at the end of the financial year": "ato-Eligibility",
+        "If your total income is equal to or less than the lower threshold and you make personal non-concessional contributions of $1,000 to your super account, you will receive the maximum co-contribution of $500.": "ato-Eligibility",
+        "You won't receive any co-contribution if your income is equal to or greater than the higher threshold.": "ato-Eligibility",
+        "The minimum co-contribution payment is $20 and the maximum is $500. Payment amounts are rounded up to the nearest multiple of 5 cents.": "ato-Makingpersonalnonconcessionalsupercontributions"
+      },
+      "subsections": {
+        "If your total income is equal to or less than the lower threshold and you make personal non-concessional contributions of $1,000 to your super account, you will receive the maximum co-contribution of $500.": "Income threshold test",
+        "You won't receive any co-contribution if your income is equal to or greater than the higher threshold.": "Income threshold test",
+        "The minimum co-contribution payment is $20 and the maximum is $500. Payment amounts are rounded up to the nearest multiple of 5 cents.": "Estimating your super co-contribution"
+      },
+      "sections": {
+        "ato-Whatisasupercocontribution": "What is a super co-contribution",
+        "ato-Eligibility": "Eligibility",
+        "ato-Makingpersonalnonconcessionalsupercontributions": "Making personal non-concessional super contributions"
+      }
     },
     {
       "id": "ato-listo",
@@ -97,7 +636,18 @@
       "excerpts": [
         "If you earn up to $37,000 a year, you may be eligible to receive a low income super tax offset (LISTO) payment of up to $500.",
         "The maximum payment you can receive for a financial year is $500 and the minimum is $10 – but if you're eligible for less than $10, we will round this up to $10."
-      ]
+      ],
+      "qc": "QC26138",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "If you earn up to $37,000 a year, you may be eligible to receive a low income super tax offset (LISTO) payment of up to $500.": "ato-Whatisthelowincomesupertaxoffset",
+        "The maximum payment you can receive for a financial year is $500 and the minimum is $10 – but if you're eligible for less than $10, we will round this up to $10.": "ato-EstimatingyourLISTO"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Whatisthelowincomesupertaxoffset": "What is the low income super tax offset?",
+        "ato-EstimatingyourLISTO": "Estimating your LISTO"
+      }
     },
     {
       "id": "ato-offsets",
@@ -106,8 +656,26 @@
       "url": "https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/tax-offsets/superannuation-related-tax-offsets",
       "excerpts": [
         "You may be able to claim a tax offset if you make an eligible super contribution on behalf of your spouse (married or de facto). They need to earn under $40,000 or not work for the income year.",
-        "The tax offset amount reduces when your spouse's income is greater than $37,000. It phases out when your spouse’s income reaches $40,000."
-      ]
+        "The tax offset amount reduces when your spouse's income is greater than $37,000. It phases out when your spouse’s income reaches $40,000.",
+        "The tax offset is calculated as 18% of the lesser of either:",
+        "$3,000 minus the amount your spouse's income exceeds $37,000"
+      ],
+      "qc": "QC72198",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "You may be able to claim a tax offset if you make an eligible super contribution on behalf of your spouse (married or de facto). They need to earn under $40,000 or not work for the income year.": "ato-Taxoffsetforsupercontributionsonbehalfofyourspouse",
+        "The tax offset amount reduces when your spouse's income is greater than $37,000. It phases out when your spouse’s income reaches $40,000.": "ato-Taxoffsetforsupercontributionsonbehalfofyourspouse",
+        "The tax offset is calculated as 18% of the lesser of either:": "ato-Taxoffsetforsupercontributionsonbehalfofyourspouse",
+        "$3,000 minus the amount your spouse's income exceeds $37,000": "ato-Taxoffsetforsupercontributionsonbehalfofyourspouse"
+      },
+      "subsections": {
+        "The tax offset amount reduces when your spouse's income is greater than $37,000. It phases out when your spouse’s income reaches $40,000.": "Income and balance caps and calculations",
+        "The tax offset is calculated as 18% of the lesser of either:": "Income and balance caps and calculations",
+        "$3,000 minus the amount your spouse's income exceeds $37,000": "Income and balance caps and calculations"
+      },
+      "sections": {
+        "ato-Taxoffsetforsupercontributionsonbehalfofyourspouse": "Tax offset for super contributions on behalf of your spouse"
+      }
     },
     {
       "id": "ato-split",
@@ -118,7 +686,22 @@
         "Note: You can only apply once to split contributions made to a particular super fund in a financial year.",
         "You can ask your super fund to transfer to your spouse, up to 85% of a financial year's taxed splittable contributions.",
         "aged between their preservation age and 65 years, and not retired."
-      ]
+      ],
+      "qc": "QC19312",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "Note: You can only apply once to split contributions made to a particular super fund in a financial year.": "ato-Howtodownloadthisform",
+        "You can ask your super fund to transfer to your spouse, up to 85% of a financial year's taxed splittable contributions.": "ato-Howtodownloadthisform",
+        "aged between their preservation age and 65 years, and not retired.": "ato-Howtodownloadthisform"
+      },
+      "subsections": {
+        "Note: You can only apply once to split contributions made to a particular super fund in a financial year.": "Before completing this application",
+        "You can ask your super fund to transfer to your spouse, up to 85% of a financial year's taxed splittable contributions.": "What contributions can be split",
+        "aged between their preservation age and 65 years, and not retired.": "When to apply to split your contributions"
+      },
+      "sections": {
+        "ato-Howtodownloadthisform": "How to download this form"
+      }
     },
     {
       "id": "ato-downsizer",
@@ -129,45 +712,20 @@
         "A downsizer contribution does not count towards contributions caps (concessional or non-concessional).",
         "You contribute within 90 days of receiving the home sale proceeds (usually at settlement) unless you apply for, and we grant you an extension of time.",
         "You can contribute up to $300,000 per eligible person. For couples, each eligible spouse can contribute up to $300,000. The total downsizer contributions made cannot exceed the total proceeds from the home sale."
-      ]
-    },
-    {
-      "id": "ato-early",
-      "title": "Early access to super",
-      "updated": "",
-      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super",
-      "excerpts": [
-        "Your super is for retirement, but you may be able to access it earlier on compassionate and other hardship grounds.",
-        "How to access your super early if you have a terminal medical condition.",
-        "When you can access super early due to severe financial hardship and how to apply."
-      ]
-    },
-    {
-      "id": "ato-compassionate",
-      "title": "Access on compassionate grounds",
-      "updated": "",
-      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/access-on-compassionate-grounds",
-      "excerpts": [
-        "Eligibility criteria, required evidence and what to do before applying to access super on compassionate grounds."
-      ]
-    },
-    {
-      "id": "ato-fhss",
-      "title": "First home super saver scheme",
-      "updated": "",
-      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/early-access-to-super/first-home-super-saver-scheme",
-      "excerpts": [
-        "How much you can access, the maximum release amounts and when you need to request a determination."
-      ]
-    },
-    {
-      "id": "ato-temp",
-      "title": "Temporary residents and superannuation",
-      "updated": "",
-      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation",
-      "excerpts": [
-        "How to deal with superannuation if you are a temporary visa holder."
-      ]
+      ],
+      "qc": "QC54086",
+      "retrieved": "2026-11-27",
+      "anchors": {
+        "A downsizer contribution does not count towards contributions caps (concessional or non-concessional).": "ato-Aboutdownsizercontributions",
+        "You contribute within 90 days of receiving the home sale proceeds (usually at settlement) unless you apply for, and we grant you an extension of time.": "ato-Eligibility",
+        "You can contribute up to $300,000 per eligible person. For couples, each eligible spouse can contribute up to $300,000. The total downsizer contributions made cannot exceed the total proceeds from the home sale.": "ato-Contributionlimit"
+      },
+      "subsections": {},
+      "sections": {
+        "ato-Aboutdownsizercontributions": "About downsizer contributions",
+        "ato-Eligibility": "Eligibility",
+        "ato-Contributionlimit": "Contribution limit"
+      }
     }
   ]
 }

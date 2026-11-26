@@ -1033,6 +1033,16 @@
           "doc": "flexi",
           "quote": "require that reduction be made within 60 days"
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-tba",
+          "quote": "commute the excess into a lump sum payment or back into accumulation phase"
+        },
+        {
+          "doc": "ato-tba",
+          "quote": "pay tax on the notional earnings related to the excess."
+        }
       ]
     },
     {
@@ -1054,6 +1064,12 @@
       "ages": [
         60,
         66
+      ],
+      "ato": [
+        {
+          "doc": "ato-tba",
+          "quote": "your transition to retirement income stream moves into retirement phase"
+        }
       ]
     },
     {
@@ -1071,6 +1087,16 @@
         {
           "doc": "hsw",
           "quote": "over time in line with the Consumer Price Index (CPI) in $100,000 increments"
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-tbc-personal",
+          "quote": "The general transfer balance cap is increased (indexed) in line with the consumer price index in $100,000 increments."
+        },
+        {
+          "doc": "ato-tba",
+          "quote": "If investment earnings on your retirement phase account results in its balance exceeding your personal transfer balance cap, you won’t exceed your cap."
         }
       ]
     },
@@ -1229,6 +1255,12 @@
           "doc": "flexi",
           "quote": "If you're under age 60 you may be eligible for a 15% tax offset if you're receiving a disability super benefit."
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "Where you are receiving an account-based pension, you don't pay tax on the taxed element or tax-free component after you turn 60 years old."
+        }
       ]
     },
     {
@@ -1252,6 +1284,20 @@
       "ages": [
         14,
         59
+      ],
+      "ato": [
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "When you make a withdrawal, your fund calculates the components of the withdrawal based on the proportion of components that make up the total value of your super account."
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "You don’t pay tax on the tax-free component of your super where you:"
+        },
+        {
+          "doc": "ato-tax-benefits",
+          "quote": "withdraw it as a lump sum"
+        }
       ]
     },
     {

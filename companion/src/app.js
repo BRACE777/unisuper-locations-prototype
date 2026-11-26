@@ -88,6 +88,7 @@
     var href = d.url + (s.page ? '#page=' + s.page : '');
     return '<div class="src"><a href="' + esc(href) + '" target="_blank" rel="noopener"><span class="src-doc">' + esc(d.title) + '</span>' +
       '<span class="src-meta">' + esc(issued(s.doc)) + (s.page ? ' · p.' + s.page : '') + ' ↗</span></a>' +
+      (s.section ? '<span class="src-where">Under: ' + esc(s.section) + '</span>' : '') +
       '<q>' + esc(s.label || s.quote) + '</q></div>';
   }
   function sourcesHtml(list, ato) {
@@ -95,16 +96,40 @@
     return '<footer class="sources">' + (list.length ? '<span class="label">' + (list.length > 1 ? 'Sources' : 'Source') + ' · UniSuper PDS</span>' : '') + list.map(sourceHtml).join('') +
       (ato && ato.length ? atoHtml(ato) : '') + '</footer>';
   }
-  // Supplementary material (ATO pages, UniSuper's public website): shown under the PDS source, never instead of it.
+  // Supplementary material (ATO pages, UniSuper's public website, UniSuper forms): shown under the PDS source, never instead of it.
+  // Where each one opens: an ATO page at the quoted words, highlighted (a text fragment; the heading it sits under is
+  // shown as "Under:", and is the link only when there's no fragment, because the ATO site's own scrolling to a heading
+  // id cancels the highlight), a form at its page, and the website at the top: its text loads after the page opens and
+  // sits in collapsed panels, so `where` names the heading, panel or footnote instead.
+  var SUPP_KIND = { ato: 'ATO', web: 'UniSuper website', form: 'UniSuper form' };
+  function suppHref(d, s) {
+    if (d.kind === 'form') return d.url + (s.page ? '#page=' + s.page : '');
+    if (d.kind === 'ato' && s.frag) return d.url + '#:~:text=' + s.frag;
+    if (d.kind === 'ato' && s.anchor) return d.url + '#' + s.anchor;
+    return d.url;
+  }
+  function suppWhere(d, s) { return (d.kind === 'ato' ? s.section : d.kind === 'web' ? s.where : '') || ''; }
+  // One line per page for copied notes: "ATO: Concessional contributions cap › Carry forward… https://…".
+  function suppText(list) {
+    var seen = {};
+    return (list || []).map(function (s) {
+      var d = DOCS[s.doc];
+      if (!d || seen[s.doc]) return '';
+      seen[s.doc] = true;
+      var where = suppWhere(d, s);
+      return SUPP_KIND[d.kind] + ': ' + d.title + (where ? ' › ' + where : '') + (d.kind === 'form' && s.page ? ', p.' + s.page : '') + ' ' + suppHref(d, s);
+    }).filter(Boolean);
+  }
   function atoHtml(list) {
     return [['form', 'UniSuper form · supplementary'], ['web', 'UniSuper website · supplementary'], ['ato', 'ATO · supplementary']].map(function (k) {
       var group = list.filter(function (s) { return (DOCS[s.doc] || {}).kind === k[0]; });
       return group.length ? '<div class="ato"><span class="label">' + k[1] + '</span>' + group.map(function (s) {
-        var d = DOCS[s.doc];
+        var d = DOCS[s.doc], where = suppWhere(d, s);
         var meta = d.kind === 'form' ? (d.issued ? 'issued ' + esc(isoText(d.issued)) : 'form') + (s.page ? ' · p.' + s.page : '')
-          : (d.updated ? 'updated ' + esc(d.updated) + ' · ' : '') + 'read ' + esc(isoText(d.retrieved));
-        return '<div class="src"><a href="' + esc(d.url + (d.kind === 'form' && s.page ? '#page=' + s.page : '')) + '" target="_blank" rel="noopener"><span class="src-doc">' + esc(d.title) + (d.kind === 'form' ? ' (form)' : '') + '</span>' +
+          : (d.qc ? esc(d.qc.replace(/^QC\s*/, 'QC ')) + ' · ' : '') + (d.updated ? 'updated ' + esc(d.updated) + ' · ' : '') + 'read ' + esc(isoText(d.retrieved));
+        return '<div class="src"><a href="' + esc(suppHref(d, s)) + '" target="_blank" rel="noopener"' + (d.kind === 'ato' && s.frag ? ' title="Opens at this sentence, highlighted"' : '') + '><span class="src-doc">' + esc(d.title) + (d.kind === 'form' ? ' (form)' : '') + '</span>' +
           '<span class="src-meta">' + meta + ' ↗</span></a>' +
+          (where ? '<span class="src-where">' + (d.kind === 'web' ? 'Look under: ' : 'Under: ') + esc(where) + '</span>' : '') +
           '<q>' + esc(s.quote) + '</q></div>';
       }).join('') + '</div>' : '';
     }).join('');
@@ -116,7 +141,7 @@
   }
   function sourceText(s) {
     var d = DOCS[s.doc] || { title: s.doc };
-    return d.title + ' (' + issued(s.doc) + ')' + (s.page ? ', PDF p. ' + s.page : '') + ': "' + s.quote + '"';
+    return d.title + ' (' + issued(s.doc) + ')' + (s.page ? ', PDF p. ' + s.page : '') + (s.section ? ', under "' + s.section + '"' : '') + ': "' + s.quote + '"';
   }
 
   // ----- hover-over terms: explainers and acronyms -----
@@ -273,8 +298,8 @@
     var see = c.see && c.see.length ? '<div class="see"><span class="label">Related</span>' + c.see.filter(function (id) { return RULES[id]; }).map(function (id) {
       return '<button class="link" data-open-rule="' + esc(id) + '">' + esc(RULES[id].q) + '</button>';
     }).join('') + '</div>' : '';
-    var atoUrls = (c.ato || []).map(function (s) { return (DOCS[s.doc] || {}).url; }).filter(function (u, i, a) { return u && a.indexOf(u) === i; });
-    var copy = plain(c.a) + '\n' + c.sources.map(sourceText).join('\n') + (atoUrls.length ? '\nSee also (ATO): ' + atoUrls.join(' ') : '');
+    var also = suppText(c.ato);
+    var copy = plain(c.a) + '\n' + c.sources.map(sourceText).join('\n') + (also.length ? '\nSee also:\n' + also.join('\n') : '');
     return '<article class="card" data-id="' + esc(c.id) + '">' + head(c.topic, products) +
       '<h3 class="card-title">' + esc(c.q) + '</h3>' +
       '<p class="answer">' + annotate(esc(c.a), seen) + '</p>' +
@@ -534,10 +559,13 @@
     if (st.calc) out.push('<button class="btn sm ghost" data-goto-calc="drawdown">Drawdown calculator →</button>');
     return out.filter(Boolean).length ? '<div class="step-links">' + out.join('') + '</div>' : '';
   }
-  function stepSource(s) {
-    var d = DOCS[s.doc] || { title: s.doc, url: '#' };
-    return '<details class="step-src"><summary>' + esc(d.title) + (s.page ? ' · p.' + s.page : '') + '</summary><q>' + esc(s.quote) + '</q>' +
-      '<a href="' + esc(d.url + (s.page ? '#page=' + s.page : '')) + '" target="_blank" rel="noopener">Open the PDS ↗</a></details>';
+  // A step's source: one quote or several. Supplementary ones (ATO, website, forms) say so and open where atoHtml would.
+  function stepSource(src) {
+    var list = [].concat(src), d = DOCS[list[0].doc] || { title: list[0].doc, url: '#' }, supp = d.kind && d.kind !== 'pds';
+    var where = supp ? suppWhere(d, list[0]) : list[0].section || '';
+    return '<details class="step-src"><summary>' + (supp ? esc(SUPP_KIND[d.kind]) + ' · ' : '') + esc(d.title) + (list[0].page ? ' · p.' + list[0].page : '') + '</summary>' +
+      list.map(function (s) { return '<q>' + esc(s.quote) + '</q>'; }).join('') + (where ? '<span class="src-where">Under: ' + esc(where) + '</span>' : '') +
+      '<a href="' + esc(supp ? suppHref(d, list[0]) : d.url + (list[0].page ? '#page=' + list[0].page : '')) + '" target="_blank" rel="noopener">' + (supp ? 'Open on ' + (d.kind === 'ato' ? 'ato.gov.au' : d.kind === 'form' ? 'the form' : 'unisuper.com.au') : 'Open the PDS') + ' ↗</a></details>';
   }
   function procedureCard(p) {
     var done = Object.keys(state.ticks[p.id] || {}).length;
@@ -1126,8 +1154,12 @@
   function moneyOrNull(v) { var n = P.parseMoney(v); return n == null ? null : n; }
   function rateEntry(id) { return DATA.rates.rates.filter(function (x) { return x.id === id; })[0] || DATA.rates.tables[id]; }
   function calcSources(ids) {
-    var all = ids.map(rateEntry).filter(Boolean).map(function (x) { return { doc: x.doc, quote: x.quote, page: x.page }; });
-    var pds = all.filter(function (x) { return (DOCS[x.doc] || {}).kind === 'pds'; }), supp = all.filter(function (x) { return (DOCS[x.doc] || {}).kind !== 'pds'; });
+    var entries = ids.map(rateEntry).filter(Boolean);
+    var all = entries.map(function (x) { return { doc: x.doc, quote: x.quote, page: x.page }; });
+    // The ATO line that confirms a figure, once per quote (two rates can share one).
+    var confirm = [], seenQ = {};
+    entries.forEach(function (x) { (x.ato || []).forEach(function (s) { if (!seenQ[s.doc + s.quote]) { seenQ[s.doc + s.quote] = true; confirm.push(s); } }); });
+    var pds = all.filter(function (x) { return (DOCS[x.doc] || {}).kind === 'pds'; }), supp = all.filter(function (x) { return (DOCS[x.doc] || {}).kind !== 'pds'; }).concat(confirm);
     return sourcesHtml(pds, supp);
   }
 
@@ -1195,7 +1227,7 @@
       out: function (v, r) {
         return '<div class="calc-block"><span class="label">Tax offset</span><div class="headline">' + tw('offset', r.offset) + '<span>up to ' + money(r.max) + '</span></div>' +
           '<div class="ch-host" id="ch-spouse"></div>' +
-          '<p class="meta">{{offset-taper:Between ' + money(r.from) + ' and ' + money(r.to) + ' of spouse income the offset reduces}}. Not available if the spouse\'s total super balance is $2.1 million or more, or they\'re over their after-tax cap. The contribution can\'t be accepted once the spouse is 75.</p></div>';
+          '<p class="meta">Between ' + money(r.from) + ' and ' + money(r.to) + ' of spouse income, the $3,000 the offset applies to drops by $1 for each $1 over ' + money(r.from) + '. Not available if the spouse\'s total super balance is $2.1 million or more, or they\'re over their after-tax cap. The contribution can\'t be accepted once the spouse is 75.</p></div>';
       },
       charts: function (v, r) {
         var inc = P.parseMoney(v.spouseIncome);

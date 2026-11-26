@@ -29,6 +29,24 @@ export function loadPages(root) {
   return pages.map((p) => ({ ...p, norm: normalise(p.text) }));
 }
 
+// The ATO and website pages, keyed by id, with where each excerpt sits: `anchors` (excerpt -> heading id) and
+// `sections` (heading id -> heading wording) for the ATO, `where` (excerpt -> heading, panel or footnote) for the website.
+export function loadSupplementary(root) {
+  const out = {};
+  for (const [file, kind] of [['ato-excerpts.json', 'ato'], ['web-excerpts.json', 'web']]) {
+    for (const p of JSON.parse(readFileSync(new URL(`data/${file}`, root), 'utf8')).pages) out[p.id] = { kind, ...p };
+  }
+  return out;
+}
+
+// The excerpt on a supplementary page that holds `quote` (quotes may be part of an excerpt), or null.
+export function excerptFor(supp, doc, quote) {
+  const p = supp[doc];
+  if (!p) return null;
+  const q = normalise(quote);
+  return p.excerpts.find((e) => normalise(e).includes(q)) ?? null;
+}
+
 // Returns the first PDF page (1-based) in `doc` that contains `quote`, or null.
 export function locate(pages, doc, quote) {
   const q = normalise(quote);

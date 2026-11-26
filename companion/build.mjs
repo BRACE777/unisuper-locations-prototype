@@ -9,7 +9,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadPages, locate } from './tools/lib/quotes.mjs';
+import { loadPages, locate, loadSupplementary, excerptFor } from './tools/lib/quotes.mjs';
+import { textFragment } from './tools/lib/fragment.mjs';
 import { loadRules } from './tools/lib/load-rules.mjs';
 
 const root = new URL('./', import.meta.url);
@@ -20,10 +21,28 @@ const check = spawnSync(process.execPath, [fileURLToPath(new URL('tools/check-da
 if (check.status !== 0) process.exit(check.status ?? 1);
 
 const pages = loadPages(root);
+const supp = loadSupplementary(root);
+// The PDS heading each quote sits under (tools/pds-sections.py), shown next to the page number.
+const pdsSections = readOptional('data/pds-sections.json')?.sections ?? {};
+// Every quote gets its PDF page, and PDS quotes the heading they sit under (section). ATO quotes also get the
+// heading they sit under (anchor + section) and a text fragment, so the link opens at the sentence; website quotes
+// get `where` (the heading, panel or footnote).
 function addPages(node) {
   if (Array.isArray(node)) return node.forEach(addPages);
   if (!node || typeof node !== 'object') return;
-  if (typeof node.doc === 'string' && typeof node.quote === 'string') node.page = locate(pages, node.doc, node.quote);
+  if (typeof node.doc === 'string' && typeof node.quote === 'string') {
+    node.page = locate(pages, node.doc, node.quote);
+    const p = supp[node.doc];
+    if (p) {
+      const ex = excerptFor(supp, node.doc, node.quote);
+      if (p.kind === 'ato') {
+        node.frag = textFragment(node.quote);
+        const anchor = p.anchors?.[ex];
+        if (anchor) { node.anchor = anchor; node.section = [p.sections?.[anchor], p.subsections?.[ex]].filter(Boolean).join(' › '); }
+      }
+      if (p.kind === 'web' && p.where?.[ex]) node.where = p.where[ex];
+    } else if (pdsSections[node.doc + '|' + node.quote]) node.section = pdsSections[node.doc + '|' + node.quote];
+  }
   for (const v of Object.values(node)) if (v && typeof v === 'object') addPages(v);
 }
 
@@ -45,7 +64,7 @@ const localInternal = readOptional('data/internal.local.json');
 const bundle = {
   built: new Date().toISOString().slice(0, 10),
   sources: sources.documents.map(({ id, title, issued, url }) => ({ id, title, issued, url, kind: 'pds' }))
-    .concat(read('data/ato-excerpts.json').pages.map(({ id, title, url, updated }) => ({ id, title, url, updated, kind: 'ato', retrieved: read('data/ato-excerpts.json').retrieved })))
+    .concat(read('data/ato-excerpts.json').pages.map(({ id, title, url, updated, qc, retrieved }) => ({ id, title, url, updated, qc, kind: 'ato', retrieved: retrieved || read('data/ato-excerpts.json').retrieved })))
     .concat(read('data/web-excerpts.json').pages.map(({ id, title, url, retrieved }) => ({ id, title, url, kind: 'web', retrieved: retrieved || read('data/web-excerpts.json').retrieved })))
     .concat((readOptional('data/form-pages.json') || { forms: [] }).forms.map(({ id, title, url, issued }) => ({ id, title, url, issued, kind: 'form' }))),
   rates, glossary, rules,

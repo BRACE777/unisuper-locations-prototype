@@ -175,6 +175,16 @@
           "doc": "hsw",
           "quote": "If you choose not to release your excess non-concessional contributions they will remain in your super account and the excess will be taxed at 47%."
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-ncc",
+          "quote": "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds."
+        },
+        {
+          "doc": "ato-ncc",
+          "quote": "a non-refundable tax offset of 15% of the associated earnings."
+        }
       ]
     },
     {
@@ -242,6 +252,20 @@
       "see": [
         "pension-noi-first",
         "split-rules"
+      ],
+      "ato": [
+        {
+          "doc": "ato-personal",
+          "quote": "To claim a deduction for your personal super contributions, you must give your super fund a notice in the approved form and get an acknowledgment from the fund."
+        },
+        {
+          "doc": "ato-personal",
+          "quote": "the day you lodge your income tax return for the income year in which the contribution was made"
+        },
+        {
+          "doc": "ato-personal",
+          "quote": "your fund has not started paying a super income stream using any of the contribution"
+        }
       ]
     },
     {
@@ -260,6 +284,16 @@
         {
           "doc": "hsw",
           "quote": "Any contributions on which you claim a tax deduction will be treated as concessional contributions"
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-personal",
+          "quote": "If you claim a tax deduction for them, they're concessional contributions and are effectively from your pre-tax income. They are taxed in the fund at a rate of 15%."
+        },
+        {
+          "doc": "ato-personal",
+          "quote": "The personal super contributions you claim as a deduction will count towards your concessional contributions cap."
         }
       ]
     },
@@ -280,6 +314,12 @@
         {
           "doc": "hsw",
           "quote": "Salary sacrifice is organised through your employer's payroll department."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-salary",
+          "quote": "be subject to Division 293 tax, which applies in respect of your concessional contributions when your combined income and concessional super contributions for Division 293 purposes is more than $250,000."
         }
       ]
     },
@@ -407,6 +447,14 @@
         {
           "doc": "form:super-contribute-to-your-spouse-s-super",
           "quote": "Spouse contributions are not eligible for the government co‑contribution."
+        },
+        {
+          "doc": "ato-offsets",
+          "quote": "The tax offset is calculated as 18% of the lesser of either:"
+        },
+        {
+          "doc": "ato-offsets",
+          "quote": "$3,000 minus the amount your spouse's income exceeds $37,000"
         }
       ],
       "detail": "Spouse contributions can't be accepted once the spouse is 75, and don't attract a government co-contribution."
@@ -515,6 +563,20 @@
           "doc": "hsw",
           "quote": "This is only available until 30 June 2030, and can't exceed the amount you withdrew under the scheme."
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-covid",
+          "quote": "you re-contribute the amounts to your fund from 1 July 2021 to 30 June 2030"
+        },
+        {
+          "doc": "ato-covid",
+          "quote": "you're not claiming a deduction in your income tax return for amounts you re-contribute"
+        },
+        {
+          "doc": "ato-covid",
+          "quote": "you give your fund the approved form notifying it of the re-contribution at the time or before it is made."
+        }
       ]
     },
     {
@@ -561,6 +623,20 @@
       "ages": [
         67,
         100
+      ],
+      "ato": [
+        {
+          "doc": "ato-restrictions",
+          "quote": "If you're under 75 years of age your fund can accept all types of contributions."
+        },
+        {
+          "doc": "ato-restrictions",
+          "quote": "If you're 75 years or older, your fund can always accept compulsory employer contributions and downsizer contributions."
+        },
+        {
+          "doc": "ato-restrictions",
+          "quote": "In the 28 days after the end of the month in which you turn 75 years old, your fund can accept the following types of voluntary contributions:"
+        }
       ]
     },
     {
@@ -584,6 +660,12 @@
       "ages": [
         67,
         74
+      ],
+      "ato": [
+        {
+          "doc": "ato-restrictions",
+          "quote": "If you're 67 to 74 years old, you will be required to meet the work test or work test exemption in order to claim a deduction for a personal superannuation contribution."
+        }
       ]
     },
     {
@@ -628,6 +710,16 @@
           "doc": "hsw",
           "quote": "If your TSB exceeds $3 million, you will be subject to Division 296 tax of 15% on the proportion of earnings relating to your TSB that exceeds $3 million."
         }
+      ],
+      "ato": [
+        {
+          "doc": "ato-div296",
+          "quote": "Division 296 tax applies at a rate of an additional 15% to your taxable super earnings."
+        },
+        {
+          "doc": "ato-div296",
+          "quote": "For the 2026–27 income year, the LSBT is $3 million and the VLSBT is $10 million."
+        }
       ]
     },
     {
@@ -653,7 +745,11 @@
       "ato": [
         {
           "doc": "ato-fhss",
-          "quote": "How much you can access, the maximum release amounts and when you need to request a determination."
+          "quote": "$15,000 of total contributions made in any single financial year starting on or after 1 July 2017"
+        },
+        {
+          "doc": "ato-fhss",
+          "quote": "$50,000 of total contributions made from 1 July 2017."
         }
       ]
     },
@@ -717,6 +813,20 @@
         {
           "doc": "hsw",
           "quote": "If you don't choose a fund, most employers are required to make SG contributions to your stapled fund (if you have one)."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-choice",
+          "quote": "If you're eligible to choose a fund, your employer must give you a Superannuation standard choice form or advise you to get it directly online."
+        },
+        {
+          "doc": "ato-choice",
+          "quote": "If you don’t choose a super fund, or you're not eligible to choose one, your employer must pay super to your existing super fund (called a stapled super fund)."
+        },
+        {
+          "doc": "ato-choice",
+          "quote": "employed under an enterprise agreement or another formal agreement such as workplace determination, made on or after 1 January 2021"
         }
       ]
     }

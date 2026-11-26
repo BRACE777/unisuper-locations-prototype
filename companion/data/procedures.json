@@ -298,7 +298,7 @@
         { "do": "Check they're receiving eligible Commonwealth income support: it's a condition of this release.",
           "source": { "doc": "hsw", "quote": "You must be receiving eligible government income support benefits to qualify." } },
         { "do": "It's applied for through UniSuper (the Trustee), {{account-path-labels:online}} or with the Financial hardship form.", "form": "super-withdraw-your-super-due-to-financial-hardship" },
-        { "do": "{{compassionate-examples:Medical treatment, palliative care or mortgage arrears}} instead? That's compassionate grounds, which the member applies for with the ATO.", "rule": "compassionate" },
+        { "do": "Medical treatment, palliative care, or stopping the forced sale of their home instead? That’s compassionate grounds, which the member applies for with the ATO.", "rule": "compassionate", "source": [{"doc": "ato-compassionate", "quote": "medical treatment for you or your dependant"},{"doc": "ato-compassionate", "quote": "palliative care for you or your dependant's terminal illness"},{"doc": "ato-compassionate", "quote": "preventing foreclosure or forced sale of your home."}] },
         { "do": "Explain early access can affect insurance.",
           "member": [{ "cond": "has_insurance", "text": "{name} has insurance in super: early access may affect it." }] }
       ],
