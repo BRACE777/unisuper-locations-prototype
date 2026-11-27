@@ -1,4 +1,5 @@
-// Serves companion/dist on http://localhost:5174 for previewing. The page also works opened
+// Serves companion/dist on http://localhost:4791 for previewing (PORT=… to change it; 4791 is clear of the
+// 5173+ range other dev servers use). The page also works opened
 // straight from disk (double-click companion.html); this is only for testing in a browser pane.
 //
 // It also accepts POST /capture?id=ato-xxx from an ATO page open in a browser, and saves the
@@ -12,6 +13,7 @@ const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 const ATO = 'https://www.ato.gov.au';
+const port = Number(process.env.PORT) || 4791;
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -37,4 +39,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(5174, () => console.log('Call companion on http://localhost:5174'));
+}).listen(port, () => console.log(`Call companion on http://localhost:${port}`));
