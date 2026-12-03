@@ -553,12 +553,63 @@ test('calculators: caps, top-ups, spouse offset, Division 293 and cover by age',
   assert.equal(C.ipCover({ age: 66, units: 1 }, r).curve.length, 53);
 });
 
+test('calculators: carry-forward year by year, oldest first', () => {
+  const r = data.rates;
+  // Nothing entered: every past cap is unused ($27,500 x 3 + $30,000 x 2), on top of this year's $32,500.
+  const none = C.carryForward({ tsb: 400000, past: [], now: 50000 }, r);
+  assert.equal(none.carry, 142500); assert.equal(none.available, 175000);
+  assert.deepEqual(JSON.parse(JSON.stringify(none.used)), [{ fy: '2021-22', amount: 17500 }], 'the oldest year is used first');
+  assert.deepEqual({ ...none.expiring }, { fy: '2021-22', amount: 10000 }, 'what is left of 2021-22 expires this year (How super works p12)');
+  assert.equal(none.nextYear, 115000);
+  // A past year over its cap used the unused amounts before it, oldest first (the ATO's Sam example, from 2021-22).
+  const sam = C.carryForward({ tsb: 300000, past: [13000, 14000, 15000, 97500, 20000], now: 32500 }, r);
+  assert.deepEqual(sam.years.map((y) => y.usedLater), [14500, 13500, 12500, 0, 0]);
+  assert.equal(sam.years[3].excess, 27000, 'amounts from before 2021-22 are not counted');
+  assert.equal(sam.available, 42500);
+  const rich = C.carryForward({ tsb: 600000, past: [0, 0, 0, 0, 0], now: 40000 }, r);
+  assert.equal(rich.allowed, false); assert.equal(rich.available, 32500); assert.equal(rich.over, 7500, 'no carry-forward from $500,000');
+});
+
+test('calculators: bring-forward counts a period started in the last two years', () => {
+  const r = data.rates;
+  const mid = C.bringForward({ tsb: 900000, age: 50, prev: [0, 200000], now: 0 }, r);
+  assert.equal(mid.running.cap, 360000, 'three times the 2025-26 cap, not indexed'); assert.equal(mid.available, 160000);
+  assert.equal(mid.running.ends, '2027-28'); assert.ok(mid.assumed.includes('bring-forward-earlier'), 'a three-year period is assumed without the earlier balance');
+  const last = C.bringForward({ tsb: 900000, age: 50, prev: [300000, 0], now: 0 }, r);
+  assert.equal(last.available, 60000); assert.equal(last.running.ends, '2026-27');
+  // $1.7 million before 2024-25: a two-year period ($240,000), so it ended in 2025-26 and this year starts fresh.
+  const two = C.bringForward({ tsb: 900000, age: 50, prev: [300000, 0], tsbBefore: 1700000, now: 0 }, r);
+  assert.equal(two.running, undefined); assert.equal(two.ended.years, 2); assert.equal(two.available, 390000);
+  assert.equal(C.bringForward({ tsb: 2200000, age: 50, prev: [0, 200000], now: 0 }, r).available, 0, 'nil once the balance reaches the transfer balance cap');
+  const fresh = C.bringForward({ tsb: 900000, age: 50, prev: [0, 0], now: 200000 }, r);
+  assert.equal(fresh.triggers, true); assert.equal(fresh.leftAfter, 190000); assert.deepEqual([...fresh.laterYears], ['2027-28', '2028-29']);
+  assert.equal(C.bringForward({ tsb: 1900000, age: 50, prev: [0, 0] }, r).available, 260000);
+  assert.equal(C.bringForward({ tsb: 900000, age: 76, prev: [0, 0] }, r).available, 130000, 'no bring-forward at 75+');
+});
+
+test('calculators: death benefit tax by beneficiary', () => {
+  const r = data.rates;
+  // Non-dependant lump sum: 17% (with Medicare) of the taxed element (Flexi Pension PDS p30), tax-free component untaxed.
+  const d = C.deathTax({ balance: 400000, taxFree: 60000, age: 55, benage: 30 }, r);
+  assert.equal(d.taxable, 340000); assert.equal(d.nonDep.tax, 57800); assert.equal(d.nonDep.net, 342200);
+  assert.equal(d.pensionFree, false, 'both under 60: marginal rates less 15%');
+  // 32% on an untaxed element (How super works p18).
+  const u = C.deathTax({ balance: 400000, taxFree: 60000, untaxed: 100000, age: 62 }, r);
+  assert.equal(u.nonDep.tax, 72800); assert.equal(u.pensionFree, true, 'deceased 60 or over'); assert.ok(u.assumed.includes('death-untaxed'));
+  assert.equal(C.deathTax({ balance: 400000, taxFree: 60000, benage: 61 }, r).pensionFree, true, 'beneficiary 60 or over');
+  assert.equal(C.deathTax({ balance: 400000, taxFree: 60000, age: 50 }, r).pensionFree, null, 'depends on the beneficiary');
+  assert.equal(C.deathTax({ balance: 100000, taxFree: 150000 }, r).taxFree, 100000, 'tax-free component never more than the benefit');
+});
+
 test('calculators: every calculator renders its result with sample values', () => {
   const app = loadApp();
   const samples = {
     caps: { salary: '95000', employerRate: '0.17', salarySacrifice: '8000', personal: '', tsb: '450000', carryForward: '12000', age: '52', ncc: '20000' },
     topups: { income: '52000', ncc: '1000', cc: '4500' }, spouse: { spouseIncome: '38500', contribution: '3000' },
     div293: { income: '240000', cc: '30000' }, cover: { age: '35', units: '10' }, ip: { salary: '120000', age: '35', units: '', wait: '90', period: '2y', sex: 'm' },
+    carry: { tsb: '350000', cy0: '12000', cy1: '', cy2: '20000', cy3: '45000', cy4: '18000', now: '60000' },
+    bringfwd: { tsb: '900000', age: '58', n0: '', n1: '200000', tsbBefore: '', now: '100000' },
+    deathtax: { balance: '400000', taxFree: '60000', untaxed: '20000', age: '55', benage: '' },
   };
   for (const [id, raw] of Object.entries(samples)) {
     app.raw = raw; app.id = id;

@@ -255,7 +255,7 @@
       if (age != null) rows.forEach(function (r, i) { if (age >= r.from_age) hit = i; });
       var note = hit >= 0 ? '<div class="age-note">Age ' + age + ': <b>' + pct(rows[hit].pct) + '</b> (' + esc(rows[hit].label) + ')</div>' : '';
       return note + '<table class="mini"><thead><tr><th>Age at start, then each 1 July</th><th class="num">Minimum</th></tr></thead><tbody>' + rows.map(function (r, i) {
-        return '<tr class="' + (i === hit ? 'hit' : '') + '"><td>' + esc(r.label) + '</td><td class="num">' + pct(r.pct) + '</td></tr>';
+        return '<tr class="' + (i === hit ? 'row-on' : '') + '"><td>' + esc(r.label) + '</td><td class="num">' + pct(r.pct) + '</td></tr>';
       }).join('') + '</tbody></table>';
     }
     if (card.age_table === 'preservation_age') {
@@ -268,7 +268,7 @@
       });
       var pnote = phit >= 0 ? '<div class="age-note">Born ' + esc(CompanionParse.fmt(CompanionDates.parse(state.dob))) + ': preservation age <b>' + prow[phit].age + '</b></div>' : (age != null ? '<div class="meta">Enter a date of birth to pick the row.</div>' : '');
       return pnote + '<table class="mini"><thead><tr><th>Date of birth</th><th class="num">Preservation age</th></tr></thead><tbody>' + prow.map(function (r, i) {
-        return '<tr class="' + (i === phit ? 'hit' : '') + '"><td>' + labels[i] + '</td><td class="num">' + r.age + '</td></tr>';
+        return '<tr class="' + (i === phit ? 'row-on' : '') + '"><td>' + labels[i] + '</td><td class="num">' + r.age + '</td></tr>';
       }).join('') + '</tbody></table>';
     }
     if (card.age_table === 'bring_forward') {
@@ -1132,21 +1132,25 @@
   var CALCS = [
     { id: 'drawdown', group: 'Pension', title: 'Minimum and maximum pension payments' },
     { id: 'caps', group: 'Contributions', title: 'Contribution caps' },
+    { id: 'carry', group: 'Contributions', title: 'Carry-forward: unused concessional cap' },
+    { id: 'bringfwd', group: 'Contributions', title: 'Bring-forward: after-tax cap over three years' },
     { id: 'topups', group: 'Contributions', title: 'Co-contribution and LISTO' },
     { id: 'spouse', group: 'Contributions', title: 'Spouse contribution tax offset' },
     { id: 'div293', group: 'Contributions', title: 'Division 293 tax' },
     { id: 'cover', group: 'Insurance', title: 'Death and TPD cover by age' },
     { id: 'ip', group: 'Insurance', title: 'Income Protection cover by age' },
+    { id: 'deathtax', group: 'Death benefits', title: 'Death benefit tax by beneficiary' },
     { id: 'dates', group: 'Dates', title: 'When is it due? Dates and business days' }
   ];
   var CALC_BY_ID = {};
   CALCS.forEach(function (c) { CALC_BY_ID[c.id] = c; });
   // Which calculator goes with which card.
   var CALC_FOR = {
-    rule: { 'cc-cap': 'caps', 'cc-excess': 'caps', 'carry-forward': 'caps', 'ncc-cap': 'caps', 'ncc-excess': 'caps', 'bring-forward': 'caps', 'salary-sacrifice': 'caps', 'sg-rate': 'caps',
+    rule: { 'cc-cap': 'caps', 'cc-excess': 'caps', 'carry-forward': 'carry', 'ncc-cap': 'caps', 'ncc-excess': 'caps', 'bring-forward': 'bringfwd', 'salary-sacrifice': 'caps', 'sg-rate': 'caps',
       'co-contribution': 'topups', listo: 'topups', 'spouse-offset': 'spouse', div293: 'div293',
-      'unit-value': 'cover', 'cover-types': 'cover', 'fixed-cover': 'cover', 'default-cover': 'cover', 'ip-cover': 'ip' },
-    explainer: { 'carry-forward': 'caps', 'bring-forward': 'caps', 'concessional-vs-non': 'caps', 'unitised-cover': 'cover' }
+      'unit-value': 'cover', 'cover-types': 'cover', 'fixed-cover': 'cover', 'default-cover': 'cover', 'ip-cover': 'ip',
+      'death-tax-lump': 'deathtax', 'death-tax-pension': 'deathtax', 'dependant-tax': 'deathtax' },
+    explainer: { 'carry-forward': 'carry', 'bring-forward': 'bringfwd', 'concessional-vs-non': 'caps', 'unitised-cover': 'cover', 'tax-components': 'deathtax' }
   };
   function calcFor(type, id) { return (CALC_FOR[type] || {})[id] || null; }
   function calcLink(cls, id) { return '<button class="' + cls + '" data-goto-calc="' + id + '">Calculator: ' + esc(CALC_BY_ID[id].title) + ' →</button>'; }
@@ -1162,6 +1166,11 @@
     var pds = all.filter(function (x) { return (DOCS[x.doc] || {}).kind === 'pds'; }), supp = all.filter(function (x) { return (DOCS[x.doc] || {}).kind !== 'pds'; }).concat(confirm);
     return sourcesHtml(pds, supp);
   }
+
+  // The past years' caps (carry-forward and bring-forward), and this year's dates from them.
+  var CC_HIST = DATA.rates.tables.cc_cap_history, NCC_HIST = DATA.rates.tables.ncc_history;
+  function lastJune() { return '30 June ' + CC_HIST.current.slice(0, 4); }
+  function nextFyLabel(fy) { var a = parseInt(fy.slice(0, 4), 10) + 1; return a + '-' + String(a + 1).slice(2); }
 
   // Simple calculators: fields in, a result, a chart and a copyable summary out.
   var SIMPLE = {
@@ -1181,12 +1190,14 @@
           (r.ccOver ? '<p class="warn-line">' + money(r.ccOver) + ' over: excess concessional contributions are taxed at the member\'s marginal rate, less a 15% offset.</p>' : '<p class="meta">' + money(r.ccLeft) + ' of room left this year.</p>') +
           (v.salary ? row('{{employer-estimate:Employer contributions (salary × rate)}}', money(r.employer)) : '') +
           (v.carryForward ? row(r.carryAllowed ? '{{carry-forward-relevance:Carry-forward available}}' : 'Carry-forward', r.carryAllowed ? money(r.carry) : 'Not available: total super balance $500,000 or more') : '') +
+          '<div class="actions"><button class="btn sm ghost" data-goto-calc="carry">Carry-forward year by year →</button></div>' +
           '</div><div class="calc-block"><span class="label">After-tax (non-concessional)</span><div class="headline">' + tw('ncc', r.ncc) + '<span>of ' + money(r.nccAvailable) + ' available this year</span></div>' +
           '<div class="ch-host" id="ch-ncc"></div>' +
           (!r.under75 ? '<p class="meta">75 or over: no bring-forward, and voluntary contributions stop 28 days after the end of the month of the 75th birthday.</p>' :
             r.tsbKnown ? row('Bring-forward from this balance', esc(r.period || '')) + (r.nccAvailable > DATA.rates.rates.filter(function (x) { return x.id === 'ncc_cap'; })[0].value ? '<p class="meta">{{bring-forward-status:Assumes no bring-forward period is already running}}.</p>' : '') :
             '<p class="meta">Add the total super balance to see the bring-forward limit.</p>') +
-          (r.nccOver ? '<p class="warn-line">' + money(r.nccOver) + ' over the after-tax limit.</p>' : '') + '</div>';
+          (r.nccOver ? '<p class="warn-line">' + money(r.nccOver) + ' over the after-tax limit.</p>' : '') +
+          '<div class="actions"><button class="btn sm ghost" data-goto-calc="bringfwd">Bring-forward with earlier years →</button></div></div>';
       },
       charts: function (v, r) {
         CompanionCharts.meter($('ch-cc'), { fmt: money, label: 'Before-tax contributions against the cap',
@@ -1311,7 +1322,7 @@
           (r.premium ? row('Death premium, illustrative', money(r.premium.male) + ' a year (male) · ' + money(r.premium.female) + ' (female)') : '') +
           '<p class="meta">TPD cover stops at 70; Death cover is available to 74. Premiums in the PDS table are illustrative; the actual cost is worked out per $1,000 of cover.</p>' +
           '<details class="calc-table"><summary>Show the table</summary><table class="mini"><thead><tr><th>Age</th><th class="num">Per unit</th><th class="num">' + r.units + ' units</th></tr></thead><tbody>' +
-          DATA.rates.tables.unit_cover.rows.map(function (x) { return '<tr class="' + (x.age === r.age ? 'hit' : '') + '"><td>' + x.age + '</td><td class="num">' + money(x.cover) + '</td><td class="num">' + money(x.cover * r.units) + '</td></tr>'; }).join('') +
+          DATA.rates.tables.unit_cover.rows.map(function (x) { return '<tr class="' + (x.age === r.age ? 'row-on' : '') + '"><td>' + x.age + '</td><td class="num">' + money(x.cover) + '</td><td class="num">' + money(x.cover * r.units) + '</td></tr>'; }).join('') +
           '</tbody></table></details></div>';
       },
       charts: function (v, r) {
@@ -1319,6 +1330,143 @@
           xTicks: [14, 25, 38, 50, 62, 74], marker: r.cover != null ? { x: r.age, y: r.cover } : null });
       },
       summary: function (v, r) { return r.units + ' units of Death/TPD cover' + (r.age != null ? ' at age ' + r.age + ': ' + money(r.cover) : '') + '. Peak ' + money(r.peak.cover * r.units) + ' at ' + r.peak.age + '.'; }
+    },
+    carry: {
+      intro: 'Unused concessional (before-tax) cap from the last five years, year by year, and how much can go in this year. A year under its cap leaves the rest unused; a year over its cap uses unused amounts, oldest first.',
+      fields: [{ k: 'tsb', label: 'Total super balance on ' + lastJune(), ph: 'all funds, e.g. 350000' }].concat(
+        CC_HIST.rows.map(function (row, i) { return { k: 'cy' + i, label: 'Concessional contributions ' + row.fy, ph: 'cap was ' + money(row.cap) }; }),
+        [{ k: 'now', label: 'Concessional contributions ' + CC_HIST.current, ph: 'so far, or planned' }]),
+      prefill: function (m, ctx) { var p = { tsb: ctx.tsb, now: m.fy && m.fy.concessional }; p['cy' + (CC_HIST.rows.length - 1)] = m.last_fy_concessional; return p; },
+      compute: function (v) { return CompanionCalcs.carryForward({ tsb: v.tsb, past: CC_HIST.rows.map(function (x, i) { return v['cy' + i]; }), now: v.now }, DATA.rates); },
+      sources: ['cc_cap', 'carry_forward_tsb', 'carry_forward_years', 'cc_cap_history'],
+      out: function (v, r) {
+        var endJune = '30 June ' + (parseInt(r.fy, 10) + 1);
+        return '<div class="calc-block"><span class="label">Available ' + esc(r.fy) + '</span><div class="headline">' + tw('cfAvail', r.available) + '<span>' + money(r.cap) + ' cap' + (r.allowed && r.carry ? ' plus ' + money(r.carry) + ' carried forward' : '') + '</span></div>' +
+          '<div class="ch-host" id="ch-cf"></div>' +
+          (!r.tsbKnown ? '<p class="meta">Add the total super balance: carry-forward can only be used if it was under ' + money(r.threshold) + ' on ' + lastJune() + '.</p>'
+            : !r.allowed ? '<p class="warn-line">Total super balance ' + money(r.threshold) + ' or more on ' + lastJune() + ': the ' + money(r.carry) + ' unused can’t be used this year. It stays available in later years, until each year’s amount expires.</p>' : '') +
+          (r.over ? '<p class="warn-line">' + money(r.over) + ' over: excess concessional contributions are taxed at the member’s marginal rate, less a 15% offset.</p>'
+            : '<p class="meta">' + money(r.room) + ' of room left this year' + (r.carryUsed ? '; ' + money(r.carryUsed) + ' of it is carried forward, oldest first (' + r.used.map(function (u) { return esc(u.fy); }).join(', ') + ')' : '') + '.</p>') +
+          '</div><div class="calc-block"><span class="label">Unused cap by year</span>' +
+          '<table class="mini wide"><thead><tr><th>Year</th><th class="num">Cap</th><th class="num">Contributed</th><th class="num">Unused left</th></tr></thead><tbody>' +
+          r.years.map(function (y) {
+            return '<tr><td>' + esc(y.fy) + '</td><td class="num">' + money(y.cap) + '</td><td class="num">' + (y.blank ? '<span class="meta">none entered</span>' : money(y.contributed)) + '</td><td class="num">' + money(y.left) +
+              (y.usedLater ? '<br><span class="meta">' + money(y.usedLater) + ' used later</span>' : '') + (y.excess ? '<br><span class="meta">' + money(y.excess) + ' excess</span>' : '') + '</td></tr>';
+          }).join('') +
+          '<tr class="row-on"><td>' + esc(r.fy) + '</td><td class="num">' + money(r.cap) + '</td><td class="num">' + money(r.now) + '</td><td class="num">' + money(Math.max(0, r.cap - r.now)) + '</td></tr></tbody></table>' +
+          (r.expiring.amount ? row('Expires ' + endJune + ' (unused ' + r.expiring.fy + ')', money(r.expiring.amount)) : '') +
+          row('Carries into ' + nextFyLabel(r.fy), money(r.nextYear)) +
+          '<p class="meta">{{carry-forward-history:Worked out from the contributions entered}}. The member’s actual amounts are in ATO online services. Contributions count in the year the fund receives them. Using carry-forward in ' + nextFyLabel(r.fy) + ' needs a total super balance under ' + money(r.threshold) + ' on ' + endJune + '.</p></div>';
+      },
+      charts: function (v, r) {
+        CompanionCharts.meter($('ch-cf'), { fmt: money, label: 'This year’s concessional contributions against the cap and carry-forward',
+          parts: [{ value: Math.min(r.now, r.cap), label: 'This year’s cap', cls: 'ch-p1' }, { value: r.carryUsed, label: 'Carried forward', cls: 'ch-p2' }, { value: r.over, label: 'Over', cls: 'ch-p3' }],
+          max: r.available, marks: [{ value: r.cap, label: money(r.cap) + ' cap' }].concat(r.available > r.cap ? [{ value: r.available, label: '+ carry-forward' }] : []) });
+      },
+      summary: function (v, r) {
+        return r.fy + ': ' + money(r.available) + ' available (' + money(r.cap) + ' cap' + (r.allowed && r.carry ? ' + ' + money(r.carry) + ' carried forward' : '') + '); ' + money(r.now) + ' contributed' + (r.over ? ', ' + money(r.over) + ' over' : ', ' + money(r.room) + ' left') + '.' +
+          (r.expiring.amount ? ' ' + money(r.expiring.amount) + ' unused from ' + r.expiring.fy + ' expires 30 June ' + (parseInt(r.fy, 10) + 1) + '.' : '') + ' Estimate from the contributions entered; ATO online services shows the actual amounts.';
+      }
+    },
+    bringfwd: {
+      intro: 'How much after-tax (non-concessional) money can go in this year, counting a bring-forward period started in the last two years. A period starts the first year contributions go over that year’s cap; its total is set then and isn’t indexed.',
+      fields: [{ k: 'tsb', label: 'Total super balance on ' + lastJune(), ph: 'all funds, e.g. 900000' }, { k: 'age', label: 'Age', kind: 'age' }].concat(
+        NCC_HIST.years.map(function (h, i) { return { k: 'n' + i, label: 'After-tax contributions ' + h.fy, ph: 'cap was ' + money(h.cap) }; }),
+        [{ k: 'tsbBefore', label: 'Total super balance on the 30 June before that period started', ph: 'only if one started in ' + NCC_HIST.years.map(function (h) { return h.fy; }).join(' or ') },
+          { k: 'now', label: 'After-tax contributions ' + NCC_HIST.current, ph: 'so far, or planned' }]),
+      prefill: function (m, ctx) { return { tsb: ctx.tsb, now: m.fy && m.fy.non_concessional }; },
+      compute: function (v) { return CompanionCalcs.bringForward({ tsb: v.tsb, age: v.age, prev: NCC_HIST.years.map(function (h, i) { return v['n' + i]; }), tsbBefore: v.tsbBefore, now: v.now }, DATA.rates); },
+      sources: ['ncc_cap', 'bring_forward_age', 'bring_forward', 'ncc_history', 'tbc_general'],
+      out: function (v, r) {
+        var p = r.running, status;
+        if (p) {
+          var usedBefore = p.used.reduce(function (t, u) { return t + u.amount; }, 0);
+          status = '<p class="detail">' + (p.lengthAssumed ? '{{bring-forward-earlier:A ' + p.years + '-year period}}' : 'A ' + p.years + '-year period') + ' started in ' + esc(p.fy) + ': ' + money(p.cap) + ' in total, ' + money(usedBefore) + ' used so far, ' + money(p.left) + ' left. ' +
+            (p.ends === r.fy ? 'This is its last year.' : 'It runs to the end of ' + esc(p.ends) + '.') + '</p>' +
+            (p.nil ? '<p class="warn-line">Total super balance ' + money(r.tbc) + ' or more on ' + lastJune() + ': the rest of the period is nil this year.</p>' : '');
+        } else if (!r.under75) {
+          status = '<p class="meta">75 or over: no bring-forward. ' + money(r.general) + ' a year, and voluntary contributions stop 28 days after the end of the month of the 75th birthday.</p>';
+        } else {
+          status = (r.ended ? '<p class="detail">{{bring-forward-earlier:The period that started in ' + esc(r.ended.fy) + '}} has finished, so this year starts fresh.</p>' : '') +
+            (r.tsbKnown ? row('Bring-forward from this balance', r.periodYears >= 2 ? r.periodYears + ' years, ' + money(r.available) : r.available ? 'none: ' + money(r.available) + ' this year' : 'nil cap')
+              : '<p class="meta">Add the total super balance to see the bring-forward limit (the most is shown).</p>');
+          if (r.triggers) status += '<p class="detail">Going over ' + money(r.general) + ' this year starts a ' + r.periodYears + '-year period: ' + money(r.leftAfter) + ' would be left for ' + r.laterYears.map(esc).join(' and ') + ', while the total super balance stays under the transfer balance cap (' + money(r.tbc) + ' now) each 30 June.</p>';
+        }
+        return '<div class="calc-block"><span class="label">Available ' + esc(r.fy) + '</span><div class="headline">' + tw('bfAvail', r.available) + '<span>' + money(r.now) + ' contributed this year</span></div>' +
+          '<div class="ch-host" id="ch-bf"></div>' + status +
+          (r.over ? '<p class="warn-line">' + money(r.over) + ' over the after-tax limit: the excess can be released with 85% of its earnings, or left in and taxed at 47%.</p>'
+            : p && r.laterYears.length ? '<p class="meta">' + money(r.leftAfter) + ' would be left for ' + esc(r.laterYears[0]) + '.</p>' : '') +
+          '</div><div class="calc-block"><span class="label">Earlier years</span><table class="mini wide"><thead><tr><th>Year</th><th class="num">Annual cap</th><th class="num">Contributed</th></tr></thead><tbody>' +
+          r.history.map(function (h) { return '<tr' + (p && p.used.some(function (u) { return u.fy === h.fy; }) ? ' class="row-on"' : '') + '><td>' + esc(h.fy) + '</td><td class="num">' + money(h.cap) + '</td><td class="num">' + money(h.contributed) + (h.over ? '<br><span class="meta">' + money(h.over) + ' over, no bring-forward</span>' : '') + '</td></tr>'; }).join('') +
+          '</tbody></table><p class="meta">Highlighted years are in the period. The member’s bring-forward status is in ATO online services; contributions to every fund count.</p></div>';
+      },
+      charts: function (v, r) {
+        var p = r.running;
+        if (p) {
+          var before = p.used.reduce(function (t, u) { return t + u.amount; }, 0);
+          CompanionCharts.meter($('ch-bf'), { fmt: money, label: 'After-tax contributions against the bring-forward period', max: p.cap,
+            parts: [{ value: Math.min(before, p.cap), label: 'Earlier years of the period', cls: 'ch-muted' }, { value: r.now, label: 'This year', cls: 'ch-p1' }],
+            marks: [{ value: p.cap, label: money(p.cap) + ' period' }] });
+        } else {
+          CompanionCharts.meter($('ch-bf'), { fmt: money, label: 'After-tax contributions against the limit', max: Math.max(r.available, r.general),
+            parts: [{ value: r.now, label: 'This year', cls: 'ch-p1' }],
+            marks: [{ value: r.general, label: money(r.general) + ' a year' }].concat(r.available > r.general ? [{ value: r.available, label: money(r.available) + ' with bring-forward' }] : []) });
+        }
+      },
+      summary: function (v, r) {
+        var p = r.running;
+        return r.fy + ': ' + money(r.available) + ' of after-tax contributions available' +
+          (p ? ' (' + p.years + '-year period from ' + p.fy + ': ' + money(p.cap) + ', ' + money(p.left) + ' left' + (p.nil ? ', nil this year: balance at or over the transfer balance cap' : '') + ')' : r.periodYears >= 2 ? ' (' + r.periodYears + '-year bring-forward)' : '') +
+          '; ' + money(r.now) + ' contributed' + (r.over ? ', ' + money(r.over) + ' over' : '') + '.' + (r.triggers ? ' This starts a bring-forward period, ' + money(r.leftAfter) + ' left for ' + r.laterYears.join(' and ') + '.' : '') +
+          ' Check the bring-forward status in ATO online services.';
+      }
+    },
+    deathtax: {
+      intro: 'How a death benefit is split into tax-free and taxable components, and the tax on it for each kind of beneficiary. Every beneficiary’s share has the same mix of components.',
+      fields: [{ k: 'balance', label: 'Death benefit: balance plus any insurance', ph: 'e.g. 400000' }, { k: 'taxFree', label: 'Tax-free component', ph: 'from the account, e.g. 60000' },
+        { k: 'untaxed', label: 'Untaxed element, if any', ph: 'usually nil' }, { k: 'age', label: 'Member’s age at death', kind: 'age' }, { k: 'benage', label: 'Beneficiary’s age (for a pension)', kind: 'number', ph: 'e.g. 58' }],
+      prefill: function (m) { return { balance: m.accounts.reduce(function (t, a) { return t + (a.balance || 0); }, 0) }; },
+      compute: function (v) { return CompanionCalcs.deathTax(v, DATA.rates); },
+      sources: ['components_proportion', 'death_lump_dependant', 'death_tax_taxed', 'death_tax_untaxed', 'death_via_lpr', 'tax_dependants', 'super_dependants', 'super_dependants_children',
+        'death_pension_dependants', 'death_pension_age', 'death_pension_offset', 'reversionary_adult_child', 'reversionary_child_age'],
+      out: function (v, r) {
+        var pc = function (x) { return Math.round(x * 100) + '%'; };
+        var pension = r.pensionFree === true ? 'Tax-free'
+          : r.pensionFree === false ? 'The taxable part (' + pc(1 - r.freePct) + ' of each payment) is taxed at marginal rates, less a ' + pc(r.offset) + ' offset'
+          : 'Tax-free if the member was ' + r.pensionAge + '+ at death or the beneficiary is ' + r.pensionAge + '+; otherwise the taxable part is taxed at marginal rates, less ' + pc(r.offset);
+        var free = 'No tax';
+        var who = [
+          ['Spouse', 'Dependant', free, 'Yes'],
+          ['Child under 18', 'Dependant', free, 'Yes, until ' + r.childAge + ', then a lump sum'],
+          ['Child 18 or over, financially dependent', 'Dependant', free, 'Only if 18 to 24, or disabled'],
+          ['Child 18 or over, not financially dependent', 'Not a dependant for tax', money(r.nonDep.tax) + ' tax, ' + money(r.nonDep.net) + ' paid', 'No: lump sum only'],
+          ['Interdependent, or financially dependent', 'Dependant', free, 'Yes'],
+          ['Former spouse', 'Dependant for tax; paid only through the estate', free, 'No'],
+          ['Estate (legal personal representative)', 'Taxed by who benefits', 'As if paid to that person', 'No']
+        ];
+        return '<div class="calc-block"><span class="label">Components</span><div class="headline">' + tw('dtFree', r.taxFree) + '<span>tax-free (' + pc(r.freePct) + ') · ' + money(r.taxable) + ' taxable</span></div>' +
+          '<div class="ch-host" id="ch-dtc"></div>' +
+          (r.untaxed ? row('{{death-untaxed:Untaxed element}}', money(r.untaxed)) : '') +
+          '<p class="meta">A 50% share gets 50% of each component. The tax-free component is never taxed.</p></div>' +
+          '<div class="calc-block"><span class="label">Lump sum to a non-dependant</span><div class="headline">' + tw('dtNon', r.nonDep.tax) + '<span>tax withheld (' + pc(r.nonDep.rate) + ' of the benefit) · ' + money(r.nonDep.net) + ' paid</span></div>' +
+          '<div class="ch-host" id="ch-dtn"></div>' +
+          '<p class="meta">' + pc(r.taxedRate) + ' (including the 2% Medicare levy) on the taxed element' + (r.untaxed ? ' and ' + pc(r.untaxedRate) + ' on the untaxed element' : '') + '. A lump sum to a dependant for tax is tax-free.</p></div>' +
+          '<div class="calc-block"><span class="label">By beneficiary</span><p class="detail">Pension to a dependant: ' + esc(pension) + '.</p>' +
+          '<table class="mini wide"><thead><tr><th>Who</th><th>Lump sum</th><th>Pension?</th></tr></thead><tbody>' +
+          who.map(function (w) { return '<tr><td>' + esc(w[0]) + '<br><span class="meta">' + esc(w[1]) + '</span></td><td>' + esc(w[2]) + '</td><td>' + esc(w[3]) + '</td></tr>'; }).join('') +
+          '</tbody></table><p class="meta">Super law lets the fund pay a spouse, children of any age, an interdependent, a financial dependant or the estate. For tax, an adult child is a dependant only if financially dependent (or interdependent).</p></div>';
+      },
+      charts: function (v, r) {
+        CompanionCharts.meter($('ch-dtc'), { fmt: money, label: 'Components of the death benefit', max: r.balance,
+          parts: [{ value: r.taxFree, label: 'Tax-free', cls: 'ch-p1' }, { value: r.taxed, label: 'Taxable: taxed element', cls: 'ch-p2' }, { value: r.untaxed, label: 'Taxable: untaxed element', cls: 'ch-p3' }] });
+        CompanionCharts.meter($('ch-dtn'), { fmt: money, label: 'Lump sum to a non-dependant', max: r.balance,
+          parts: [{ value: r.taxFree, label: 'Tax-free, paid in full', cls: 'ch-p1' }, { value: r.taxable - r.nonDep.tax, label: 'Taxable, paid after tax', cls: 'ch-p2' }, { value: r.nonDep.tax, label: 'Tax withheld', cls: 'ch-p3' }] });
+      },
+      summary: function (v, r) {
+        return 'Death benefit ' + money(r.balance) + ': tax-free ' + money(r.taxFree) + ', taxable ' + money(r.taxable) + (r.untaxed ? ' (' + money(r.untaxed) + ' untaxed element)' : '') + '. ' +
+          'Lump sum to a dependant for tax (spouse, child under 18, financial dependant, interdependent): no tax. To a non-dependant (such as an adult child who wasn’t financially dependent): about ' + money(r.nonDep.tax) + ' withheld, ' + money(r.nonDep.net) + ' paid. ' +
+          (r.pensionFree === true ? 'A pension to a dependant would be tax-free.' : r.pensionFree === false ? 'A pension to a dependant: the taxable part taxed at marginal rates less a 15% offset (both under 60).' : '');
+      }
     }
   };
 
@@ -1377,8 +1525,23 @@
     'ip.salary': function () { var at = function (u) { return Math.ceil((u - 1) * rv('ip_unit_value') * 52 / rv('ip_salary_pct') / 1000) * 1000; }; return { min: 0, max: 500000, step: 1000, snaps: [at(rv('ip_units_no_evidence')), at(rv('ip_units_max'))] }; },
     'ip.age': function () { var rows = DATA.rates.tables.ip_premiums.periods['2y']; return { min: rows[0][0], max: rows[rows.length - 1][0], step: 1, snaps: [39, 44, 54, rv('ip_to65_switch')], ticksOnly: true }; },
     'ip.units': function () { return { min: 1, max: rv('ip_units_max'), step: 1, snaps: [rv('ip_units_no_evidence'), rv('ip_units_transitioned')], ticksOnly: true }; },
-    'dd.bal': function () { return { min: 0, max: 3000000, step: 5000, snaps: [rv('pension_min_start'), 250000, 500000, 1000000, rv('tbc_general')] }; }
+    'dd.bal': function () { return { min: 0, max: 3000000, step: 5000, snaps: [rv('pension_min_start'), 250000, 500000, 1000000, rv('tbc_general')] }; },
+    'carry.tsb': function () { return { min: 0, max: 1000000, step: 5000, snaps: [rv('carry_forward_tsb')] }; },
+    'carry.now': function () { return { min: 0, max: 200000, step: 500, snaps: [rv('cc_cap')] }; },
+    'bringfwd.tsb': function () { return { min: 0, max: 3000000, step: 10000, snaps: bfLimits() }; },
+    'bringfwd.age': function () { return { min: 14, max: 100, step: 1, snaps: [67, 75], ticksOnly: true }; },
+    'bringfwd.tsbBefore': function () { return { min: 0, max: 3000000, step: 10000, snaps: [] }; },
+    'bringfwd.now': function () { return { min: 0, max: 400000, step: 1000, snaps: bfCaps() }; },
+    'deathtax.balance': function () { return { min: 0, max: 3000000, step: 5000, snaps: [] }; },
+    // The tax-free component can't be more than the benefit: its slider runs to the benefit entered.
+    'deathtax.taxFree': function () { var b = P.parseMoney((state.cf.deathtax || {}).balance); return { min: 0, max: b > 0 ? b : 1000000, step: 1000, snaps: [] }; },
+    'deathtax.untaxed': function () { return { min: 0, max: 1000000, step: 1000, snaps: [] }; },
+    'deathtax.age': function () { return { min: 14, max: 100, step: 1, snaps: [rv('death_pension_age')], ticksOnly: true }; },
+    'deathtax.benage': function () { return { min: 0, max: 100, step: 1, snaps: [18, rv('reversionary_child_age'), rv('death_pension_age')], ticksOnly: true }; }
   };
+  // One slider per past year, latching onto that year's cap (and two and three times it, for bring-forward).
+  CC_HIST.rows.forEach(function (row, i) { SLIDE['carry.cy' + i] = function () { return { min: 0, max: 60000, step: 500, snaps: [row.cap] }; }; });
+  NCC_HIST.years.forEach(function (h, i) { SLIDE['bringfwd.n' + i] = function () { return { min: 0, max: 400000, step: 1000, snaps: [h.cap, h.cap * 2, h.cap * 3] }; }; });
   // Incomes up to $3 million on a stretched scale: the first 60% of the slider covers $0 to $300,000 in
   // $1,000 steps, so everyday figures stay precise; then $5,000 steps to $1 million, $10,000 steps above.
   var INCOME_KNOTS = [[0, 0, 1000], [0.6, 300000, 5000], [0.85, 1000000, 10000], [1, 3000000, 10000]];

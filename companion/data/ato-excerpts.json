@@ -17,10 +17,12 @@
         "Unused cap amounts are available for 5 years and expire after this.",
         "The oldest available unused cap amounts are carried forward first.",
         "Unused concessional cap amounts are applied automatically once you exceed the cap in any year.",
-        "Any ECC not released from your super fund counts towards your non-concessional contributions cap."
+        "Any ECC not released from your super fund counts towards your non-concessional contributions cap.",
+        "From 1 July 2024 to 30 June 2026, the concessional contributions cap was $30,000.",
+        "From 1 July 2021 to 30 June 2024, the concessional contributions cap for each year was $27,500."
       ],
       "qc": "QC19749",
-      "retrieved": "2026-11-27",
+      "retrieved": "2026-12-03",
       "anchors": {
         "From 1 July 2026, the concessional contributions cap is $32,500.": "ato-Abouttheconcessionalcontributionscap",
         "Contributions count towards a cap in the year your super fund receives them.": "ato-Keepingtrackofyourconcessionalcontributions",
@@ -31,7 +33,9 @@
         "Unused cap amounts are available for 5 years and expire after this.": "ato-Carryforwardunusedcontributioncapamounts",
         "The oldest available unused cap amounts are carried forward first.": "ato-Carryforwardunusedcontributioncapamounts",
         "Unused concessional cap amounts are applied automatically once you exceed the cap in any year.": "ato-Carryforwardunusedcontributioncapamounts",
-        "Any ECC not released from your super fund counts towards your non-concessional contributions cap.": "ato-Ifyouexceedyourconcessionalcontributionscap"
+        "Any ECC not released from your super fund counts towards your non-concessional contributions cap.": "ato-Ifyouexceedyourconcessionalcontributionscap",
+        "From 1 July 2024 to 30 June 2026, the concessional contributions cap was $30,000.": "ato-Abouttheconcessionalcontributionscap",
+        "From 1 July 2021 to 30 June 2024, the concessional contributions cap for each year was $27,500.": "ato-Abouttheconcessionalcontributionscap"
       },
       "subsections": {
         "You can withdraw up to 85% of your ECC from your super fund to pay your income tax liability.": "Releasing excess concessional contributions from your fund"
@@ -54,22 +58,38 @@
         "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.",
         "This allows you to bring forward the equivalent of 1 or 2 years of your annual cap from future years. This means you can make contributions up to 2 or 3 times the annual cap amount in the first year of the bring-forward period.",
         "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.",
-        "a non-refundable tax offset of 15% of the associated earnings."
+        "a non-refundable tax offset of 15% of the associated earnings.",
+        "Non-concessional contributions caps from 2013–14 onwards",
+        "Any amount of the bring-forward cap that's unused in the first year can be used in the remaining 1 or 2 years.",
+        "The bring-forward cap amount is based on the cap in the first year of the period.",
+        "the remaining cap amount for the second or third year of a bring-forward arrangement is reduced to nil for a financial year if your total super balance is greater than or equal to the general transfer balance cap",
+        "Bring-forward cap first year (applying to 2025–26)",
+        "Bring-forward cap first year (applying to 2024–25)"
       ],
       "qc": "QC73087",
-      "retrieved": "2026-11-27",
+      "retrieved": "2026-12-03",
       "anchors": {
         "From 1 July 2026, the non-concessional contributions cap is $130,000. This is now reviewed annually to remain in line with average weekly ordinary time earnings (AWOTE). If you contribute more, you may have to pay extra tax.": "ato-Aboutthenonconcessionalcontributionscap",
         "If your total super balance is equal to or more than the general transfer balance cap ($1.7 million from 2021–22, $1.9 million from 2023–24, $2 million from 2025–26, $2.1 million from 2026-27) at the end of the previous financial year, your non-concessional contributions cap is nil ($0) for the current financial year.": "ato-Aboutthenonconcessionalcontributionscap",
         "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.": "ato-Bringforwardarrangement",
         "This allows you to bring forward the equivalent of 1 or 2 years of your annual cap from future years. This means you can make contributions up to 2 or 3 times the annual cap amount in the first year of the bring-forward period.": "ato-Bringforwardarrangement",
         "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.": "ato-Exceedingyournonconcessionalcontributionscap",
-        "a non-refundable tax offset of 15% of the associated earnings.": "ato-Exceedingyournonconcessionalcontributionscap"
+        "a non-refundable tax offset of 15% of the associated earnings.": "ato-Exceedingyournonconcessionalcontributionscap",
+        "Non-concessional contributions caps from 2013–14 onwards": "ato-Aboutthenonconcessionalcontributionscap",
+        "Any amount of the bring-forward cap that's unused in the first year can be used in the remaining 1 or 2 years.": "ato-Bringforwardarrangement",
+        "The bring-forward cap amount is based on the cap in the first year of the period.": "ato-Bringforwardarrangement",
+        "the remaining cap amount for the second or third year of a bring-forward arrangement is reduced to nil for a financial year if your total super balance is greater than or equal to the general transfer balance cap": "ato-Bringforwardarrangement",
+        "Bring-forward cap first year (applying to 2025–26)": "ato-Bringforwardarrangement",
+        "Bring-forward cap first year (applying to 2024–25)": "ato-Bringforwardarrangement"
       },
       "subsections": {
         "If you're under 75 years of age at any time in a financial year, you're eligible to use the bring-forward arrangement in that financial year, subject to the age-related and other restrictions on the types of non-concessional contributions your fund may be able to accept.": "Age eligibility",
         "You can release all your excess non-concessional contributions plus 85% of your associated earnings from your super funds.": "Option 1 – release the excess from your super funds",
-        "a non-refundable tax offset of 15% of the associated earnings.": "Option 1 – release the excess from your super funds"
+        "a non-refundable tax offset of 15% of the associated earnings.": "Option 1 – release the excess from your super funds",
+        "The bring-forward cap amount is based on the cap in the first year of the period.": "Total super balance determines bring-forward cap",
+        "the remaining cap amount for the second or third year of a bring-forward arrangement is reduced to nil for a financial year if your total super balance is greater than or equal to the general transfer balance cap": "Total super balance determines bring-forward cap",
+        "Bring-forward cap first year (applying to 2025–26)": "Total super balance determines bring-forward cap",
+        "Bring-forward cap first year (applying to 2024–25)": "Total super balance determines bring-forward cap"
       },
       "sections": {
         "ato-Aboutthenonconcessionalcontributionscap": "About the non-concessional contributions cap",

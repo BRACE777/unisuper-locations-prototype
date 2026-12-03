@@ -1,5 +1,5 @@
-// Calculators beyond drawdown: contribution caps, government top-ups, the spouse contribution offset,
-// Division 293 and insurance cover by age. Plain script (no modules) so it can be
+// Calculators beyond drawdown: contribution caps, carry-forward and bring-forward, government top-ups, the spouse
+// contribution offset, Division 293, insurance cover by age and death benefit tax by beneficiary. Plain script (no modules) so it can be
 // inlined into the page and loaded by the tests through node:vm. Exposes `CompanionCalcs`.
 // Every figure comes from rates.json (each with its PDS, form or website quote); anything the sources
 // don't spell out is named in `assumed`, which the page shows with a red underline.
@@ -139,5 +139,126 @@ var CompanionCalcs = (function () {
     return out;
   }
 
-  return { caps: caps, topups: topups, spouseOffset: spouseOffset, div293: div293, cover: cover, ipCover: ipCover };
+  // Carry-forward of unused concessional cap (How super works p12; the past caps from the ATO). Works through the
+  // last five years: a year under its cap leaves the difference unused; a year over its cap uses unused amounts,
+  // oldest first. This year's cap is then topped up with what's left, if the total super balance at the last
+  // 30 June was under $500,000.
+  // in: tsb, past (concessional contributions for each of the five years, oldest first; blank = none), now (this year)
+  function carryForward(input, rates) {
+    var r = R(rates), hist = rates.tables.cc_cap_history, past = input.past || [];
+    var years = hist.rows.map(function (row, i) {
+      var c = num(past[i]);
+      return { fy: row.fy, cap: row.cap, contributed: c, blank: past[i] == null || past[i] === '', unused: Math.max(0, row.cap - c), left: 0, usedLater: 0, excess: 0 };
+    });
+    // Draws `amount` from the unused amounts before year `upTo`, oldest first. Returns what couldn't be covered.
+    function draw(amount, upTo, log) {
+      for (var j = 0; j < upTo && amount > 0; j++) {
+        var take = Math.min(years[j].left, amount);
+        if (take > 0) { years[j].left -= take; years[j].usedLater += take; amount -= take; if (log) log.push({ fy: years[j].fy, amount: take }); }
+      }
+      return amount;
+    }
+    years.forEach(function (y, i) {
+      if (y.contributed > y.cap) y.excess = draw(y.contributed - y.cap, i);
+      y.left = y.unused;
+    });
+    var out = { years: years, cap: r.cc_cap, fy: hist.current, threshold: r.carry_forward_tsb, assumed: ['carry-forward-history'] };
+    out.tsbKnown = input.tsb != null && input.tsb !== '';
+    out.allowed = !out.tsbKnown || num(input.tsb) < r.carry_forward_tsb;
+    out.carry = years.reduce(function (t, y) { return t + y.left; }, 0);
+    out.available = out.cap + (out.allowed ? out.carry : 0);
+    out.now = num(input.now);
+    out.used = [];
+    out.over = out.now > out.cap ? (out.allowed ? draw(out.now - out.cap, years.length, out.used) : out.now - out.cap) : 0;
+    out.carryUsed = out.used.reduce(function (t, u) { return t + u.amount; }, 0);
+    out.room = Math.max(0, out.available - out.now);
+    // The oldest year's amount expires at the end of this year; the rest, plus anything unused this year, carries on.
+    out.expiring = { fy: years[0].fy, amount: years[0].left };
+    out.nextYear = years.slice(1).reduce(function (t, y) { return t + y.left; }, 0) + Math.max(0, out.cap - out.now);
+    return out;
+  }
+
+  // Bring-forward of the non-concessional cap (How super works p13; earlier years' caps and tables from the ATO).
+  // A period starts in the first year after-tax contributions go over that year's cap. Its cap is fixed by the
+  // first year's table (not indexed); later years can use what's left, unless the total super balance at the last
+  // 30 June is at or over the general transfer balance cap. Periods that started in the last two years are counted.
+  // in: tsb (last 30 June), age, prev (after-tax contributions in each of the last two years, oldest first),
+  //     tsbBefore (balance at the 30 June before an earlier period started), now (this year)
+  function nextFy(fy) { var a = parseInt(fy.slice(0, 4), 10) + 1; return a + '-' + String(a + 1).slice(2); }
+  function bandFor(rows, tsb) { for (var i = 0; i < rows.length; i++) if (rows[i].tsb_below == null || tsb < rows[i].tsb_below) return rows[i]; return rows[rows.length - 1]; }
+  function bringForward(input, rates) {
+    var r = R(rates), hist = rates.tables.ncc_history.years, prev = input.prev || [], fy = rates.tables.ncc_history.current;
+    var known = function (v) { return v != null && v !== ''; };
+    var out = { fy: fy, cap: r.ncc_cap, tbc: r.tbc_general, assumed: [], history: [] };
+    out.tsbKnown = known(input.tsb);
+    out.under75 = !known(input.age) || num(input.age) < r.bring_forward_age;
+    var period = null;
+    hist.forEach(function (h, i) {
+      var c = num(prev[i]);
+      out.history.push({ fy: h.fy, cap: h.cap, contributed: c });
+      if (period && i < period.start + period.years) { period.used.push({ fy: h.fy, amount: c }); return; }
+      if (c > h.cap) {
+        var band = known(input.tsbBefore) ? bandFor(h.rows, num(input.tsbBefore)) : h.rows[0];
+        if (band.years >= 2) period = { start: i, fy: h.fy, years: band.years, cap: band.cap, used: [{ fy: h.fy, amount: c }], lengthAssumed: !known(input.tsbBefore) };
+        else out.history[i].over = c - (band.cap || 0);
+      }
+    });
+    if (period) out.assumed.push('bring-forward-earlier');
+    var nowIndex = hist.length, lastIndex = period ? period.start + period.years - 1 : -1;
+    out.now = num(input.now);
+    if (period && lastIndex >= nowIndex) {
+      // Part-way through a period: what's left of it, unless the balance has reached the transfer balance cap.
+      var usedSoFar = period.used.reduce(function (t, u) { return t + u.amount; }, 0);
+      period.left = Math.max(0, period.cap - usedSoFar);
+      period.ends = lastIndex === nowIndex ? fy : nextFy(fy);
+      period.nil = out.tsbKnown && num(input.tsb) >= r.tbc_general;
+      out.running = period;
+      out.available = period.nil ? 0 : period.left;
+      out.leftAfter = Math.max(0, out.available - out.now);
+      out.laterYears = period.ends === fy ? [] : [nextFy(fy)];
+    } else {
+      // A fresh year: this year's table, from the balance at the last 30 June.
+      if (period) out.ended = period;
+      var rows = rates.tables.bring_forward.rows, band = out.tsbKnown ? bandFor(rows, num(input.tsb)) : rows[0];
+      var general = out.tsbKnown && band.cap === 0 ? 0 : r.ncc_cap;
+      out.available = out.under75 ? (out.tsbKnown ? band.cap : rows[0].cap) : general;
+      out.general = general;
+      out.periodYears = out.under75 ? Math.round(out.available / r.ncc_cap) : 1;
+      // Going over the annual cap this year starts a period: what's left carries into the next one or two years.
+      out.triggers = out.under75 && out.now > general && out.periodYears >= 2;
+      out.leftAfter = Math.max(0, out.available - out.now);
+      out.laterYears = [];
+      if (out.triggers) for (var k = 1, f = fy; k < out.periodYears; k++) { f = nextFy(f); out.laterYears.push(f); }
+    }
+    out.over = Math.max(0, out.now - out.available);
+    return out;
+  }
+
+  // Death benefit tax by who receives it (How super works p18; Flexi Pension PDS p29-30). The benefit's tax-free and
+  // taxable components go to every beneficiary in the same proportions. A lump sum to a tax dependant is tax-free;
+  // to a non-dependant the taxable component is taxed (17% on the taxed element, 32% on any untaxed element). Only
+  // dependants can take a pension: tax-free if the deceased was 60+ at death or the beneficiary is 60+; otherwise
+  // the taxable part of each payment is taxed at marginal rates with a 15% offset.
+  // in: balance, taxFree, untaxed (optional), age (deceased at death), benage (beneficiary)
+  function deathTax(input, rates) {
+    var r = R(rates), balance = num(input.balance);
+    var taxFree = Math.min(balance, num(input.taxFree)), taxable = balance - taxFree;
+    var untaxed = Math.min(taxable, num(input.untaxed)), taxed = taxable - untaxed;
+    var out = { balance: balance, taxFree: taxFree, taxable: taxable, taxed: taxed, untaxed: untaxed,
+      freePct: balance > 0 ? taxFree / balance : 0, taxedRate: r.death_tax_taxed, untaxedRate: r.death_tax_untaxed,
+      pensionAge: r.death_pension_age, offset: r.death_pension_offset, childAge: r.reversionary_child_age, assumed: [] };
+    if (untaxed > 0) out.assumed.push('death-untaxed');
+    out.nonDep = { tax: Math.round(taxed * r.death_tax_taxed + untaxed * r.death_tax_untaxed) };
+    out.nonDep.net = balance - out.nonDep.tax;
+    out.nonDep.rate = balance > 0 ? out.nonDep.tax / balance : 0;
+    var age = input.age == null || input.age === '' ? null : num(input.age), ben = input.benage == null || input.benage === '' ? null : num(input.benage);
+    out.age = age; out.benage = ben;
+    // Pension to a dependant: tax-free if either is 60 or over; null when an age is missing and the other isn't 60+.
+    out.pensionFree = (age != null && age >= r.death_pension_age) || (ben != null && ben >= r.death_pension_age) ? true
+      : age != null && ben != null ? false : null;
+    return out;
+  }
+
+  return { caps: caps, topups: topups, spouseOffset: spouseOffset, div293: div293, cover: cover, ipCover: ipCover,
+    carryForward: carryForward, bringForward: bringForward, deathTax: deathTax };
 })();

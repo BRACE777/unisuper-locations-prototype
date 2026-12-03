@@ -284,6 +284,42 @@
         { "tsb_below": 2100000, "cap": 130000, "period": "No bring-forward; general cap" },
         { "tsb_below": null, "cap": 0, "period": "Not applicable (nil cap)" }
       ]
+    },
+    "cc_cap_history": {
+      "label": "Concessional contributions cap, past five years",
+      "current": "2026-27",
+      "doc": "hsw",
+      "quote": "For example, a 2021-22 unused cap amount that is not used by the end of 2026-27 will expire.",
+      "ato": [
+        {"doc": "ato-cc", "quote": "From 1 July 2024 to 30 June 2026, the concessional contributions cap was $30,000."},
+        {"doc": "ato-cc", "quote": "From 1 July 2021 to 30 June 2024, the concessional contributions cap for each year was $27,500."},
+        {"doc": "ato-cc", "quote": "The oldest available unused cap amounts are carried forward first."}
+      ],
+      "rows": [
+        { "fy": "2021-22", "cap": 27500 },
+        { "fy": "2022-23", "cap": 27500 },
+        { "fy": "2023-24", "cap": 27500 },
+        { "fy": "2024-25", "cap": 30000 },
+        { "fy": "2025-26", "cap": 30000 }
+      ]
+    },
+    "ncc_history": {
+      "label": "Non-concessional cap and first-year bring-forward, past two years",
+      "current": "2026-27",
+      "doc": "hsw",
+      "quote": "* Assumes you haven’t triggered the bring-forward rule for the relevant period.",
+      "ato": [
+        {"doc": "ato-ncc", "quote": "Non-concessional contributions caps from 2013–14 onwards"},
+        {"doc": "ato-ncc", "quote": "Bring-forward cap first year (applying to 2024–25)"},
+        {"doc": "ato-ncc", "quote": "Bring-forward cap first year (applying to 2025–26)"},
+        {"doc": "ato-ncc", "quote": "Any amount of the bring-forward cap that's unused in the first year can be used in the remaining 1 or 2 years."},
+        {"doc": "ato-ncc", "quote": "The bring-forward cap amount is based on the cap in the first year of the period."},
+        {"doc": "ato-ncc", "quote": "the remaining cap amount for the second or third year of a bring-forward arrangement is reduced to nil for a financial year if your total super balance is greater than or equal to the general transfer balance cap"}
+      ],
+      "years": [
+        { "fy": "2024-25", "cap": 120000, "rows": [{ "tsb_below": 1660000, "cap": 360000, "years": 3 }, { "tsb_below": 1780000, "cap": 240000, "years": 2 }, { "tsb_below": 1900000, "cap": 120000, "years": 1 }, { "tsb_below": null, "cap": 0, "years": 0 }] },
+        { "fy": "2025-26", "cap": 120000, "rows": [{ "tsb_below": 1760000, "cap": 360000, "years": 3 }, { "tsb_below": 1880000, "cap": 240000, "years": 2 }, { "tsb_below": 2000000, "cap": 120000, "years": 1 }, { "tsb_below": null, "cap": 0, "years": 0 }] }
+      ]
     }
   },
   "rates": [
@@ -390,6 +426,20 @@
     { "id": "complaint_death", "label": "Complaint outcome: death benefit objection", "value": "90 days after the 28-day objection window", "doc": "flexi", "quote": "90 days for objections to death benefit distributions (starting after the 28-day deadline to submit your objection)" },
     { "id": "tbc_excess_days", "label": "Fund reduces an excess transfer balance within", "value": 60, "unit": "days", "doc": "flexi", "quote": "require that reduction be made within 60 days" },
     { "id": "tbc_excess_tax", "label": "Tax on notional earnings of an excess transfer balance", "value": "15% first breach, 30% after", "doc": "flexi", "quote": "The tax rate is 15% for the first breach and increases to 30% for any further breaches." },
-    { "id": "error_threshold", "label": "Error compensation materiality threshold", "value": "0.30% of the account", "doc": "flexi", "quote": "UniSuper will generally use a materiality threshold of 0.30% of the account" }
+    { "id": "error_threshold", "label": "Error compensation materiality threshold", "value": "0.30% of the account", "doc": "flexi", "quote": "UniSuper will generally use a materiality threshold of 0.30% of the account" },
+
+    { "id": "death_tax_taxed", "label": "Death benefit lump sum to a non-dependant: tax on the taxed element", "value": 0.17, "doc": "flexi", "quote": "the taxable component is taxed at 17%", "ato": [{"doc": "ato-tax-benefits", "quote": "taxed element – maximum of 15% plus Medicare levy"}] },
+    { "id": "death_tax_untaxed", "label": "Death benefit lump sum to a non-dependant: tax on the untaxed element", "value": 0.32, "doc": "hsw", "quote": "up to 17% tax is withheld on any taxed element, and 32% on any untaxed element", "ato": [{"doc": "ato-tax-benefits", "quote": "untaxed element – maximum of 30% plus Medicare levy."}] },
+    { "id": "death_lump_dependant", "label": "Death benefit lump sum to a tax dependant", "value": "Tax-free", "doc": "hsw", "quote": "Death benefits paid as a lump sum are generally received tax-free if paid to a beneficiary who is your dependant for tax purposes.", "ato": [{"doc": "ato-tax-benefits", "quote": "If you are a dependant of the deceased, you don't need to pay tax on the taxable component of a death benefit if you receive it as a lump sum."}] },
+    { "id": "death_via_lpr", "label": "Paid through the estate", "value": "Taxed as if paid to the person who benefits", "doc": "flexi", "quote": "This also applies if the amount is paid to the same beneficiary via your legal personal representative where they benefited or may be expected to benefit from the payment." },
+    { "id": "death_pension_age", "label": "Death benefit pension: tax-free from this age (deceased or beneficiary)", "value": 60, "doc": "flexi", "quote": "If the deceased was aged 60 or over at the date of death, and/or the beneficiary is age 60 or over when receiving the retirement income payments" },
+    { "id": "death_pension_offset", "label": "Death benefit pension, both under 60: tax offset", "value": 0.15, "doc": "flexi", "quote": "the beneficiary may be entitled to a 15% tax offset" },
+    { "id": "death_pension_dependants", "label": "Who can take a death benefit as a pension", "value": "Dependants only", "doc": "hsw", "quote": "Death benefits paid as a pension are generally only payable to a beneficiary who is an eligible dependant (e.g. spouse).", "ato": [{"doc": "ato-death", "quote": "someone who is not a dependant, it must be paid as a lump sum."}] },
+    { "id": "tax_dependants", "label": "Dependants for tax", "value": "Spouse or former spouse, child under 18, interdependent, financial dependant", "doc": "flexi", "quote": "your spouse or former spouse", "ato": [{"doc": "ato-death", "quote": "Children over 18 years old must be financially dependent on the deceased to be considered a dependant."}] },
+    { "id": "super_dependants", "label": "Who super law lets the fund pay", "value": "Spouse, children of any age, interdependent, financial dependant, or the estate", "doc": "hsw", "quote": "A super death benefit can only be paid to your dependants and/or your legal personal representative, i.e. your estate." },
+    { "id": "super_dependants_children", "label": "Children who can be paid directly", "value": "Any age", "doc": "hsw", "quote": "your children (regardless of age)" },
+    { "id": "reversionary_child_age", "label": "A child’s pension stops at", "value": 25, "unit": "age", "doc": "flexi", "quote": "they'll continue to receive the income until age 25" },
+    { "id": "reversionary_adult_child", "label": "A child 18 or over can take a pension if", "value": "18 to 24 and financially dependent, or disabled", "doc": "flexi", "quote": "between age 18 and 24 and financially dependent on you immediately before your death, or" },
+    { "id": "components_proportion", "label": "Each payment has the same mix of components", "value": "In proportion", "doc": "hsw", "quote": "the amount you receive will be drawn down from your tax-free and taxable components in proportion to the amount of each component in your account", "ato": [{"doc": "ato-tax-benefits", "quote": "When you make a withdrawal, your fund calculates the components of the withdrawal based on the proportion of components that make up the total value of your super account."}] }
   ]
 }

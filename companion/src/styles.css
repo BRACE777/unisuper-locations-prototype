@@ -179,13 +179,15 @@ ul.reqs li { margin: 2px 0; }
 
 /* tables: label header over a strong rule, hairline rows, no vertical rules */
 table.mini { border-collapse: collapse; margin: 10px 0 4px; min-width: 280px; }
+table.mini.wide { width: 100%; }
 table.mini th { font: 500 9.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); text-align: left; padding: 0 18px 7px 0; border-bottom: 1px solid var(--line-2); }
 table.mini td { padding: 7px 18px 7px 0; border-bottom: 1px solid var(--line-2); }
 table.mini td.num, table.mini th.num { text-align: right; padding-right: 0; }
+table.mini td.num + td.num, table.mini th.num + th.num { padding-left: 14px; }
 table.mini td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-1); }
-table.mini tr.hit td { background: var(--marker); color: var(--ink-1); font-weight: 600; }
-table.mini tr.hit td:first-child { padding-left: 8px; border-radius: 6px 0 0 6px; }
-table.mini tr.hit td:last-child { padding-right: 8px; border-radius: 0 6px 6px 0; }
+table.mini tr.row-on td { background: var(--marker); color: var(--ink-1); font-weight: 600; }
+table.mini tr.row-on td:first-child { padding-left: 8px; border-radius: 6px 0 0 6px; }
+table.mini tr.row-on td:last-child { padding-right: 8px; border-radius: 0 6px 6px 0; }
 
 .explain-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 0; }
 .explain-row .label { margin-right: 4px; }

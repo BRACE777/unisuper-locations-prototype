@@ -183,6 +183,18 @@
     { "id": "bring-forward-status", "title": "No bring-forward period already running",
       "assumed": "The after-tax limit assumes the member isn't already part-way through a bring-forward period from the last two years.",
       "pds": "How super works (p13) gives the bring-forward amounts by total super balance, but a period started in an earlier year changes what is left.",
-      "check": "Check the member's bring-forward status in ATO online services." }
+      "check": "Check the member's bring-forward status in ATO online services." },
+    { "id": "carry-forward-history", "title": "Working out unused cap from past contributions",
+      "assumed": "A blank year counts as no concessional contributions. A past year over the cap is taken to have used carry-forward (total super balance under $500,000 at the 30 June before it), drawing on the oldest unused amounts from 2021-22 on; unused amounts from before 2021-22 are left out.",
+      "pds": "How super works (p12) says unused amounts carry forward for up to five years and a 2021-22 amount expires at the end of 2026-27. The ATO gives the past caps and says the oldest amounts are used first.",
+      "check": "The member’s available carry-forward amounts are in ATO online services (Super, Information, Carry forward concessional contributions)." },
+    { "id": "bring-forward-earlier", "title": "A bring-forward period started in an earlier year",
+      "assumed": "A period is taken to have started in the first of the last two years where after-tax contributions went over that year’s cap. Without the balance at the 30 June before it, a three-year period is assumed. A period that started in 2023-24 or earlier is not counted.",
+      "pds": "How super works (p13) gives this year’s bring-forward table, which assumes no period is already running. The ATO gives the earlier years’ tables and says the cap is set in the first year of the period.",
+      "check": "The member’s bring-forward status is in ATO online services (Super, Information, Bring-forward arrangement)." },
+    { "id": "death-untaxed", "title": "Untaxed element in a death benefit",
+      "assumed": "The untaxed element is entered, not worked out. When insurance is paid with a death benefit, part of the taxable component can be an untaxed element for a non-dependant; the fund works it out at claim.",
+      "pds": "How super works (p18) gives 32% on any untaxed element paid to a non-dependant. The Flexi Pension PDS (p30) assumes the taxable component is all taxed element.",
+      "check": "Get the components from the claim assessment before quoting tax on an insured death benefit." }
   ]
 }
