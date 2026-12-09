@@ -22,7 +22,7 @@
   --paper: #ffffff; --surface: #f2f7fc; --line: #e3ebf4; --line-2: #d0dcea;
   --db: #0e71f2; --db-deep: #0b55b6; --db-wash: #e7f4fc; --db-mid: #82c8f0;
   --acc: #a87900; --acc-fill: #ffc000; --acc-wash: #fff4d1;
-  --alarm: #d93a3f; --alarm-fill: #f26769; --teal: #22828f; --teal-fill: #38bdad;
+  --alarm: #d93a3f; --alarm-fill: #f26769; --teal: #22828f; --teal-fill: #38bdad; --lv: #7c4dcc;
   --plate: #eef7fd; --wave-1: #d9eefa; --wave-2: #cde9f9; --shadow: #d6e2ef;
   --card: rgba(255, 255, 255, .92);
   color-scheme: light;
@@ -32,7 +32,7 @@
   --paper: #0a1530; --surface: #11204180; --line: #1b2c50; --line-2: #26396180;
   --db: #5aa2ff; --db-deep: #2f7ff0; --db-wash: #13284f; --db-mid: #3a6fb8;
   --acc: #ffcd33; --acc-fill: #ffc000; --acc-wash: #2b2714;
-  --alarm: #ff7f82; --alarm-fill: #f26769; --teal: #5fd3c4; --teal-fill: #38bdad;
+  --alarm: #ff7f82; --alarm-fill: #f26769; --teal: #5fd3c4; --teal-fill: #38bdad; --lv: #b79cff;
   --plate: #102246; --wave-1: #14295a; --wave-2: #183166; --shadow: #0a1a3a;
   --card: rgba(10, 21, 48, .9);
   color-scheme: dark;
@@ -531,6 +531,8 @@ body.notes-open .notes { transform: none; }
     const gap = gapPts.map(d => `${X(d.a).toFixed(1)},${Y(d.db).toFixed(1)}`).concat(gapPts.slice().reverse().map(d => `${X(d.a).toFixed(1)},${Y(d.acc).toFixed(1)}`)).join(' ');
     const endLab = (v, dy, name, col) => `<text class="t-lab" x="${X1 + 12}" y="${(Y(v) + dy).toFixed(1)}" style="fill:${col}">${name}</text><text class="t-val" x="${X1 + 12}" y="${(Y(v) + dy + 17).toFixed(1)}" style="fill:${col}">${short(v)}</text>`;
     const cx = X1 - 392, cy = Y0 - 84;
+    // The accumulation member who also leaves at 47 for a 12% SG job: the like-for-like comparison for the pivot.
+    const leaverMark = k => `<path class="draw" data-at="${k}" pathLength="1" d="${line('leave', 47)}" stroke="var(--lv)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/><circle cx="${X(60)}" cy="${Y(end.leave)}" r="5" fill="var(--lv)"/><text class="t-lab" x="${X1 + 12}" y="${Y(end.leave) + 14}" style="fill:var(--lv)">ACCUM. LEAVER</text><text class="t-val" x="${X1 + 12}" y="${Y(end.leave) + 31}" style="fill:var(--lv)">${short(end.leave)}</text>`;
     const callout = (title, sub, v, col) => `<rect x="${cx}" y="${cy}" width="384" height="72" rx="12" fill="var(--paper)" stroke="${col}" stroke-width="1.5"/>
       <text class="t-lab" x="${cx + 16}" y="${cy + 24}" style="fill:${col}">${title}</text>
       <text class="t-lab" x="${cx + 16}" y="${cy + 42}">${sub}</text>
@@ -567,15 +569,16 @@ body.notes-open .notes { transform: none; }
       <g class="scn" data-at="1" data-until="2"><line x1="${X(47)}" x2="${X(47)}" y1="${Y(at47.db) - 4}" y2="${Y(at47.acc) + 4}" stroke="var(--db)" stroke-width="1.5"/>
         <text class="t-val" x="${X(47) + 10}" y="${Y(at47.acc) + 30}" style="fill:var(--db)">DB ${short(at47.db - at47.acc)} ahead at 47</text></g>
       <circle data-at="2" cx="${X(47)}" cy="${Y(at47.db)}" r="7" fill="var(--paper)" stroke="var(--db-deep)" stroke-width="3"/>
-      ${scen(2, 'piv', 'var(--db-deep)', 'PIVOT TO ACCUMULATION 1', `${short(end.piv - end.leave)} ahead of an accum. leaver`, `<path class="draw" data-at="2" pathLength="1" d="${line('leave', 47)}" stroke="var(--acc-fill)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/><circle cx="${X(60)}" cy="${Y(end.leave)}" r="5" fill="var(--acc-fill)"/><text class="t-lab" x="${X1 + 12}" y="${Y(end.leave) + 14}" style="fill:var(--acc)">ACCUM. LEAVER</text><text class="t-val" x="${X1 + 12}" y="${Y(end.leave) + 31}" style="fill:var(--acc)">${short(end.leave)}</text>`)}
+      ${scen(2, 'piv', 'var(--db-deep)', 'PIVOT TO ACCUMULATION 1', `${short(end.piv - end.leave)} ahead of an accum. leaver`, `${leaverMark(2)}`)}
       ${scen(3, 'top', 'var(--teal-fill)', 'FORMULA + TOP-UPS', '+$20k after tax every 2 years, 47 to 57', tops)}
       <g class="scn" data-at="4" data-until="5">
+        ${leaverMark(4)}
         <path d="${line('piv', 47)}" stroke="var(--db-deep)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         <path d="${line('top', 47)}" stroke="var(--teal-fill)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         <circle cx="${X(60)}" cy="${Y(end.top)}" r="6" fill="var(--teal-fill)"/><circle cx="${X(60)}" cy="${Y(end.piv)}" r="5" fill="var(--db-deep)"/>
         <g transform="translate(0 ${P + 54})">
           ${[['ACCUMULATION', end.acc, 'var(--acc)'], ['DB, STAYS', end.db, 'var(--db)'], ['DB + TOP-UPS', end.top, 'var(--teal)'], ['PIVOT AT 47', end.piv, 'var(--db-deep)']].map(([n, v, c], i) => `<g transform="translate(${20 + i * 172} 0)"><rect width="160" height="62" rx="10" fill="var(--card)" stroke="var(--line-2)"/>
-            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text>${i === 3 ? `<text class="t-lab" x="12" y="84" style="fill:var(--acc)">LEAVER ${short(end.leave).toUpperCase()}</text>` : ''}</g>`).join('')}
+            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text>${i === 3 ? `<text class="t-lab" x="12" y="84" style="fill:var(--lv)">LEAVER ${short(end.leave).toUpperCase()}</text>` : ''}</g>`).join('')}
         </g>
       </g>
       <g class="scn" data-at="0" data-until="4" transform="translate(0 ${P})">
