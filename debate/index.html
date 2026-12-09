@@ -242,22 +242,35 @@ body.notes-open .notes { transform: none; }
     <div class="vis" id="v-wealth"></div>
   </section>
 
-  <!-- 2 · AI AND JOBS -->
-  <section class="slide" data-scene="none" data-title="AI and jobs" data-beats="2">
+  <!-- 2 · MARKETS -->
+  <section class="slide" data-scene="none" data-title="Markets" data-beats="3">
     <div class="card">
-      <h2>AI changes the work. Research grows.</h2>
+      <h2>Markets swing. The formula doesn't.</h2>
       <ul class="points">
-        <li data-at="0"><b>Maths:</b> from under 2% of expert problems in 2024 <a class="src" href="#" data-src="f1">Epoch AI</a> to helping with a Riemann hypothesis proof. <a class="src" href="#" data-src="m2">MIT Tech Review</a></li>
-        <li data-at="0"><b>Cryptography:</b> AI found weaknesses in widely used encryption. <a class="src" href="#" data-src="c1">BleepingComputer</a></li>
-        <li class="tl" data-at="0"><b>Medical research:</b> the $20bn MRFF funds about $650m a year. <a class="src" href="#" data-src="h1">Health</a></li>
-        <li class="ab" data-at="1"><b>Workers must reskill:</b> 59 in 100 need training by 2030. <a class="src" href="#" data-src="w3">WEF</a></li>
-        <li data-at="1"><b>Research money keeps growing:</b> university R&amp;D has doubled since 2010. <a class="src" href="#" data-src="b1">ABS</a> <b>More places to keep a DB.</b></li>
+        <li class="ab" data-at="0">UniSuper Balanced fell <b class="alarm">25.5%</b> in the GFC and <b class="alarm">20%</b> in five weeks of COVID.</li>
+        <li class="ab" data-at="1">AI fears have taken <b class="alarm">4.1%</b> off it since August.</li>
+        <li data-at="2">With a DB, your retirement is <b>relatively insulated from market movements</b>.</li>
       </ul>
     </div>
-    <div class="vis" id="v-jobs"></div>
+    <div class="vis" id="v-macro"></div>
   </section>
 
-  <!-- 3 · RESKILLING (SAM) -->
+  <!-- 3 · DIVERSIFICATION -->
+  <section class="slide" data-scene="divers" data-title="Diversification" data-beats="5" data-p="-1,-1,-1,0,1">
+    <div class="card">
+      <h2>Not as diversified as you think</h2>
+      <ul class="points">
+        <li class="ab" data-at="0">Shares outside super? Your accumulation account owns the <b>same companies</b>: Nvidia, Apple, Alphabet, Microsoft, Amazon.</li>
+        <li class="ab" data-at="1">Anthropic joined the MSCI World in November: index funds own it too.</li>
+        <li data-at="2">The DB formula is <b>insulated from all of them*</b>.</li>
+        <li data-at="4">A GFC-sized fall five years before retirement: the accumulation household loses <b>25.5%</b>, the DB household <b>about 9%</b>.</li>
+      </ul>
+      <p class="note">Household at 60: $600k home (unchanged), $150k shares, $450k super. Fall: 25.5% (UniSuper Balanced, GFC) on shares and accumulation money; DB super is 87.5% formula.</p>
+    </div>
+    <div class="vis" id="v-venn"></div>
+  </section>
+
+  <!-- 4 · RESKILLING (SAM) -->
   <section class="slide" data-scene="none" data-title="Meet Sam" data-beats="6" id="slide-sam">
     <div class="card">
       <h2>Meet Sam: reskilling without restarting</h2>
@@ -272,19 +285,6 @@ body.notes-open .notes { transform: none; }
       <p class="note">$75k at 28, 2.5% raises; $200k at 55, 3% after; CPI 2.5%. DB: 17% employer + 7% member (after tax) in DB roles, 12% at the start-up. Accumulation 1: 12% SG throughout; Sam keeps the 7% as take-home pay, invested at the same returns (or with 30% tax on earnings outside super). 4,000 paths: 5% for five years, then Balanced 8% (10% volatility), 60/40 7% (8%).</p>
     </div>
     <div class="vis" id="v-sam"></div>
-  </section>
-
-  <!-- 4 · MARKETS -->
-  <section class="slide" data-scene="none" data-title="Markets" data-beats="3">
-    <div class="card">
-      <h2>Markets swing. The formula doesn't.</h2>
-      <ul class="points">
-        <li class="ab" data-at="0">UniSuper Balanced fell <b class="alarm">25.5%</b> in the GFC and <b class="alarm">20%</b> in five weeks of COVID.</li>
-        <li class="ab" data-at="1">AI fears have taken <b class="alarm">4.1%</b> off it since August.</li>
-        <li data-at="2">With a DB, your retirement is <b>relatively insulated from market movements</b>.</li>
-      </ul>
-    </div>
-    <div class="vis" id="v-macro"></div>
   </section>
 
   <!-- 5 · ASYMMETRY -->
@@ -304,43 +304,25 @@ body.notes-open .notes { transform: none; }
     <div class="vis" id="v-option"></div>
   </section>
 
-  <!-- 6 · DEFER OR PIVOT -->
-  <section class="slide" data-scene="none" data-title="Defer or pivot" data-beats="9" id="slide-piv">
+  <!-- 6 · MIA AND HELEN -->
+  <section class="slide" data-scene="none" data-title="Mia and Helen" data-beats="7" id="slide-piv">
     <div class="card">
       <h2>Leaving opens options, not a cliff</h2>
       <ul class="points">
         <li data-at="0" data-until="3"><b>Mia, 45,</b> leaves the university in mid-2007 with $300,000 ($255k DB + $45k component), just before the GFC.</li>
         <li class="ab" data-at="1" data-until="3"><b>She defers through the GFC.</b> Balanced falls 15%; her DB keeps growing with CPI and age.</li>
         <li class="tl" data-at="2" data-until="3"><b>Then she pivots</b> to Accumulation 1 in 2009 for the recovery: <b><span class="num" id="miaGap"></span> ahead</b>.</li>
-        <li data-at="3" data-until="5"><b>Ravi, 28,</b> a postdoc on $80,000, builds <b><span class="num" id="raviV"></span></b> in four years.</li>
-        <li data-at="3" data-until="5">Under 40 the age factor stays at 18%, so deferring only tracks CPI.</li>
-        <li class="tl" data-at="4" data-until="5"><b>He pivots early</b> to Accumulation 1: <b><span class="num" id="raviAcc"></span> at 40</b>, against <span class="num" id="raviDef"></span> deferred.</li>
-        <li data-at="5"><b>Helen</b> joins the DBD in 1996, at 30.</li>
-        <li class="ab" data-at="6">At 36, <b>two years' unpaid parental leave</b>. Her benefit pauses, then picks up again.</li>
-        <li class="tl" data-at="7">At 55 she <b>retires early and defers</b>: her super grows <b><span class="num" id="helenUp"></span></b> by 60.</li>
-        <li data-at="8">At 60: a <b>CPI-indexed pension for life</b>, 62.5% to a surviving spouse.</li>
+        <li data-at="3"><b>Helen</b> joins the DBD in 1996, at 30.</li>
+        <li class="ab" data-at="4">At 36, <b>two years' unpaid parental leave</b>. Her benefit pauses, then picks up again.</li>
+        <li class="tl" data-at="5">At 55 she <b>retires early and defers</b>: her super grows <b><span class="num" id="helenUp"></span></b> by 60.</li>
+        <li data-at="6">At 60: a <b>CPI-indexed pension for life</b>, 62.5% to a surviving spouse.</li>
       </ul>
-      <p class="note">Mia: UniSuper Balanced's actual FY08–FY14 returns. Ravi: Balanced's CPI + 3% objective. Helen: $60k at 30, 3.5% raises. CPI 2.5%.</p>
+      <p class="note">Mia: UniSuper Balanced's actual FY08–FY14 returns. Helen: $60k at 30, 3.5% raises. CPI 2.5%.</p>
     </div>
     <div class="vis" id="v-pivots"></div>
   </section>
 
-  <!-- 7 · DIVERSIFICATION -->
-  <section class="slide" data-scene="divers" data-title="Diversification" data-beats="5" data-p="-1,-1,-1,0,1">
-    <div class="card">
-      <h2>Not as diversified as you think</h2>
-      <ul class="points">
-        <li class="ab" data-at="0">Shares outside super? Your accumulation account owns the <b>same companies</b>: Nvidia, Apple, Alphabet, Microsoft, Amazon.</li>
-        <li class="ab" data-at="1">Anthropic joined the MSCI World in November: index funds own it too.</li>
-        <li data-at="2">The DB formula is <b>insulated from all of them*</b>.</li>
-        <li data-at="4">A GFC-sized fall five years before retirement: the accumulation household loses <b>25.5%</b>, the DB household <b>about 9%</b>.</li>
-      </ul>
-      <p class="note">Household at 60: $600k home (unchanged), $150k shares, $450k super. Fall: 25.5% (UniSuper Balanced, GFC) on shares and accumulation money; DB super is 87.5% formula.</p>
-    </div>
-    <div class="vis" id="v-venn"></div>
-  </section>
-
-  <!-- 8 · GRANDFATHERING -->
+  <!-- 7 · GRANDFATHERING -->
   <section class="slide" data-scene="none" data-title="Grandfathering" data-beats="3">
     <div class="card">
       <h2>The rules keep moving. DB change gets grandfathered.</h2>
@@ -353,7 +335,7 @@ body.notes-open .notes { transform: none; }
     <div class="vis" id="v-gf"></div>
   </section>
 
-  <!-- 9 · CLOSE -->
+  <!-- 8 · CLOSE -->
   <section class="slide close" data-scene="finale" data-title="Close" data-beats="1" data-p="1" data-pfrom="0">
     <div class="card">
       <h1 style="font-size:clamp(36px,4.2vw,62px)">For a long career in the sector, the formula is <em>the better seat</em></h1>
@@ -370,18 +352,17 @@ body.notes-open .notes { transform: none; }
 
 <aside class="notes" id="notes" aria-label="Speaker notes">
   <div class="tools x"><button type="button" id="notesClose">Close</button></div>
-  <div class="kicker"><span>Speaker notes</span><span>·</span><span>≈333 words · about 2:22 at 140 words a minute</span></div>
+  <div class="kicker"><span>Speaker notes</span><span>·</span><span>≈300 words · about 2:09 at 140 words a minute</span></div>
   <h3>Script</h3>
   <div class="line" data-slide="0"><span>0:00</span><div>Our opponents will call accumulation the modern choice. I'll argue the modern world is exactly why DB can be the better seat, for the right member.</div></div>
   <div class="line" data-slide="1"><span>0:11</span><div>First, think total wealth. Super's goal is income for a dignified retirement. A DB is the household's bond: with that held, you and your partner can each take the market risk you want.</div></div>
-  <div class="line" data-slide="2"><span>0:25</span><div>AI is changing work: in two years it went from failing expert maths to helping with a Riemann hypothesis proof. Workers must reskill, and research money keeps growing: more places to keep a DB.</div></div>
-  <div class="line" data-slide="3"><span>0:39</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. On 12% SG the DB wins the middle. Even if Sam invests the 7% he keeps, the DB's floor is far higher: a bond next to shares.</div></div>
-  <div class="line" data-slide="4"><span>1:00</span><div>Now markets. UniSuper's Balanced option fell 25% in the GFC, and AI fears have taken 4% off it since August. With a defined benefit, your retirement is relatively insulated from those moves.</div></div>
-  <div class="line" data-slide="5"><span>1:14</span><div>And it's a one-way option. Through a 20% bust the formula holds. When markets recover, a member can pivot to accumulation, or stay and top up after tax. Accumulation can't go back.</div></div>
-  <div class="line" data-slide="6"><span>1:27</span><div>Leaving opens options. Mia deferred through the GFC, then moved across for the recovery: $89,000 ahead. Ravi pivots young. Helen took parental leave, retired at 55, deferred, and kept growing into a pension for life.</div></div>
-  <div class="line" data-slide="7"><span>1:42</span><div>And diversification. Hold shares outside super? Your accumulation account owns the same names: Nvidia, Apple, now Anthropic. The formula is insulated from all of them, so in a GFC the DB household's shares and super lose 9%, not a quarter.</div></div>
-  <div class="line" data-slide="8"><span>1:59</span><div>Finally, the rules. The AFR calls next year's tax changes generational. DB change gets grandfathered: Division A, the indexed pension, NTCs, and the 2015 salary rule applied only to future service.</div></div>
-  <div class="line" data-slide="9"><span>2:13</span><div>Shares swing; a bond holds. Downside protected, upside optional, rules grandfathered. For a long career in the sector, that's the better seat.</div></div>
+  <div class="line" data-slide="2"><span>0:25</span><div>Now markets. UniSuper's Balanced option fell 25% in the GFC, and AI fears have taken 4% off it since August. With a defined benefit, your retirement is relatively insulated from those moves.</div></div>
+  <div class="line" data-slide="3"><span>0:39</span><div>And diversification. Hold shares outside super? Your accumulation account owns the same names: Nvidia, Apple, now Anthropic. The formula is insulated from all of them, so in a GFC the DB household's shares and super lose 9%, not a quarter.</div></div>
+  <div class="line" data-slide="4"><span>0:56</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. On 12% SG the DB wins the middle. Even if Sam invests the 7% he keeps, the DB's floor is far higher: a bond next to shares.</div></div>
+  <div class="line" data-slide="5"><span>1:18</span><div>And it's a one-way option. Through a 20% bust the formula holds. When markets recover, a member can pivot to accumulation, or stay and top up after tax. Accumulation can't go back.</div></div>
+  <div class="line" data-slide="6"><span>1:32</span><div>Leaving opens options. Mia deferred through the GFC, then moved across for the recovery: $89,000 ahead. Helen took parental leave, retired at 55, deferred, and kept growing into a pension for life.</div></div>
+  <div class="line" data-slide="7"><span>1:46</span><div>Finally, the rules. The AFR calls next year's tax changes generational. DB change gets grandfathered: Division A, the indexed pension, NTCs, and the 2015 salary rule applied only to future service.</div></div>
+  <div class="line" data-slide="8"><span>1:59</span><div>Shares swing; a bond holds. Downside protected, upside optional, rules grandfathered. For a long career in the sector, that's the better seat.</div></div>
   <p class="note">Running long? Shorten Sam to one sentence: “Sam can teach, research, leave for industry and come back to the same account.”</p>
     <div class="sources" id="sources">
       <div class="kicker"><span>Sources</span></div>
@@ -399,13 +380,7 @@ body.notes-open .notes { transform: none; }
         <li id="a7">AFR, <a href="https://www.afr.com/markets/equity-markets/you-re-going-to-own-anthropic-whether-you-want-to-or-not-20261027-p618vl" target="_blank" rel="noopener">You're going to own Anthropic whether you want to or not</a>, 27 October 2026.</li>
         <li id="m1">Morningstar, <a href="https://www.morningstar.com.au/personal-finance/anthropics-ipo-case-selective-investing" target="_blank" rel="noopener">Anthropic's IPO and the case for selective investing</a>, 27 November 2026.</li>
         <li id="n1">The Conversation, <a href="https://theconversation.com/tumult-and-transformation-the-story-of-australian-universities-over-the-past-30-years-215536" target="_blank" rel="noopener">Tumult and transformation: the story of Australian universities over the past 30 years</a> (Andrew Norton), October 2023: research spending (inflation-adjusted) and research-only staff nearly tripled 2000–2020; participation at 19 rose from 20% (1989) to 40% (2016).</li>
-        <li id="b1">ABS, <a href="https://www.abs.gov.au/statistics/industry/technology-and-innovation/research-and-experimental-development-higher-education-organisations-australia/latest-release" target="_blank" rel="noopener">Research and Experimental Development, Higher Education Organisations, Australia</a>: $16,404m in 2024, up 17% on 2022.</li>
         <li id="d1">Google DeepMind, <a href="https://deepmind.google/discover/blog/demis-hassabis-john-jumper-awarded-nobel-prize-in-chemistry/" target="_blank" rel="noopener">Demis Hassabis &amp; John Jumper awarded Nobel Prize in Chemistry</a>, 9 October 2024.</li>
-        <li id="h1">Department of Health, <a href="https://www.health.gov.au/our-work/mrff/about/funding-process" target="_blank" rel="noopener">MRFF funding process</a>: capitalised at $20 billion in 2020; disbursements about $650 million a year.</li>
-        <li id="f1">Epoch AI, <a href="https://epoch.ai/frontiermath/the-benchmark" target="_blank" rel="noopener">FrontierMath</a>: at launch in November 2024, no tested model solved more than 2% of problems.</li>
-        <li id="m2">MIT Technology Review, <a href="https://www.technologyreview.com/2026/11/30/1150179/ai-has-helped-crack-the-no-1-problem-in-math-what-now/" target="_blank" rel="noopener">AI has helped crack the No. 1 problem in math. What now?</a>, 30 November 2026.</li>
-        <li id="c1">BleepingComputer, <a href="https://www.bleepingcomputer.com/news/security/anthropic-blocks-ai-assisted-cryptanalysis-amid-fears-of-ecc-weakness/" target="_blank" rel="noopener">Anthropic blocks AI-assisted cryptanalysis amid fears of ECC weakness</a>, 8 December 2026.</li>
-        <li id="w3">World Economic Forum, <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/" target="_blank" rel="noopener">Future of Jobs Report 2025</a>: 59 in 100 workers will need training by 2030.</li>
         <li id="t1">ATO, <a href="https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/caps-limits-and-tax-on-super-contributions/non-concessional-contributions-cap" target="_blank" rel="noopener">Non-concessional contributions cap</a> ($130,000 from 1 July 2026; bring-forward).</li>
         <li id="s7">UniSuper, <a href="https://www.unisuper.com.au/-/media/files/pds/dbd-and-accumulation-2/dbd-accumulation-2-pds.pdf" target="_blank" rel="noopener">Defined Benefit Division and Accumulation 2 PDS</a>, with fact sheets and forms (eligibility, formula, deferral, contributions, Clause 34, NTCs, indexed pension), as summarised in the call companion's rule cards.</li>
       </ol>
@@ -833,9 +808,6 @@ body.notes-open .notes { transform: none; }
     const idx = fy.reduce((a, r) => (a.push(a[a.length - 1] * r), a), [1]);
     return { dbDef2, acc2, crystal: dbDef2 * rec, accAll: acc2 * rec, idx };
   })();
-  // Ravi: four years on $80,000 at 18%; to 40: deferred (CPI) or Balanced at CPI + 3%.
-  // Plus the accumulation component: 3% employer (after 15% tax) each year, growing at CPI + 3%.
-  const RAVIV = (() => { const f = 80000 * 4 * 0.18, c = 80000 * 0.03 * 0.85 * (1.055 ** 4 - 1) / 0.055, v = f + c; return { f, c, v, def: f * 1.025 ** 8 + c * 1.055 ** 8, acc: v * 1.055 ** 8 }; })();
   // Helen: $60k at 30 (1996), 3.5% raises; unpaid leave 36–38 (zero service fraction); retires at 55 and defers to 60.
   const HELEN = (() => {
     const s = a => 60000 * 1.035 ** (a - 30), avg = (lo, hi) => { let t = 0; for (let a = lo; a < hi; a++) t += s(a); return t / (hi - lo); };
@@ -849,8 +821,7 @@ body.notes-open .notes { transform: none; }
   })();
   const WALK = [
     { id: 'w-mia', pill: 'p-mia', steps: { 0: [170, 'DB active · $300k', 'db'], 1: [420, 'Deferred · CPI + age', 'acc'], 2: [650, 'Accumulation 1', 'teal'] } },
-    { id: 'w-ravi', pill: 'p-ravi', steps: { 3: [200, 'DB active · 4 years', 'db'], 4: [560, 'Accumulation 1', 'teal'] } },
-    { id: 'w-helen', pill: 'p-helen', steps: { 5: [110, 'DB active', 'db'], 6: [290, 'Parental leave · 2 years', 'acc'], 7: [470, 'DB active again', 'db'], 8: [650, 'Retired · deferred', 'teal'] } }
+    { id: 'w-helen', pill: 'p-helen', steps: { 3: [110, 'DB active', 'db'], 4: [290, 'Parental leave · 2 years', 'acc'], 5: [470, 'DB active again', 'db'], 6: [650, 'Retired · deferred', 'teal'] } }
   ];
   function buildWealth() {
     const X0 = 10, W = 740, segs = [
@@ -889,34 +860,6 @@ body.notes-open .notes { transform: none; }
       </g>
     </svg>`;
   }
-  function buildJobs() {
-    const card = (x, at, head, col, big, lines) => `<g data-at="${at}" style="transition-delay:${(x * 0.7).toFixed(0)}ms" transform="translate(${x} 0)"><rect width="244" height="140" rx="16" fill="var(--card)" stroke="var(--line-2)"/>
-      <rect width="244" height="6" rx="3" fill="${col}"/>
-      <text class="t-lab" x="16" y="34" style="fill:${col}">${head}</text><text class="t-big" x="16" y="74" style="fill:var(--ink-1)">${big}</text>
-      ${lines.map((l, i) => `<text class="t-lab" x="16" y="${102 + i * 18}">${l}</text>`).join('')}</g>`;
-    const dots = [...Array(100)].map((_, i) => `<circle cx="${30 + (i % 10) * 17}" cy="${226 + Math.floor(i / 10) * 17}" r="6" fill="${i < 59 ? 'var(--acc-fill)' : 'var(--line-2)'}"/>`).join('');
-    const rd = [[2010, 8.2, '$8.2bn'], [2022, 14.0, '$14.0bn'], [2024, 16.4, '$16.4bn']];
-    const bld = (x, ghost) => ghost
-      ? `<g transform="translate(${x} 540)"><rect x="-30" y="-58" width="60" height="58" rx="4" fill="none" stroke="var(--db)" stroke-width="2" stroke-dasharray="5 4"/><text class="t-val" x="0" y="-22" text-anchor="middle" style="fill:var(--db)">+</text></g>`
-      : `<g transform="translate(${x} 540) scale(.42)">${uniAt(0, 0)}</g>`;
-    return `<svg viewBox="0 0 760 560" role="img" aria-label="AI in maths, cryptography and medical research; 59 of every 100 workers need training by 2030; university research spending doubled since 2010, which may mean more research employers">
-      ${card(0, 0, 'MATHS', 'var(--db)', '&lt;2% → proof', ['EXPERT PROBLEMS, 2024', 'RIEMANN PROOF, 2026'])}
-            ${card(258, 0, 'CRYPTOGRAPHY', 'var(--alarm)', 'Flaws found', ['IN WIDELY USED', 'ENCRYPTION'])}
-            ${card(516, 0, 'MEDICAL RESEARCH', 'var(--teal)', '$20bn', ['MRFF · ≈$650M A YEAR'])}
-      <g data-at="1">${dots}
-        <text class="t-big" x="214" y="262" style="fill:var(--acc)">59 in 100</text>
-        <text class="t-lab" x="214" y="288">WORKERS NEED TRAINING</text><text class="t-lab" x="214" y="306">BY 2030</text></g>
-      <g data-at="1" style="transition-delay:.4s">
-        <text class="t-lab" x="440" y="214" style="fill:var(--db)">UNIVERSITY R&amp;D · ×2 SINCE 2010</text>
-        ${rd.map(([y, v, l], i) => { const h = v * 7.6, x = 450 + i * 98; return `<rect class="bar" x="${x}" y="${370 - h}" width="56" height="${h}" rx="5" fill="${i ? 'var(--db)' : 'var(--db-mid)'}"/>
-          <text class="t-lab" x="${x + 28}" y="390" text-anchor="middle">${y}</text>${l ? `<text class="t-val" x="${x + 28}" y="${362 - h}" text-anchor="middle" style="fill:var(--db)">${l}</text>` : ''}`; }).join('')}
-        
-        <line x1="20" x2="740" y1="420" y2="420" stroke="var(--line-2)"/>
-        <text class="t-lab" x="20" y="450" style="fill:var(--db)">MORE RESEARCH → MORE EMPLOYERS → MORE PLACES TO KEEP A DB</text>
-        ${[60, 150, 240].map(x => bld(x, false)).join('')}${[330, 420, 510, 600, 690].map(x => bld(x, true)).join('')}
-      </g>
-    </svg>`;
-  }
   function buildPivots() {
     const G = PG, k = v => short(v);
     const ix = i => i <= 2 ? 170 + i * 125 : 420 + (i - 2) * 46, iy = v => 120 + (1 - v) * 200;
@@ -948,41 +891,24 @@ body.notes-open .notes { transform: none; }
       </g>
     </g>`;
 
-    const ravi = `<g class="scn" data-at="3" data-until="5">
-      ${scenePlate(G, 'Ravi, 28 · pivot early')}
-      <path class="draw" data-at="4" pathLength="1" d="M200 ${G - 140} C 360 ${G - 150}, 480 ${G - 190}, 640 ${G - 250}" stroke="var(--acc-fill)" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <text class="t-lab" data-at="4" x="640" y="${G - 262}" text-anchor="end" style="fill:var(--acc)">BALANCED · CPI + 3%</text>
-      ${uniAt(200, G)}${treeAt(330, G, .85)}${treeAt(650, G, 1.1)}${treeAt(705, G, .75)}${sunAt(330, 74)}
-      ${stopLab(200, G, 'UNIVERSITY', 'AGE 28–32', 3)}${stopLab(560, G, 'ACCUMULATION 1', 'AGE 32–40', 4)}
-      <g class="walker" id="w-ravi" style="transform: translate(200px, ${G + 16}px)">${pillSvg('p-ravi', 'DB active · 4 years')}${person({ skin: '#8a5a3c', hair: '#1d1a2b', hairStyle: 'short', top: '#0e71f2', bottom: '#112c5c' })}</g>
-      <g transform="translate(0 ${G + 106})">
-        <text class="t-lab" x="6" y="-22">WHAT RAVI'S ${k(RAVIV.v)} IS WORTH AT 40</text>
-        <line class="draw" data-at="4" pathLength="1" x1="200" x2="560" y1="0" y2="0" stroke="var(--teal-fill)" stroke-width="4"/>
-        ${dots([200, 560], [3, 4], ['var(--db)', 'var(--teal-fill)'])}
-        ${row(40, 'MOVED', 'var(--acc)', [RAVIV.v, RAVIV.acc], [3, 4], [200, 560])}
-        ${row(66, 'DEFERRED', 'var(--db)', [RAVIV.v, RAVIV.def], [3, 4], [200, 560])}
-        <text class="t-lab" data-at="4" x="560" y="92" text-anchor="middle" style="fill:var(--teal)">+${k(RAVIV.acc - RAVIV.def)} BY MOVING</text>
-      </g>
-    </g>`;
-
     const hx = [110, 290, 470, 650], hv = [HELEN.v36, HELEN.v38, HELEN.v55, HELEN.v60];
-    const helen = `<g class="scn" data-at="5">
+    const helen = `<g class="scn" data-at="3">
       ${scenePlate(G, 'Helen · leave, return, retire early')}
-      ${uniAt(110, G)}${homeAt(290, G)}${pram(360)}${uniAt(470, G)}${homeAt(650, G)}${treeAt(560, G, .8)}${treeAt(735, G, .7)}<g data-at="8">${sunAt(560, 74)}</g>
-      ${stopLab(110, G, 'UNIVERSITY', 'JOINS 1996 · AGE 30', 5)}${stopLab(290, G, 'PARENTAL LEAVE', 'AGE 36–38', 6)}${stopLab(470, G, 'UNIVERSITY', 'AGE 38–55', 7)}${stopLab(650, G, 'RETIRED · DEFERRED', 'AGE 55–60', 8)}
+      ${uniAt(110, G)}${homeAt(290, G)}${pram(360)}${uniAt(470, G)}${homeAt(650, G)}${treeAt(560, G, .8)}${treeAt(735, G, .7)}<g data-at="6">${sunAt(560, 74)}</g>
+      ${stopLab(110, G, 'UNIVERSITY', 'JOINS 1996 · AGE 30', 3)}${stopLab(290, G, 'PARENTAL LEAVE', 'AGE 36–38', 4)}${stopLab(470, G, 'UNIVERSITY', 'AGE 38–55', 5)}${stopLab(650, G, 'RETIRED · DEFERRED', 'AGE 55–60', 6)}
       <g class="walker" id="w-helen" style="transform: translate(110px, ${G + 16}px)">${pillSvg('p-helen', 'DB active')}${person({ skin: '#c99272', hair: '#7a4a2e', hairStyle: 'bun', top: '#112c5c', bottom: '#0b55b6' })}</g>
       <g transform="translate(0 ${G + 106})">
         <text class="t-lab" x="6" y="-22">HELEN'S DB (FORMULA + ACCUM. COMPONENT) AT EACH STOP</text>
-        <line data-at="6" x1="110" x2="290" y1="0" y2="0" stroke="var(--acc-fill)" stroke-width="4" stroke-dasharray="6 6"/>
-        <line class="draw" data-at="7" pathLength="1" x1="290" x2="470" y1="0" y2="0" stroke="var(--db)" stroke-width="4"/>
-        <line data-at="8" x1="470" x2="650" y1="0" y2="0" stroke="var(--teal-fill)" stroke-width="4" stroke-dasharray="6 6"/>
-        ${dots(hx, [5, 6, 7, 8], ['var(--db)', 'var(--acc-fill)', 'var(--db)', 'var(--teal-fill)'])}
-        ${hv.map((v, i) => `<text class="t-val" data-at="${5 + i}" x="${hx[i]}" y="40" text-anchor="middle" style="fill:var(--db)">${k(v)}</text>`).join('')}
-        <text class="t-lab" data-at="5" x="${hx[0]}" y="62" text-anchor="middle">AT 36</text><text class="t-lab" data-at="6" x="${hx[1]}" y="62" text-anchor="middle">AT 38</text>
-        <text class="t-lab" data-at="7" x="${hx[2]}" y="62" text-anchor="middle">AT 55</text><text class="t-lab" data-at="8" x="${hx[3]}" y="62" text-anchor="middle" style="fill:var(--teal)">AT 60 · +${((HELEN.v60 / HELEN.v55 - 1) * 100).toFixed(1)}%</text>
+        <line data-at="4" x1="110" x2="290" y1="0" y2="0" stroke="var(--acc-fill)" stroke-width="4" stroke-dasharray="6 6"/>
+        <line class="draw" data-at="5" pathLength="1" x1="290" x2="470" y1="0" y2="0" stroke="var(--db)" stroke-width="4"/>
+        <line data-at="6" x1="470" x2="650" y1="0" y2="0" stroke="var(--teal-fill)" stroke-width="4" stroke-dasharray="6 6"/>
+        ${dots(hx, [3, 4, 5, 6], ['var(--db)', 'var(--acc-fill)', 'var(--db)', 'var(--teal-fill)'])}
+        ${hv.map((v, i) => `<text class="t-val" data-at="${3 + i}" x="${hx[i]}" y="40" text-anchor="middle" style="fill:var(--db)">${k(v)}</text>`).join('')}
+        <text class="t-lab" data-at="3" x="${hx[0]}" y="62" text-anchor="middle">AT 36</text><text class="t-lab" data-at="4" x="${hx[1]}" y="62" text-anchor="middle">AT 38</text>
+        <text class="t-lab" data-at="5" x="${hx[2]}" y="62" text-anchor="middle">AT 55</text><text class="t-lab" data-at="6" x="${hx[3]}" y="62" text-anchor="middle" style="fill:var(--teal)">AT 60 · +${((HELEN.v60 / HELEN.v55 - 1) * 100).toFixed(1)}%</text>
       </g>
     </g>`;
-    return `<svg viewBox="0 0 760 548" role="img" aria-label="Three illustrated members: Mia defers through the GFC then moves to Accumulation 1 for the recovery; Ravi moves early; Helen takes parental leave, returns, retires early and defers into an indexed pension">${mia}${ravi}${helen}</svg>`;
+    return `<svg viewBox="0 0 760 548" role="img" aria-label="Two illustrated members: Mia defers through the GFC then moves to Accumulation 1 for the recovery; Helen takes parental leave, returns, retires early and defers into an indexed pension">${mia}${helen}</svg>`;
   }
   function pivBeat(b, animate) {
     const tone = { db: ['var(--db)', 'var(--db)'], acc: ['var(--acc)', 'var(--acc-fill)'], teal: ['var(--teal)', 'var(--teal-fill)'] };
@@ -1087,9 +1013,7 @@ body.notes-open .notes { transform: none; }
   });
   document.getElementById('v-pivots').innerHTML = buildPivots();
   document.getElementById('v-wealth').innerHTML = buildWealth();
-  document.getElementById('v-jobs').innerHTML = buildJobs();
   document.getElementById('miaGap').textContent = short(MIAV.crystal - MIAV.accAll);
-  [['raviV', RAVIV.v], ['raviAcc', RAVIV.acc], ['raviDef', RAVIV.def]].forEach(([id, v]) => { document.getElementById(id).textContent = short(v); });
   document.getElementById('helenUp').textContent = ((HELEN.v60 / HELEN.v55 - 1) * 100).toFixed(1) + '%';
   document.getElementById('v-gf').innerHTML = buildGF();
   document.getElementById('v-venn').innerHTML = buildVenn();
