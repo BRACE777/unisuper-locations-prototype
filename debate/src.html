@@ -267,9 +267,9 @@ body.notes-open .notes { transform: none; }
         <li class="ab" data-until="4" data-at="2"><b>Age 38.</b> Sam joins an AI start-up that never takes off. For those ten years the benefit is <b>deferred</b>: it keeps growing with CPI and the age factor, whatever markets do.</li>
         <li data-until="4" data-at="3"><b>Age 48.</b> Sam returns to the university and is promoted to <b>$200,000</b> at 55. The formula uses Sam's average salary over the last five years, so the late promotion lifts all 22 years of service.</li>
         <li class="ab" data-at="4"><b>4,000 possible futures.</b> Each yellow line is one run of market returns for an accumulation account. The blue band is Sam's DB: the formula is fixed, and only the small 3% component moves with markets.</li>
-        <li data-at="5"><b>A bond next to shares.</b> Against Accumulation 1 on 12% SG, Sam's DB beats Balanced in the middle outcome, matches its best 1 in 10, and has a much higher floor if markets go badly.</li>
+        <li data-at="5"><b>A bond next to shares.</b> On 12% SG alone, Sam's DB wins the middle outcome. If Sam invests the kept 7%, accumulation draws level or ahead in the middle (<span class="num" id="samKeptMid"></span>), but the DB's worst 1 in 50 is still <b><span class="num" id="samFloorGap"></span> higher</b>.</li>
       </ul>
-      <p class="note">$75k at 28, 2.5% raises; $200k at 55, 3% after; CPI 2.5%. DB: 17% employer + 7% member (after tax) in DB roles, 12% at the start-up. Accumulation 1: 12% SG throughout; Sam keeps the 7% as take-home pay. 4,000 paths: 5% for five years, then Balanced 8% (10% volatility), 60/40 7% (8%).</p>
+      <p class="note">$75k at 28, 2.5% raises; $200k at 55, 3% after; CPI 2.5%. DB: 17% employer + 7% member (after tax) in DB roles, 12% at the start-up. Accumulation 1: 12% SG throughout; Sam keeps the 7% as take-home pay, invested at the same returns (or with 30% tax on earnings outside super). 4,000 paths: 5% for five years, then Balanced 8% (10% volatility), 60/40 7% (8%).</p>
     </div>
     <div class="vis" id="v-sam"></div>
   </section>
@@ -375,7 +375,7 @@ body.notes-open .notes { transform: none; }
   <div class="line" data-slide="0"><span>0:00</span><div>Our opponents will call accumulation the modern choice. I'll argue the modern world is exactly why DB can be the better seat, for the right member.</div></div>
   <div class="line" data-slide="1"><span>0:11</span><div>First, think total wealth. Super's goal is income for a dignified retirement. A DB is the household's bond: with that held, you and your partner can each take the market risk you want.</div></div>
   <div class="line" data-slide="2"><span>0:25</span><div>AI is changing work: in two years it went from failing expert maths to helping with a Riemann hypothesis proof. Workers must reskill, and research money keeps growing: more places to keep a DB.</div></div>
-  <div class="line" data-slide="3"><span>0:39</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. Against Accumulation 1 on 12% SG, the DB wins the middle outcome and has a far higher floor: a bond next to shares.</div></div>
+  <div class="line" data-slide="3"><span>0:39</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. On 12% SG the DB wins the middle. Even if Sam invests the 7% he keeps, the DB's floor is far higher: a bond next to shares.</div></div>
   <div class="line" data-slide="4"><span>1:00</span><div>Now markets. UniSuper's Balanced option fell 25% in the GFC, and AI fears have taken 4% off it since August. With a defined benefit, your retirement is relatively insulated from those moves.</div></div>
   <div class="line" data-slide="5"><span>1:14</span><div>And it's a one-way option. Through a 20% bust the formula holds. When markets recover, a member can pivot to accumulation, or stay and top up after tax. Accumulation can't go back.</div></div>
   <div class="line" data-slide="6"><span>1:27</span><div>Leaving opens options. Mia deferred through the GFC, then moved across for the recovery: $89,000 ahead. Ravi pivots young. Helen took parental leave, retired at 55, deferred, and kept growing into a pension for life.</div></div>
@@ -623,22 +623,29 @@ body.notes-open .notes { transform: none; }
   function samSim(mu, sd, seed) {
     const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const norm = () => { let u = 0; while (!u) u = rnd(); const v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-    const gs = [], cs = [];
+    const gs = [], cs = [], ks = [], kts = [], gks = []; let paid = 0;
     for (let i = 0; i < 4000; i++) {
-      let G = 0, C = 0;
+      let G = 0, C = 0, K = 0, Kt = 0;
       for (let a = 28; a < 60; a++) {
         const r = (a < 33 ? 0.05 : mu) + sd * norm(), s = samSal(a);
         G = G * (1 + r) + s * 0.12 * 0.85;                       // the accumulation alternative: Accumulation 1 on 12% SG throughout
         if (samInDB(a)) C = C * (1 + r) + s * 0.03 * 0.85;
         else C = C * (1 + r) + s * 0.12 * 0.85;
+        // The 7% after-tax member contribution the accumulation Sam keeps in DB years, invested at the same returns:
+        // K inside-super returns, Kt outside super with 30% tax on positive earnings.
+        const k = samInDB(a) ? s * 0.07 : 0; if (!i) paid += k;
+        K = K * (1 + r) + k; Kt = Kt * (1 + (r > 0 ? r * 0.7 : r)) + k;
       }
-      gs.push(G); cs.push(C);
+      gs.push(G); cs.push(C); ks.push(K); kts.push(Kt); gks.push(G + K);
     }
-    gs.sort((a, b) => a - b); cs.sort((a, b) => a - b);
+    [gs, cs, ks, kts, gks].forEach(x => x.sort((a, b) => a - b));
     const q = (arr, p) => arr[Math.floor(p * arr.length)];
-    return { g02: q(gs, .02), g10: q(gs, .1), g50: q(gs, .5), g90: q(gs, .9), c02: q(cs, .02), c10: q(cs, .1), c50: q(cs, .5), c90: q(cs, .9) };
+    return { g02: q(gs, .02), g10: q(gs, .1), g50: q(gs, .5), g90: q(gs, .9), c02: q(cs, .02), c10: q(cs, .1), c50: q(cs, .5), c90: q(cs, .9),
+      paid, k50: q(ks, .5), kt50: q(kts, .5), gk02: q(gks, .02), gk50: q(gks, .5) };
   }
   const SAMB = samSim(0.08, 0.10, 7), SAM64 = samSim(0.07, 0.08, 11);
+  document.getElementById('samKeptMid').textContent = short(SAMB.gk50);
+  document.getElementById('samFloorGap').textContent = short(SAMV[60].formula + SAMB.c02 - SAMB.gk02);
   // The defined benefit (formula only) at the end of each age, for the fan chart's DB band.
   function samFormulaAt(e) {
     const lsf = a => 0.18 + 0.002 * Math.max(0, a - 40);
@@ -700,6 +707,11 @@ body.notes-open .notes { transform: none; }
         <rect x="124" y="166" width="22" height="12" rx="3" fill="var(--db)"/>
         <text class="t-lab" x="156" y="177" style="fill:var(--db)">DB · LIKE A BOND</text>
         <text class="t-val" x="156" y="197" style="fill:var(--db);font-weight:600">${short(D.d10[32])}–${short(D.d90[32])} at 60</text></g>
+      <g data-at="4" style="transition-delay:2.8s">
+        <rect x="20" y="514" width="720" height="64" rx="12" fill="var(--paper)" stroke="var(--acc)" stroke-opacity=".6"/>
+        <text class="t-lab" x="36" y="536" style="fill:var(--acc)">ACCUMULATION SAM KEEPS THE 7%: ${short(SAMB.paid).toUpperCase()} OF TAKE-HOME PAY IN DB YEARS</text>
+        <text class="t-val" x="36" y="562" style="fill:var(--ink-1)">Invested: ≈${short(SAMB.k50)} at 60, or ≈${short(SAMB.kt50)} taxed outside super</text>
+      </g>
     </g>`;
   }
   function samRange() {
