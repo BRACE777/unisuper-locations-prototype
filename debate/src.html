@@ -22,7 +22,7 @@
   --paper: #ffffff; --surface: #f2f7fc; --line: #e3ebf4; --line-2: #d0dcea;
   --db: #0e71f2; --db-deep: #0b55b6; --db-wash: #e7f4fc; --db-mid: #82c8f0;
   --acc: #a87900; --acc-fill: #ffc000; --acc-wash: #fff4d1;
-  --alarm: #d93a3f; --alarm-fill: #f26769; --teal: #22828f; --teal-fill: #38bdad; --lv: #7c4dcc;
+  --alarm: #d93a3f; --alarm-fill: #f26769; --teal: #22828f; --teal-fill: #38bdad; --lv: #7c4dcc; --kept: #c25e00;
   --plate: #eef7fd; --wave-1: #d9eefa; --wave-2: #cde9f9; --shadow: #d6e2ef;
   --card: rgba(255, 255, 255, .92);
   color-scheme: light;
@@ -32,7 +32,7 @@
   --paper: #0a1530; --surface: #11204180; --line: #1b2c50; --line-2: #26396180;
   --db: #5aa2ff; --db-deep: #2f7ff0; --db-wash: #13284f; --db-mid: #3a6fb8;
   --acc: #ffcd33; --acc-fill: #ffc000; --acc-wash: #2b2714;
-  --alarm: #ff7f82; --alarm-fill: #f26769; --teal: #5fd3c4; --teal-fill: #38bdad; --lv: #b79cff;
+  --alarm: #ff7f82; --alarm-fill: #f26769; --teal: #5fd3c4; --teal-fill: #38bdad; --lv: #b79cff; --kept: #ff9f1c;
   --plate: #102246; --wave-1: #14295a; --wave-2: #183166; --shadow: #0a1a3a;
   --card: rgba(10, 21, 48, .9);
   color-scheme: dark;
@@ -641,7 +641,7 @@ body.notes-open .notes { transform: none; }
     [gs, cs, ks, kts, gks].forEach(x => x.sort((a, b) => a - b));
     const q = (arr, p) => arr[Math.floor(p * arr.length)];
     return { g02: q(gs, .02), g10: q(gs, .1), g50: q(gs, .5), g90: q(gs, .9), c02: q(cs, .02), c10: q(cs, .1), c50: q(cs, .5), c90: q(cs, .9),
-      paid, k50: q(ks, .5), kt50: q(kts, .5), gk02: q(gks, .02), gk50: q(gks, .5) };
+      paid, k50: q(ks, .5), kt50: q(kts, .5), gk02: q(gks, .02), gk10: q(gks, .1), gk50: q(gks, .5), gk90: q(gks, .9) };
   }
   const SAMB = samSim(0.08, 0.10, 7), SAM64 = samSim(0.07, 0.08, 11);
   document.getElementById('samKeptMid').textContent = short(SAMB.gk50);
@@ -725,15 +725,16 @@ body.notes-open .notes { transform: none; }
     return `<g data-at="5">
       <text class="t-val" x="20" y="44" style="fill:var(--ink-1);font-weight:600;font-size:20px">Sam at 60: a bond next to shares</text>
       <text class="t-lab" x="20" y="70">BARS HOLD 8 IN 10 OUTCOMES</text>
-      ${[0, 1, 2, 3].map(m => `<line x1="${X(m * 1e6)}" x2="${X(m * 1e6)}" y1="100" y2="440" stroke="var(--line-2)" stroke-dasharray="3 4"/><text class="t-lab" x="${X(m * 1e6)}" y="464" text-anchor="middle">${m ? '$' + m + 'm' : '$0'}</text>`).join('')}
-      <rect x="${X(0)}" y="146" width="${X(F + SAMB.c10) - X(0)}" height="28" rx="6" fill="var(--db)" fill-opacity=".3"/>
-      <rect x="${X(0)}" y="146" width="${X(F) - X(0)}" height="28" rx="6" fill="var(--db)"/>
-      <text class="t-lab" x="${X(0)}" y="194" style="fill:var(--db)">SOLID: THE ${short(F).toUpperCase()} FORMULA, FIXED</text>
-      ${row(160, 'DB', 'FORMULA + COMP.', 'var(--db)', F + SAMB.c10, F + SAMB.c90, F + SAMB.c50, 3.4)}
-      ${row(275, '60/40', '7% AVG · 8% VOLATILITY', 'var(--teal)', SAM64.g10, SAM64.g90, SAM64.g50, 2.6)}
-      ${row(390, 'Balanced', '8% AVG · 10% VOLATILITY', 'var(--acc)', SAMB.g10, SAMB.g90, SAMB.g50, 2.1)}
-      <g transform="translate(20 492)">
-        ${[['MIDDLE OUTCOME', `${short(F + SAMB.c50)} vs ${short(SAMB.g50)}`, 'var(--db)'], ['NARROWER 8-IN-10 SPAN', `${short(SAMB.c90 - SAMB.c10)} vs ${short(SAMB.g90 - SAMB.g10)}`, 'var(--db)'], ['FLOOR · WORST 1 IN 50', `${short(F + SAMB.c02)} vs ${short(SAMB.g02)}`, 'var(--db)']].map(([h, v, c], i) => `<g transform="translate(${i * 240} 14)"><rect width="228" height="58" rx="10" fill="var(--card)" stroke="var(--line-2)"/><text class="t-lab" x="12" y="22" style="fill:${c}">${h}</text><text class="t-val" x="12" y="45" style="fill:${c};font-size:17px;font-weight:600">${v}</text></g>`).join('')}
+      ${[0, 1, 2, 3].map(m => `<line x1="${X(m * 1e6)}" x2="${X(m * 1e6)}" y1="96" y2="416" stroke="var(--line-2)" stroke-dasharray="3 4"/><text class="t-lab" x="${X(m * 1e6)}" y="436" text-anchor="middle">${m ? '$' + m + 'm' : '$0'}</text>`).join('')}
+      <rect x="${X(0)}" y="126" width="${X(F + SAMB.c10) - X(0)}" height="28" rx="6" fill="var(--db)" fill-opacity=".3"/>
+      <rect x="${X(0)}" y="126" width="${X(F) - X(0)}" height="28" rx="6" fill="var(--db)"/>
+      <text class="t-lab" x="${X(0)}" y="174" style="fill:var(--db)">SOLID: THE ${short(F).toUpperCase()} FORMULA, FIXED</text>
+      ${row(140, 'DB', 'FORMULA + COMP.', 'var(--db)', F + SAMB.c10, F + SAMB.c90, F + SAMB.c50, 3.4)}
+      ${row(222, '60/40', '7% AVG · 8% VOLATILITY', 'var(--teal)', SAM64.g10, SAM64.g90, SAM64.g50, 2.6)}
+      ${row(304, 'Balanced', '8% AVG · 10% VOLATILITY', 'var(--acc)', SAMB.g10, SAMB.g90, SAMB.g50, 2.1)}
+      ${row(386, 'Balanced + 7%', 'KEPT 7% INVESTED TOO', 'var(--kept)', SAMB.gk10, SAMB.gk90, SAMB.gk50, 2.3)}
+      <g transform="translate(20 446)">
+        ${[['MIDDLE OUTCOME', `${short(F + SAMB.c50)} vs ${short(SAMB.g50)}`, short(SAMB.gk50)], ['NARROWER 8-IN-10 SPAN', `${short(SAMB.c90 - SAMB.c10)} vs ${short(SAMB.g90 - SAMB.g10)}`, short(SAMB.gk90 - SAMB.gk10)], ['FLOOR · WORST 1 IN 50', `${short(F + SAMB.c02)} vs ${short(SAMB.g02)}`, short(SAMB.gk02)]].map(([h, v, k], i) => `<g transform="translate(${i * 240} 14)"><rect width="228" height="80" rx="10" fill="var(--card)" stroke="var(--line-2)"/><text class="t-lab" x="12" y="22" style="fill:var(--db)">${h}</text><text class="t-val" x="12" y="45" style="fill:var(--db);font-size:17px;font-weight:600">${v}</text><text class="t-lab" x="12" y="68" style="fill:var(--kept)">WITH KEPT 7%: ${k.toUpperCase()}</text></g>`).join('')}
       </g>
     </g>`;
   }
