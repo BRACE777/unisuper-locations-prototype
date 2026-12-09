@@ -13,4 +13,7 @@ for (const path of ['index.html', 'css', 'js']) {
 // The call companion is prebuilt (it needs the PDS PDFs and Excel tooling) and committed in
 // companion/site/; it's published at /companion/.
 cpSync(new URL('companion/site/', root), new URL('companion/', out), { recursive: true });
-console.log('Built dist/ (index.html, css, js, companion/). Drag the dist folder onto https://app.netlify.com/drop');
+// The DB debate deck is one self-contained file, built from debate/src.html; it's published at /debate/.
+mkdirSync(new URL('debate/', out));
+cpSync(new URL('debate/index.html', root), new URL('debate/index.html', out));
+console.log('Built dist/ (index.html, css, js, companion/, debate/). Drag the dist folder onto https://app.netlify.com/drop');
