@@ -292,14 +292,14 @@ body.notes-open .notes { transform: none; }
     <div class="card">
       <h2>Downside protected. Upside optional.</h2>
       <ul class="points">
-        <li class="ab" data-at="0">Markets fall <b>20%</b> over two years, then grow 8% a year, with a 10% fall at <span class="optAgeTxt">55</span>.</li>
-        <li data-at="1">The <b>DB</b> keeps climbing: <b><span class="num" id="optGap"></span> ahead</b> after the bust.</li>
-        <li data-at="2"><b>Pivot:</b> leave at 47 for a job paying 12% SG, defer, then move to Accumulation 1 for the recovery. Against an accumulation member who leaves the same way: <b><span class="num" id="optPivGap"></span> ahead</b>.</li>
+        <li data-at="0">Markets fall <b>20%</b> over two years, then grow 8% a year, with a 10% fall at <span class="optAgeTxt">55</span>. The <b>DB</b> keeps climbing with salary, service and age.</li>
+        <li class="ab" data-at="1"><b>Accumulation</b> rides every move: the DB is <b><span class="num" id="optGap"></span> ahead</b> after the bust.</li>
+        <li data-at="2"><b>Accum pivoter:</b> leave at 47, defer, then move the DB into Accumulation 1 for the recovery: <b><span class="num" id="optPivGap"></span> ahead</b> of accumulation at 60.</li>
         <li class="tl" data-at="3"><b>Formula + top-ups:</b> stay, and add $20,000 after tax every two years from 47 to 57.</li>
-        <li class="ab" data-at="4"><b>Move the crash.</b> Fall at <span class="optAgeTxt">55</span>: formula + top-ups <b><span class="num" id="optTopEnd"></span></b>, accumulation <b><span class="num" id="optAccEnd"></span></b>.</li>
+        <li class="ab" data-at="4"><b>Move the crash.</b> Fall at <span class="optAgeTxt">55</span>: formula + top-ups <b><span class="num" id="optTopEnd"></span></b>, pivoter <b><span class="num" id="optPivEnd"></span></b>, accumulation <b><span class="num" id="optAccEnd"></span></b>.</li>
         <li data-at="5"><b>One way only:</b> accumulation members can join the DB only in their first 24 months.</li>
       </ul>
-      <p class="note">Starting point under the chart. At the university, every path gets 17% employer + 7% after tax. Anyone who leaves at 47 gets 12% SG and no member contributions, invested in Balanced.</p>
+      <p class="note">Starting point under the chart. DB paths: 17% employer + 7% member after tax. Accumulation, and the pivoter from 47: Accumulation 1 on 12% SG, no member contributions, invested in Balanced.</p>
     </div>
     <div class="vis" id="v-option"></div>
   </section>
@@ -504,19 +504,19 @@ body.notes-open .notes { transform: none; }
     const bust = Math.sqrt(0.8) - 1, r = a => (a === 45 || a === 46 ? bust : a === crash ? -0.10 : 0.08);
     const start = { bs: avg5(45), svc: 16, lsf: lsf(45), comp: 60000 };
     start.formula = start.bs * start.svc * start.lsf; start.total = start.formula + start.comp;
-    let comp = start.comp, acc = start.total, top = 0, piv = null, leave = null;
+    let comp = start.comp, acc = start.total, top = 0, piv = null;
     const rows = [];
     for (let a = 45; a <= 60; a++) {
       const db = avg5(a) * (start.svc + a - 45) * lsf(a) + comp;
-      rows.push({ a, acc, db, piv: a >= 47 ? (piv ?? db) : null, leave: a >= 47 ? (leave ?? acc) : null, top: a >= 47 ? db + top : null });
+      rows.push({ a, acc, db, piv: a >= 47 ? (piv ?? db) : null, top: a >= 47 ? db + top : null });
       if (a === 60) break;
       const s = sal(a);
-      if (a === 47) { piv = db; leave = acc; }
+      if (a === 47) piv = db;
       if ([47, 49, 51, 53, 55, 57].includes(a)) top += 20000;
-      acc = acc * (1 + r(a)) + s * (0.17 * 0.85 + 0.07);
+      acc = acc * (1 + r(a)) + s * 0.12 * 0.85;                // Accumulation 1 on 12% SG
       comp = comp * (1 + r(a)) + s * 0.03 * 0.85;
       top *= 1 + r(a);
-      if (piv != null) { piv = piv * (1 + r(a)) + s * 0.12 * 0.85; leave = leave * (1 + r(a)) + s * 0.12 * 0.85; }
+      if (piv != null) piv = piv * (1 + r(a)) + s * 0.12 * 0.85;  // the pivoter: DB moved into Accumulation 1 at 47, then 12% SG
     }
     rows.start = start;
     return rows;
@@ -531,8 +531,6 @@ body.notes-open .notes { transform: none; }
     const gap = gapPts.map(d => `${X(d.a).toFixed(1)},${Y(d.db).toFixed(1)}`).concat(gapPts.slice().reverse().map(d => `${X(d.a).toFixed(1)},${Y(d.acc).toFixed(1)}`)).join(' ');
     const endLab = (v, dy, name, col) => `<text class="t-lab" x="${X1 + 12}" y="${(Y(v) + dy).toFixed(1)}" style="fill:${col}">${name}</text><text class="t-val" x="${X1 + 12}" y="${(Y(v) + dy + 17).toFixed(1)}" style="fill:${col}">${short(v)}</text>`;
     const cx = X1 - 392, cy = Y0 - 84;
-    // The accumulation member who also leaves at 47 for a 12% SG job: the like-for-like comparison for the pivot.
-    const leaverMark = k => `<path class="draw" data-at="${k}" pathLength="1" d="${line('leave', 47)}" stroke="var(--lv)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/><circle cx="${X(60)}" cy="${Y(end.leave)}" r="5" fill="var(--lv)"/><text class="t-lab" x="${X1 + 12}" y="${Y(end.leave) + 14}" style="fill:var(--lv)">ACCUM. LEAVER</text><text class="t-val" x="${X1 + 12}" y="${Y(end.leave) + 31}" style="fill:var(--lv)">${short(end.leave)}</text>`;
     const callout = (title, sub, v, col) => `<rect x="${cx}" y="${cy}" width="384" height="72" rx="12" fill="var(--paper)" stroke="${col}" stroke-width="1.5"/>
       <text class="t-lab" x="${cx + 16}" y="${cy + 24}" style="fill:${col}">${title}</text>
       <text class="t-lab" x="${cx + 16}" y="${cy + 42}">${sub}</text>
@@ -562,23 +560,23 @@ body.notes-open .notes { transform: none; }
       <text class="t-lab" x="${(X0 + X1) / 2}" y="${Y0 + 46}" text-anchor="middle">MEMBER'S AGE →</text>
       <text class="t-lab" x="22" y="${(Y0 + Yt) / 2}" text-anchor="middle" transform="rotate(-90 22 ${(Y0 + Yt) / 2})">VALUE OF THEIR SUPER →</text>
       <polygon data-at="1" points="${gap}" fill="var(--db)" fill-opacity=".14"/>
-      <path class="draw" data-at="0" pathLength="1" d="${line('acc')}" stroke="var(--acc-fill)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <path class="draw" data-at="1" pathLength="1" d="${line('db')}" stroke="var(--db)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <g data-at="0">${endLab(end.acc, end.acc >= end.db ? -12 : 22, 'ACCUMULATION', 'var(--acc)')}</g>
-      <g data-at="1">${endLab(end.db, end.acc >= end.db ? 22 : -12, 'DB, STAYS', 'var(--db)')}</g>
+      <path class="draw" data-at="1" pathLength="1" d="${line('acc')}" stroke="var(--acc-fill)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path class="draw" data-at="0" pathLength="1" d="${line('db')}" stroke="var(--db)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <g data-at="1">${endLab(end.acc, end.acc >= end.db ? -12 : 22, 'ACCUMULATION', 'var(--acc)')}</g>
+      <g data-at="0">${endLab(end.db, end.acc >= end.db ? 22 : -12, 'DB, STAYS', 'var(--db)')}</g>
       <g class="scn" data-at="1" data-until="2"><line x1="${X(47)}" x2="${X(47)}" y1="${Y(at47.db) - 4}" y2="${Y(at47.acc) + 4}" stroke="var(--db)" stroke-width="1.5"/>
         <text class="t-val" x="${X(47) + 10}" y="${Y(at47.acc) + 30}" style="fill:var(--db)">DB ${short(at47.db - at47.acc)} ahead at 47</text></g>
-      <circle data-at="2" cx="${X(47)}" cy="${Y(at47.db)}" r="7" fill="var(--paper)" stroke="var(--db-deep)" stroke-width="3"/>
-      ${scen(2, 'piv', 'var(--db-deep)', 'PIVOT TO ACCUMULATION 1', `${short(end.piv - end.leave)} ahead of an accum. leaver`, `${leaverMark(2)}`)}
+      <circle data-at="2" cx="${X(47)}" cy="${Y(at47.db)}" r="7" fill="var(--paper)" stroke="var(--lv)" stroke-width="3"/>
+      ${scen(2, 'piv', 'var(--lv)', 'ACCUM PIVOTER', `DB into Accumulation 1 at 47 · ${short(end.piv - end.acc)} ahead`)}
       ${scen(3, 'top', 'var(--teal-fill)', 'FORMULA + TOP-UPS', '+$20k after tax every 2 years, 47 to 57', tops)}
+      <g class="scn" data-at="3" data-until="5">
+        <path d="${line('piv', 47)}" stroke="var(--lv)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="${X(60)}" cy="${Y(end.piv)}" r="5" fill="var(--lv)"/></g>
       <g class="scn" data-at="4" data-until="5">
-        ${leaverMark(4)}
-        <path d="${line('piv', 47)}" stroke="var(--db-deep)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         <path d="${line('top', 47)}" stroke="var(--teal-fill)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <circle cx="${X(60)}" cy="${Y(end.top)}" r="6" fill="var(--teal-fill)"/><circle cx="${X(60)}" cy="${Y(end.piv)}" r="5" fill="var(--db-deep)"/>
+        <circle cx="${X(60)}" cy="${Y(end.top)}" r="6" fill="var(--teal-fill)"/>
         <g transform="translate(0 ${P + 54})">
-          ${[['ACCUMULATION', end.acc, 'var(--acc)'], ['DB, STAYS', end.db, 'var(--db)'], ['DB + TOP-UPS', end.top, 'var(--teal)'], ['PIVOT AT 47', end.piv, 'var(--db-deep)']].map(([n, v, c], i) => `<g transform="translate(${20 + i * 172} 0)"><rect width="160" height="62" rx="10" fill="var(--card)" stroke="var(--line-2)"/>
-            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text>${i === 3 ? `<text class="t-lab" x="12" y="84" style="fill:var(--lv)">LEAVER ${short(end.leave).toUpperCase()}</text>` : ''}</g>`).join('')}
+          ${[['DB, STAYS', end.db, 'var(--db)'], ['ACCUMULATION', end.acc, 'var(--acc)'], ['ACCUM PIVOTER', end.piv, 'var(--lv)'], ['DB + TOP-UPS', end.top, 'var(--teal)']].map(([n, v, c], i) => `<g transform="translate(${20 + i * 172} 0)"><rect width="160" height="62" rx="10" fill="var(--card)" stroke="var(--line-2)"/>
+            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text></g>`).join('')}
         </g>
       </g>
       <g class="scn" data-at="0" data-until="4" transform="translate(0 ${P})">
@@ -1056,7 +1054,8 @@ body.notes-open .notes { transform: none; }
     document.querySelectorAll('.optAgeTxt').forEach(el => { el.textContent = optAge; });
     document.getElementById('optTopEnd').textContent = short(end.top);
     document.getElementById('optAccEnd').textContent = short(end.acc);
-    document.getElementById('optPivGap').textContent = short(end.piv - end.leave);
+    document.getElementById('optPivEnd').textContent = short(end.piv);
+    document.getElementById('optPivGap').textContent = short(end.piv - end.acc);
     document.getElementById('optAgeOut').textContent = optAge;
   }
   optText();
