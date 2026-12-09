@@ -292,9 +292,9 @@ body.notes-open .notes { transform: none; }
     <div class="card">
       <h2>Downside protected. Upside optional.</h2>
       <ul class="points">
-        <li data-at="0">Markets fall <b>20%</b> over two years, then grow 8% a year, with a 10% fall at <span class="optAgeTxt">55</span>. The <b>DB</b> keeps climbing with salary, service and age.</li>
+        <li data-at="0">Markets fall <b>20%</b> over two years, then grow 9% a year, with a 10% fall at <span class="optAgeTxt">55</span>. The <b>DB</b> keeps climbing with salary, service and age.</li>
         <li class="ab" data-at="1"><b>Accumulation</b> rides every move: the DB is <b><span class="num" id="optGap"></span> ahead</b> after the bust.</li>
-        <li data-at="2"><b>Accum pivoter:</b> leave at 47, defer, then move the DB into Accumulation 1 for the recovery: <b><span class="num" id="optPivGap"></span> ahead</b> of accumulation at 60.</li>
+        <li data-at="2"><b>Accum pivoter:</b> leave at 47, defer, then move the DB into Accumulation 1 for the recovery: <b><span class="num" id="optPivGap"></span> ahead</b> of accumulation at 60, and <span id="optPivDb"></span> staying in the DB.</li>
         <li class="tl" data-at="3"><b>Formula + top-ups:</b> stay, and add $20,000 after tax every two years from 47 to 57.</li>
         <li class="ab" data-at="4"><b>Move the crash.</b> Fall at <span class="optAgeTxt">55</span>: formula + top-ups <b><span class="num" id="optTopEnd"></span></b>, pivoter <b><span class="num" id="optPivEnd"></span></b>, accumulation <b><span class="num" id="optAccEnd"></span></b>.</li>
         <li data-at="5"><b>One way only:</b> accumulation members can join the DB only in their first 24 months.</li>
@@ -501,7 +501,7 @@ body.notes-open .notes { transform: none; }
   function asymModel(crash = 55) {
     const sal = a => 130000 * 1.03 ** (a - 45), lsf = a => 0.18 + 0.002 * Math.max(0, a - 40);
     const avg5 = end => { let t = 0; for (let a = end - 5; a < end; a++) t += sal(a); return t / 5; };
-    const bust = Math.sqrt(0.8) - 1, r = a => (a === 45 || a === 46 ? bust : a === crash ? -0.10 : 0.08);
+    const bust = Math.sqrt(0.8) - 1, r = a => (a === 45 || a === 46 ? bust : a === crash ? -0.10 : 0.09);
     const start = { bs: avg5(45), svc: 16, lsf: lsf(45), comp: 60000 };
     start.formula = start.bs * start.svc * start.lsf; start.total = start.formula + start.comp;
     let comp = start.comp, acc = start.total, top = 0, piv = null;
@@ -542,7 +542,7 @@ body.notes-open .notes { transform: none; }
     const tops = [47, 49, 51, 53, 55, 57].map(a => { const d = R.find(x => x.a === a + 1); return `<circle cx="${X(a + 1)}" cy="${Y(d.top)}" r="5" fill="var(--paper)" stroke="var(--teal-fill)" stroke-width="3"/>`; }).join('');
     const cells = [['BENEFIT', 'SALARY', '$' + Math.round(S.bs).toLocaleString('en-AU')], ['BENEFIT', 'SERVICE', S.svc + ' yrs'], ['LUMP SUM', 'FACTOR', Math.round(S.lsf * 100) + '%'], ['AVG SERVICE', 'FRACTION', '100%'], ['AVG CONTRIB.', 'FACTOR', '100%']];
     const P = Y0 + 72;
-    return `<svg viewBox="0 0 720 640" role="img" aria-label="Timeline from age 45 to 60: markets fall 20% over two years, grow 8% a year with one 10% fall, and a slider for the age of that fall. Accumulation, the defined benefit, a pivot to Accumulation 1 at 47, and the formula plus $20,000 top-ups; then a lock showing accumulation members can't join the DB after 24 months">
+    return `<svg viewBox="0 0 720 640" role="img" aria-label="Timeline from age 45 to 60: markets fall 20% over two years, grow 9% a year with one 10% fall, and a slider for the age of that fall. Accumulation, the defined benefit, a pivot to Accumulation 1 at 47, and the formula plus $20,000 top-ups; then a lock showing accumulation members can't join the DB after 24 months">
       <g class="chartwrap" data-at="0" data-until="5"><g id="optDyn">
       <rect x="${X(45)}" y="${Yt}" width="${X(47) - X(45)}" height="${Y0 - Yt}" fill="var(--alarm-fill)" fill-opacity=".1"/>
       <rect x="${X(optAge)}" y="${Yt}" width="${X(optAge + 1) - X(optAge)}" height="${Y0 - Yt}" fill="var(--alarm-fill)" fill-opacity=".14"/>
@@ -550,10 +550,10 @@ body.notes-open .notes { transform: none; }
       <rect x="${X(optAge + 1)}" y="${Yt}" width="${X(60) - X(optAge + 1)}" height="${Y0 - Yt}" fill="var(--teal-fill)" fill-opacity=".06"/>
       <text class="t-lab" x="${(X(45) + X(47)) / 2}" y="${Yt - 24}" text-anchor="middle" style="fill:var(--alarm)">BUST</text>
       <text class="t-lab" x="${(X(45) + X(47)) / 2}" y="${Yt - 8}" text-anchor="middle" style="fill:var(--alarm)">−20%</text>
-      ${optAge - 47 >= 3 ? `<text class="t-lab" x="${(X(47) + X(optAge)) / 2}" y="${Yt - 8}" text-anchor="middle" style="fill:var(--teal)">${optAge - 47 >= 5 ? '8% A YEAR' : '8%'}</text>` : ''}
+      ${optAge - 47 >= 3 ? `<text class="t-lab" x="${(X(47) + X(optAge)) / 2}" y="${Yt - 8}" text-anchor="middle" style="fill:var(--teal)">${optAge - 47 >= 5 ? '9% A YEAR' : '9%'}</text>` : ''}
       <text class="t-lab" x="${(X(optAge) + X(optAge + 1)) / 2 + (optAge <= 48 ? 22 : 0)}" y="${Yt - 24}" text-anchor="${optAge <= 48 ? 'start' : 'middle'}" style="fill:var(--alarm)">AGE ${optAge}</text>
       <text class="t-lab" x="${(X(optAge) + X(optAge + 1)) / 2 + (optAge <= 48 ? 22 : 0)}" y="${Yt - 8}" text-anchor="${optAge <= 48 ? 'start' : 'middle'}" style="fill:var(--alarm)">−10%</text>
-      ${59 - optAge >= 3 ? `<text class="t-lab" x="${(X(optAge + 1) + X(60)) / 2}" y="${Yt - 8}" text-anchor="middle" style="fill:var(--teal)">${59 - optAge >= 5 ? '8% A YEAR' : '8%'}</text>` : ''}
+      ${59 - optAge >= 3 ? `<text class="t-lab" x="${(X(optAge + 1) + X(60)) / 2}" y="${Yt - 8}" text-anchor="middle" style="fill:var(--teal)">${59 - optAge >= 5 ? '9% A YEAR' : '9%'}</text>` : ''}
       ${[0, 0.5e6, 1e6, 1.5e6].map(v => `<line x1="${X0}" x2="${X1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line-2)" ${v ? 'stroke-dasharray="3 4"' : ''}/><text class="t-lab" x="${X0 - 10}" y="${Y(v) + 4}" text-anchor="end">${v ? '$' + v / 1e6 + 'm' : '$0'}</text>`).join('')}
       <line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="var(--ink-3)"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Yt}" stroke="var(--ink-3)"/>
       ${[45, 47, 50, 55, 60].map(a => `<line x1="${X(a)}" x2="${X(a)}" y1="${Y0}" y2="${Y0 + 6}" stroke="var(--ink-3)"/><text class="t-lab" x="${X(a)}" y="${Y0 + 24}" text-anchor="middle">${a}</text>`).join('')}
@@ -1069,6 +1069,8 @@ body.notes-open .notes { transform: none; }
     document.getElementById('optAccEnd').textContent = short(end.acc);
     document.getElementById('optPivEnd').textContent = short(end.piv);
     document.getElementById('optPivGap').textContent = short(end.piv - end.acc);
+    const dPiv = end.piv - end.db;
+    document.getElementById('optPivDb').innerHTML = `<b><span class="num">${short(Math.abs(dPiv))}</span> ${dPiv >= 0 ? 'above' : 'below'}</b>`;
     document.getElementById('optAgeOut').textContent = optAge;
   }
   optText();
