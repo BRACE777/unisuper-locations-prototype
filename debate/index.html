@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU" data-theme="light">
+<html lang="en-AU" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -262,12 +262,12 @@ body.notes-open .notes { transform: none; }
     <div class="card">
       <h2>Meet Sam: reskilling without restarting</h2>
       <ul class="points">
-        <li data-until="4" data-at="0"><b>28–30.</b> Teaching associate on $75,000; joins the DBD.</li>
-        <li data-until="4" data-at="1"><b>30–38.</b> A research institute. Same DBD account.</li>
-        <li class="ab" data-until="4" data-at="2"><b>38–48.</b> An AI start-up that never takes off. The benefit is <b>deferred</b>: it grows with CPI and age, untouched by markets.</li>
-        <li data-until="4" data-at="3"><b>48–60.</b> Back to uni; <b>$200,000</b> at 55. The final salary lifts all 22 years' service.</li>
-        <li class="ab" data-at="4"><b>4,000 possible futures.</b> Yellow: accumulation. Blue: Sam's DB, where only the 3% component rides markets.</li>
-        <li data-at="5"><b>DB is to accumulation what bonds are to shares:</b> less upside, a far narrower range, a higher floor.</li>
+        <li data-until="4" data-at="0"><b>Age 28.</b> Sam starts at the university as a teaching associate on $75,000 and joins the Defined Benefit Division.</li>
+        <li data-until="4" data-at="1"><b>Age 30.</b> Sam moves to a research institute. It's a participating employer, so Sam keeps the same DBD membership and keeps building service.</li>
+        <li class="ab" data-until="4" data-at="2"><b>Age 38.</b> Sam joins an AI start-up that never takes off. For those ten years the benefit is <b>deferred</b>: it keeps growing with CPI and the age factor, whatever markets do.</li>
+        <li data-until="4" data-at="3"><b>Age 48.</b> Sam returns to the university and is promoted to <b>$200,000</b> at 55. The formula uses Sam's average salary over the last five years, so the late promotion lifts all 22 years of service.</li>
+        <li class="ab" data-at="4"><b>4,000 possible futures.</b> Each yellow line is one run of market returns for an accumulation account. The blue band is Sam's DB: the formula is fixed, and only the small 3% component moves with markets.</li>
+        <li data-at="5"><b>A bond next to shares.</b> DB is to accumulation what bonds are to shares: less upside, a much narrower range of outcomes and a higher floor if markets go badly.</li>
       </ul>
       <p class="note">$75k at 28, 2.5% raises; $200k at 55, 3% after; CPI 2.5%. Contributions 17% + 7% in DB roles, 12% at the start-up. 4,000 paths: 5% for five years, then Balanced 8% (10% volatility), 60/40 7% (8%).</p>
     </div>
@@ -294,12 +294,12 @@ body.notes-open .notes { transform: none; }
       <ul class="points">
         <li class="ab" data-at="0">Markets fall <b>20%</b> over two years, then grow 8% a year, with a 10% fall at <span class="optAgeTxt">55</span>.</li>
         <li data-at="1">The <b>DB</b> keeps climbing: <b><span class="num" id="optGap"></span> ahead</b> after the bust.</li>
-        <li data-at="2"><b>Pivot:</b> leave at 47, defer, then move to Accumulation 1 for the recovery.</li>
+        <li data-at="2"><b>Pivot:</b> leave at 47 for a job paying 12% SG, defer, then move to Accumulation 1 for the recovery. Against an accumulation member who leaves the same way: <b><span class="num" id="optPivGap"></span> ahead</b>.</li>
         <li class="tl" data-at="3"><b>Formula + top-ups:</b> stay, and add $20,000 after tax every two years from 47 to 57.</li>
         <li class="ab" data-at="4"><b>Move the crash.</b> Fall at <span class="optAgeTxt">55</span>: formula + top-ups <b><span class="num" id="optTopEnd"></span></b>, accumulation <b><span class="num" id="optAccEnd"></span></b>.</li>
         <li data-at="5"><b>One way only:</b> accumulation members can join the DB only in their first 24 months.</li>
       </ul>
-      <p class="note">Starting point under the chart. Same contributions on both paths (17% employer + 7% after tax); 12% after leaving at 47.</p>
+      <p class="note">Starting point under the chart. At the university, every path gets 17% employer + 7% after tax. Anyone who leaves at 47 gets 12% SG and no member contributions, invested in Balanced.</p>
     </div>
     <div class="vis" id="v-option"></div>
   </section>
@@ -567,7 +567,7 @@ body.notes-open .notes { transform: none; }
       <g class="scn" data-at="1" data-until="2"><line x1="${X(47)}" x2="${X(47)}" y1="${Y(at47.db) - 4}" y2="${Y(at47.acc) + 4}" stroke="var(--db)" stroke-width="1.5"/>
         <text class="t-val" x="${X(47) + 10}" y="${Y(at47.acc) + 30}" style="fill:var(--db)">DB ${short(at47.db - at47.acc)} ahead at 47</text></g>
       <circle data-at="2" cx="${X(47)}" cy="${Y(at47.db)}" r="7" fill="var(--paper)" stroke="var(--db-deep)" stroke-width="3"/>
-      ${scen(2, 'piv', 'var(--db-deep)', 'PIVOT TO ACCUMULATION 1', `left at 47 · an accum. leaver: ${short(end.leave)}`)}
+      ${scen(2, 'piv', 'var(--db-deep)', 'PIVOT TO ACCUMULATION 1', `${short(end.piv - end.leave)} ahead of an accum. leaver`, `<path class="draw" data-at="2" pathLength="1" d="${line('leave', 47)}" stroke="var(--acc-fill)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" fill="none"/><circle cx="${X(60)}" cy="${Y(end.leave)}" r="5" fill="var(--acc-fill)"/><text class="t-lab" x="${X1 + 12}" y="${Y(end.leave) + 14}" style="fill:var(--acc)">ACCUM. LEAVER</text><text class="t-val" x="${X1 + 12}" y="${Y(end.leave) + 31}" style="fill:var(--acc)">${short(end.leave)}</text>`)}
       ${scen(3, 'top', 'var(--teal-fill)', 'FORMULA + TOP-UPS', '+$20k after tax every 2 years, 47 to 57', tops)}
       <g class="scn" data-at="4" data-until="5">
         <path d="${line('piv', 47)}" stroke="var(--db-deep)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -575,7 +575,7 @@ body.notes-open .notes { transform: none; }
         <circle cx="${X(60)}" cy="${Y(end.top)}" r="6" fill="var(--teal-fill)"/><circle cx="${X(60)}" cy="${Y(end.piv)}" r="5" fill="var(--db-deep)"/>
         <g transform="translate(0 ${P + 54})">
           ${[['ACCUMULATION', end.acc, 'var(--acc)'], ['DB, STAYS', end.db, 'var(--db)'], ['DB + TOP-UPS', end.top, 'var(--teal)'], ['PIVOT AT 47', end.piv, 'var(--db-deep)']].map(([n, v, c], i) => `<g transform="translate(${20 + i * 172} 0)"><rect width="160" height="62" rx="10" fill="var(--card)" stroke="var(--line-2)"/>
-            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text></g>`).join('')}
+            <text class="t-lab" x="12" y="22" style="fill:${c}">${n}</text><text class="t-val" x="12" y="48" style="fill:${c};font-weight:600;font-size:20px">${short(v)}</text>${i === 3 ? `<text class="t-lab" x="12" y="84" style="fill:var(--acc)">LEAVER ${short(end.leave).toUpperCase()}</text>` : ''}</g>`).join('')}
         </g>
       </g>
       <g class="scn" data-at="0" data-until="4" transform="translate(0 ${P})">
@@ -1052,6 +1052,7 @@ body.notes-open .notes { transform: none; }
     document.querySelectorAll('.optAgeTxt').forEach(el => { el.textContent = optAge; });
     document.getElementById('optTopEnd').textContent = short(end.top);
     document.getElementById('optAccEnd').textContent = short(end.acc);
+    document.getElementById('optPivGap').textContent = short(end.piv - end.leave);
     document.getElementById('optAgeOut').textContent = optAge;
   }
   optText();
@@ -1630,7 +1631,7 @@ body.notes-open .notes { transform: none; }
   // ---------- start ----------
   let saved = null;
   try { saved = localStorage.getItem('db-debate-theme'); } catch (e) { /* ignore */ }
-  setTheme(/[?&]dark(&|$)/.test(location.search) || saved === 'dark' ? 'dark' : 'light');
+  setTheme(/[?&]light(&|$)/.test(location.search) ? 'light' : 'dark');
   resize();
   const [start, startBeat] = (location.hash || '').slice(1).split('.').map(n => parseInt(n, 10));
   show(Number.isFinite(start) ? start : 0, Number.isFinite(startBeat) ? startBeat : 0, false);
