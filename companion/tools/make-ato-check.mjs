@@ -1,6 +1,6 @@
 // Writes dist/ato-check.js: a check of every ATO page the companion quotes, run in an ordinary browser.
 // ato.gov.au refuses automated downloads, so this runs in your own browser instead of from Node:
-//   1. node companion/tools/make-ato-check.mjs
+//   1. node companion/tools/make-ato-check.mjs   (add page ids, e.g. ato-ntc, to check only those)
 //   2. open any page on www.ato.gov.au, open the developer console (F12), paste the contents of
 //      dist/ato-check.js and press Enter. It reads each quoted page (as the browser normally would).
 //   3. it prints problems, and the result as JSON (also copied to the clipboard where the console allows).
@@ -29,9 +29,12 @@ function walk(node) {
 for (const f of readdirSync(new URL('data/rules/', root))) walk(read(`rules/${f}`));
 ['explainers.json', 'procedures.json', 'timeframes.json', 'rates.json'].forEach((f) => walk(read(f)));
 
+// Optional page ids on the command line check only those pages (e.g. newly added ones); the rest keep their headings.
+const only = process.argv.slice(2);
+const pick = (id) => !only.length || only.includes(id);
 const DATA = {
-  pages: Object.values(supp).filter((p) => p.kind === 'ato').map(({ id, url, excerpts }) => ({ id, url, excerpts })),
-  quotes: [...quotes.values()]
+  pages: Object.values(supp).filter((p) => p.kind === 'ato' && pick(p.id)).map(({ id, url, excerpts }) => ({ id, url, excerpts })),
+  quotes: [...quotes.values()].filter((q) => pick(q.doc))
 };
 
 const snippet = `// Companion: check the ATO pages it quotes. Paste into the console on any www.ato.gov.au page.

@@ -198,8 +198,8 @@
       "a": "No, Income Protection isn't available to DBD members.",
       "sources": [
         {
-          "doc": "acc1",
-          "quote": "Income Protection cover is not available to Defined Benefit Division members."
+          "doc": "ins",
+          "quote": "Income Protection cover isn’t available to DBD members."
         }
       ]
     },
@@ -335,7 +335,7 @@
         "transfer cover",
         "bring insurance"
       ],
-      "a": "If under 65: online or with the Transfer of insurance cover form. From 28 November 2026, IP with a shorter benefit or longer waiting period elsewhere may transfer and get the two-year, 90-day terms.",
+      "a": "If under 65: online or with the Transfer of insurance cover form. IP with a shorter benefit or longer waiting period elsewhere may transfer and get the two-year, 90-day terms.",
       "sources": [
         {
           "doc": "acc1",
@@ -378,8 +378,8 @@
       "a": "Yes, so the cover amount doesn't fall with age. Use the Accumulation 1 - Changing your default insurance cover form.",
       "sources": [
         {
-          "doc": "acc1",
-          "quote": "you can apply to convert that cover to a fixed amount of cover so that your Death and/or TPD cover will not change as you age"
+          "doc": "ins",
+          "quote": "You can choose to convert from unitised cover to fixed cover at any time."
         }
       ]
     },
@@ -389,7 +389,7 @@
         "super",
         "dbd"
       ],
-      "q": "What changes to occupation classifications from 28 November 2026?",
+      "q": "What are the occupation classifications for insurance?",
       "aliases": [
         "occupation",
         "white collar",
@@ -398,15 +398,15 @@
         "130000",
         "rating factor"
       ],
-      "a": "Members with cover default to White Collar (rating factor 1.00). Professional (0.88, lower premiums) needs a degree or five years as a manager, 90%+ office-based work, and income of $130,000+; apply with the Professional classification form.",
-      "detail": "Accepted before 28 November 2026: applies from that date. Otherwise from acceptance.",
+      "a": "Members of Accumulation 1, Accumulation 2 and the DBD with cover are generally White Collar (rating factor 1.00). Professional (0.88, lower premiums) needs a degree or five years as a manager, 90%+ office-based work, and income of $130,000+; update it in the online account or with the Updating your occupation classification request.",
+      "detail": "In place since 28 November 2026. A new classification applies to every type of cover and changes the cost. Personal Account members can also be Blue Collar or Special Risk, with higher factors.",
       "sources": [
         {
-          "doc": "acc1",
-          "quote": "Effective 28 November 2026, members with insurance will have a White Collar occupation classification unless they meet all the Professional occupation classification criteria"
+          "doc": "ins",
+          "quote": "Members with insurance will generally be assigned a White Collar occupation classification regardless of their actual duties and work environment"
         },
         {
-          "doc": "acc1",
+          "doc": "ins",
           "quote": "you earn at least $130,000 per annum excluding superannuation contributions"
         }
       ]
@@ -439,11 +439,11 @@
         "insurance calculator",
         "premium calculator"
       ],
-      "a": "Yes: unisuper.com.au/insurance-calculator.",
+      "a": "Yes: the insurance calculator at unisuper.com.au/calculator.",
       "sources": [
         {
-          "doc": "acc1",
-          "quote": "using the Insurance calculator available at unisuper.com.au/insurance-calculator."
+          "doc": "ins",
+          "quote": "Use our insurance calculator to get an estimate of your insurance needs, and how much it will cost—simply go to unisuper.com.au/calculator."
         }
       ]
     }

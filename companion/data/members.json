@@ -58,7 +58,8 @@
     {
       "number": "108", "name": "Dana DBD", "scenario": "Defined Benefit Division member; lapsing binding nomination about to expire",
       "dob": "1971-10-01", "working": true, "income": 128000, "joined": "1998-02-09",
-      "accounts": [{ "type": "DBD", "balance": 140000, "opened": "1998-02-09", "investment": "Balanced", "insurance": { "status": "inbuilt" }, "last_contribution": "2026-10-29" }],
+      "accounts": [{ "type": "DBD", "balance": 140000, "opened": "1998-02-09", "investment": "Balanced", "insurance": { "status": "inbuilt" }, "last_contribution": "2026-10-29",
+        "dbd": { "benefit_salary": 124000, "benefit_salary_3": 127000, "service_fraction": 0.92, "employer": 17, "ntc": 22600 } }],
       "fy": { "concessional": 9500, "non_concessional": 0 }, "tsb": 690000,
       "nomination": { "type": "binding-lapsing", "signed": "2023-12-10", "who": "Spouse 100%" }
     },

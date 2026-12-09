@@ -139,10 +139,13 @@ var CompanionFigures = (function () {
   // ----- figure: bands (minimum percentage by age) -----
   // Seven pillars, height = minimum %. The pillar under the pointer lifts and is described.
   function bands(host, o) {
-    var rows = o.rows, n = rows.length, gap = 1.45, maxPct = 0.14, scale = 16;
-    var st = stage(host, 'Pillars showing the minimum pension payment for each age band');
+    // Other pillar figures reuse this one: o.maxPct (the tallest value), o.fmt (a value's label),
+    // o.unit (caption after the value), o.title (caption with nothing picked), o.aria, and a row's own caption.
+    var rows = o.rows, n = rows.length, gap = 1.45, maxPct = o.maxPct || 0.14, scale = 2.24 / maxPct;
+    var fmt = o.fmt || function (v) { return Math.round(v * 100) + '%'; }, unit = o.unit || 'of the balance each year';
+    var st = stage(host, o.aria || 'Pillars showing the minimum pension payment for each age band');
     var C = cam(45, 0.5);
-    var pts = [[-0.6, -0.6, 0], [n * gap, 1.6, 0], [n * gap, -0.6, maxPct * scale + 0.9], [-0.6, 1.6, maxPct * scale + 0.9], [0, 0, 0.04 * scale + 0.9]];
+    var pts = [[-0.6, -0.6, 0], [n * gap, 1.6, 0], [n * gap, -0.6, maxPct * scale + 0.9], [-0.6, 1.6, maxPct * scale + 0.9], [0, 0, 1.54]];
     fit(C, pts, { x: 24, y: 18, w: W - 48, h: H - 70 });
     var P = proj(C);
     var g = el('g', {}, st.svg);
@@ -156,14 +159,14 @@ var CompanionFigures = (function () {
     cols.forEach(function (c, i) {
       var q = P(i * gap + 0.5, 1.4, 0);
       c.label = text(labels, q[0] + 4, q[1] + 16, rows[i].short, 'f-label');
-      c.value = text(labels, 0, 0, Math.round(rows[i].pct * 100) + '%', 'f-value');
+      c.value = text(labels, 0, 0, fmt(rows[i].pct), 'f-value');
       c.h.t = rows[i].pct * scale;
     });
     var sel = o.selected != null ? o.selected : -1, base = sel;
     function describe() {
       var r = rows[sel];
-      st.cap.innerHTML = r ? '<b>' + r.label + '</b><span>' + Math.round(r.pct * 100) + '% of the balance each year' + (o.note && sel === base ? ' · ' + o.note : '') + '</span>'
-        : '<b>Minimum by age</b><span>Point at a pillar</span>';
+      st.cap.innerHTML = r ? '<b>' + r.label + '</b><span>' + (r.caption || fmt(r.pct) + ' ' + unit) + (o.note && sel === base ? ' · ' + o.note : '') + '</span>'
+        : '<b>' + (o.title || 'Minimum by age') + '</b><span>Point at a pillar</span>';
     }
     function pick(i) { sel = i; cols.forEach(function (c, j) { c.lift.t = j === i ? 0.45 : 0; c.g.classList.toggle('is-hi', j === i); }); describe(); }
     function tick(dt) {
@@ -375,7 +378,7 @@ var CompanionFigures = (function () {
     return board;
   }
 
-  var FIGURES = { bands: bands, months: months, layers: layers, cap: capFigure, terrain: terrain };
+  var FIGURES = { bands: bands, dbcf: bands, dblsf: bands, months: months, layers: layers, cap: capFigure, terrain: terrain };
   function mount(host, name, options) {
     if (!FIGURES[name]) return null;
     host.innerHTML = '';

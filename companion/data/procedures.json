@@ -303,6 +303,76 @@
           "member": [{ "cond": "has_insurance", "text": "{name} has insurance in super: early access may affect it." }] }
       ],
       "mistakes": ["Sending compassionate-grounds requests to UniSuper instead of the ATO."]
+    },
+    {
+      "id": "leave-dbd",
+      "title": "DBD member leaving their job or retiring",
+      "topic": "DBD",
+      "aliases": [
+        "leaving dbd checklist",
+        "dbd retiring",
+        "start dbip checklist",
+        "dbd resign"
+      ],
+      "when": "A DBD member has left, or is about to leave, DBD eligible employment.",
+      "steps": [
+        {
+          "do": "Confirm the leaving date, and whether the next job is a DBD eligible role. If it is, the new employer carries on with the same DBD account.",
+          "source": {
+            "doc": "leave",
+            "quote": "your employer will continue your current DBD account."
+          }
+        },
+        {
+          "do": "Leaving through injury or illness, or unwell within 90 days of leaving? Refer to the claims team on 1800 825 246 before they choose an option.",
+          "source": {
+            "doc": "dbti",
+            "quote": "Call us on 1800 825 246 to inform us that you intend to make a claim."
+          }
+        },
+        {
+          "do": "Give the deadline: the later of 90 days after leaving and 30 days after UniSuper writes. With no reply, it moves to Accumulation 1.",
+          "source": {
+            "doc": "dbd",
+            "quote": "90 days after ceasing DBD eligible employment, or 30 days after we write to you about your options."
+          }
+        },
+        {
+          "do": "Joined before 1 July 1998 and never left the DBD? Tell them about the Defined Benefit Indexed Pension before anything moves: going to Accumulation 1 ends that option.",
+          "source": {
+            "doc": "leave",
+            "quote": "you’ll transfer out of the DBD to Accumulation 1 and you’ll no longer be eligible for a Defined Benefit Indexed Pension."
+          },
+          "calc": "dbip"
+        },
+        {
+          "do": "Explain deferring: it grows with CPI and age, inbuilt benefits stop, and there’s no transitioned cover later.",
+          "source": {
+            "doc": "ins",
+            "quote": "haven’t requested to defer the defined benefit component of your DBD membership"
+          },
+          "calc": "dbdefer"
+        },
+        {
+          "do": "Explain moving to Accumulation 1: transitioned cover is automatic if eligible, with premiums from the account.",
+          "source": {
+            "doc": "ins",
+            "quote": "Transitioned cover is insurance you will automatically receive when you transfer to Accumulation 1 (if you're eligible)."
+          },
+          "calc": "tcover"
+        },
+        {
+          "do": "Offer UniSuper Advice on 1800 823 842: which option suits them is for financial advice.",
+          "source": {
+            "doc": "dbip",
+            "quote": "Contact UniSuper Advice on 1800 823 842."
+          }
+        }
+      ],
+      "mistakes": [
+        "Letting a pre-July 1998 member move to Accumulation 1 without hearing about the indexed pension.",
+        "Telling a deferred member that transitioned cover comes later: it doesn’t."
+      ]
     }
   ]
 }

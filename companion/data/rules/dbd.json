@@ -1,0 +1,2365 @@
+{
+  "topic": "Defined Benefit Division",
+  "cards": [
+    {
+      "id": "dbd-what",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the Defined Benefit Division (DBD)?",
+      "aliases": [
+        "dbd",
+        "defined benefit division",
+        "what is dbd",
+        "how does dbd work",
+        "defined benefit component",
+        "accumulation component"
+      ],
+      "a": "UniSuper’s defined benefit product for eligible higher education and research employees. The account has two parts: a defined benefit component worked out by a formula (not directly affected by investment markets), and an accumulation component invested like ordinary super.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "UniSuper offers the Defined Benefit Division (DBD) to eligible members. The DBD provides super benefits that are based on a formula and generally is not affected by the performance of investment markets."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you join the DBD, your account has two parts: a defined benefit component and an accumulation component."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-retire",
+          "quote": "A defined benefit interest is generally an interest for which the benefits payable are defined by reference to a specified amount or formula. This is commonly the member's salary at a particular time or an average salary for a particular period."
+        }
+      ],
+      "see": [
+        "dbd-formula",
+        "dbd-eligibility",
+        "dbd-inbuilt",
+        "dbd-suits"
+      ]
+    },
+    {
+      "id": "dbd-eligibility",
+      "products": [
+        "dbd"
+      ],
+      "q": "Who can join the DBD?",
+      "aliases": [
+        "join dbd",
+        "opt into dbd",
+        "opt in dbd",
+        "dbd eligible",
+        "can i join the dbd",
+        "dbd eligibility"
+      ],
+      "a": "An Accumulation 1 member in DBD eligible employment who opts in: under 65 when they start in the DBD, with their TFN provided, and in DBD eligible employment for no more than 24 months. Not if they’ve previously moved to Accumulation 2, joined the DBD since 1 November 2021 in this membership, been paid a DBD terminal medical condition benefit, or used the defined benefit component for a TTR pension.",
+      "detail": "Opt in with the Opt into the Defined Benefit Division form, given to the employer’s Superannuation Officer, who checks the role is eligible. Membership starts from the next pay period after it’s processed. Any Income Protection cover stops that day. The DBD has been opt-in since 1 November 2021.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "To be eligible to join the DBD, you must be under age 65 when you commence in the DBD and must have:"
+        },
+        {
+          "doc": "dbd",
+          "quote": "not previously elected to transfer to Accumulation 2; provided your valid tax file number; not previously joined the DBD on or after 1 November 2021 during your current period of UniSuper membership; not previously been paid a terminal medical condition benefit from the DBD; not been in DBD eligible employment for more than 24 months; and not previously used your defined benefit component to begin a Transition to Retirement (TTR) pension."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Your DBD membership will commence from the beginning of the next available pay period after this form has been processed and your account will be transferred from Accumulation 1."
+        }
+      ],
+      "see": [
+        "dbd-switch-acc2",
+        "dbd-insurance",
+        "dbd-suits"
+      ],
+      "ages": [
+        14,
+        64
+      ]
+    },
+    {
+      "id": "dbd-formula",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is the DBD defined benefit worked out?",
+      "aliases": [
+        "dbd formula",
+        "defined benefit calculation",
+        "how is my dbd calculated",
+        "benefit salary",
+        "benefit service",
+        "average service fraction",
+        "average contribution factor",
+        "asf",
+        "acf",
+        "leaving service benefit",
+        "resignation benefit dbd"
+      ],
+      "a": "Benefit Salary × Benefit Service × Lump Sum Factor × Average Service Fraction × Average Contribution Factor. Benefit Salary is generally the average full-time-equivalent salary over the last five years in the DBD; Benefit Service is the years in the DBD; the Lump Sum Factor depends on age when leaving (18% at 40 or under, up to 23% at 65 and over). Members who joined before 2015 have a second salary for service before then.",
+      "detail": "PDS example: Leo, 40, Benefit Salary $80,000, 11 years, full time, full member contributions: $80,000 × 11 × 18% × 100% × 100% = $158,400. Part time with an Average Service Fraction of 75%: $118,800. The accumulation component is added on top.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "The value of the defined benefit component when you resign or retire is calculated using the DBD formula."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Leo’s aged 40, joined the DBD on 1 January 2018 and ceased DBD eligible employment on 1 January 2029."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Different formulas apply for benefits payable on death, temporary incapacity, disablement, terminal medical condition and claiming for pre-existing conditions within three years of joining the DBD."
+        }
+      ],
+      "see": [
+        "dbd-lsf",
+        "dbd-member-contributions",
+        "dbd-salary-changes",
+        "dbd-pre-2015"
+      ]
+    },
+    {
+      "id": "dbd-pre-2015",
+      "products": [
+        "dbd"
+      ],
+      "q": "How are DBD benefits worked out for members who joined before 2015?",
+      "aliases": [
+        "joined before 2015",
+        "three-year benefit salary",
+        "apportioned benefit salary",
+        "five-year benefit salary",
+        "3 year benefit salary"
+      ],
+      "a": "In two parts. Service before 1 January 2015 uses the three-year Benefit Salary (indexed to CPI); service from then uses the five-year one, which can’t be more than the three-year one. Both use the same Lump Sum Factor, Average Service Fraction and Average Contribution Factor. Inbuilt benefits use the apportioned Benefit Salary: the two averaged by years.",
+      "detail": "UniSuper example: Dave, 50, 7 years before 2015 at $100,000 and 4 from then at $95,000: ($700,000 + $380,000) × 20% = $216,000. Joined before 2002: other calculations may apply, so use the benefit statement or call. Doesn’t apply to members transferred from the Walter and Eliza Hall Institute fund.",
+      "sources": [
+        {
+          "doc": "dblv15",
+          "quote": "one component for employment before 1 January 2015, and another component for employment from 1 January 2015."
+        },
+        {
+          "doc": "dblv15",
+          "quote": "The five-year benefit salary is subject to a maximum of the three-year benefit salary."
+        },
+        {
+          "doc": "dbin15",
+          "quote": "This is a weighted average of your three-year benefit salary and five-year benefit salary."
+        },
+        {
+          "doc": "dblv15",
+          "quote": "If you joined the DBD before 1 January 2002, other calculations may apply to your leaving service formula."
+        }
+      ],
+      "see": [
+        "dbd-pre-2002",
+        "dbd-formula",
+        "dbd-death",
+        "dbd-disablement"
+      ]
+    },
+    {
+      "id": "dbd-lsf",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the DBD Lump Sum Factor at each age?",
+      "aliases": [
+        "lump sum factor",
+        "lsf",
+        "dbd age factor",
+        "dbd factor by age"
+      ],
+      "a": "18% at 40 or under, rising 0.2% for each year of age to 23% at 65 and over. Part years count: the days since the last birthday are taken into account. It’s based on age when leaving the DBD, not when joining.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "Your Lump Sum Factor is determined by your age, as shown in the following table."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Please note that the proportion of days between your last birthday and next birthday is considered when determining your Lump Sum Factor."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Lump sum factors are based on your age when we calculate your defined benefit (your age when you leave the DBD, not when you joined)."
+        }
+      ],
+      "see": [
+        "dbd-formula"
+      ],
+      "age_table": "dbd_lsf"
+    },
+    {
+      "id": "dbd-employer-contributions",
+      "products": [
+        "dbd"
+      ],
+      "q": "What do employers contribute for DBD members?",
+      "aliases": [
+        "dbd employer contributions",
+        "17% employer",
+        "14% employer",
+        "dbd 17%",
+        "how much does my employer pay dbd",
+        "24% contributions"
+      ],
+      "a": "17% or 14% of salary, depending on the employment terms. With 17% and full member contributions: 14% goes to the defined benefit component and 3% to the accumulation component. With 14%, all of it goes to the defined benefit component.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "As a DBD or Accumulation 2 member your employer will make contributions to your super - either 17% or 14% of your salary (depending on the terms of your employment)."
+        },
+        {
+          "doc": "dbd",
+          "quote": "14% to your defined benefit component, and 3% to your accumulation component."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you receive 14% employer contributions, this entire contribution will go to your defined benefit component."
+        }
+      ],
+      "see": [
+        "dbd-member-contributions",
+        "dbd-ntc"
+      ]
+    },
+    {
+      "id": "dbd-member-contributions",
+      "products": [
+        "dbd"
+      ],
+      "q": "What are DBD default member contributions, and can they be reduced?",
+      "aliases": [
+        "default member contributions",
+        "reduce dbd contributions",
+        "lower my contributions dbd",
+        "7% after tax",
+        "8.25% before tax",
+        "member contributions dbd",
+        "stop dbd contributions",
+        "contribution flexibility"
+      ],
+      "a": "7% of salary after tax (or 8.25% before tax, by salary sacrifice) goes to the defined benefit component. It can be reduced to set levels: down to 0% with a 17% employer, or 2.55% after tax with 14%. Reducing is permanent: it can’t be increased again later.",
+      "detail": "Before-tax member contributions count towards the concessional cap and are taxed 15%. Any extra contributions later go to the accumulation component as voluntary contributions. A reduction generally takes effect from the next pay period.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "When you join the DBD, 7% (after tax) of your salary will go into your defined benefit component but you can contribute less."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you reduce your default member contributions, there is a range of pre-determined rates to choose from. You can’t increase them again later and your defined benefit may be scaled back to reflect the reduced contributions."
+        },
+        {
+          "doc": "dbd",
+          "quote": "You can only make default member contributions from your before-tax or after-tax salary - not a combination of both."
+        }
+      ],
+      "see": [
+        "dbd-reduce-effects",
+        "dbd-employer-contributions"
+      ]
+    },
+    {
+      "id": "dbd-reduce-effects",
+      "products": [
+        "dbd"
+      ],
+      "q": "What happens to DBD benefits if member contributions are reduced?",
+      "aliases": [
+        "effect of reducing contributions dbd",
+        "contribution factor",
+        "dbd death benefit reduced",
+        "scaled back",
+        "4.45%"
+      ],
+      "a": "More take-home pay but less super. With a 17% employer, 4.45% after tax still keeps the full defined benefit (the 3% then goes to the defined benefit component); below that, and below 7% with a 14% employer, the defined benefit is scaled back by the contribution factor. The death and terminal medical condition benefit may be lower. Temporary incapacity and disablement benefits don’t change.",
+      "detail": "Contribution factors: 100% at 7% after tax (and at 4.45% with a 17% employer), then 97.4%, 91.7%, 86.0%, 80.2% and 74.5% at the lower levels. They’re time-weighted: Leo’s 8 years at 7% then 3 years at 3% give (8 × 100% + 3 × 91.7%) ÷ 11 = 97.74%. Insurance premiums still need money in the accumulation component.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "You must make default member contributions of at least 4.45% (after-tax) to maintain your full defined benefit entitlement."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Otherwise, while your defined benefit won’t be affected, your death or terminal medical condition benefit will be lower, and the amount your beneficiaries receive on your death may be lower."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Nothing—the calculation of your inbuilt temporary incapacity benefit is not impacted."
+        },
+        {
+          "doc": "dbd",
+          "quote": "In this case, his Average Contribution Factor = (8 x 100% + 3 x 91.7%) ÷ 11 = 97.74%."
+        }
+      ],
+      "see": [
+        "dbd-member-contributions",
+        "dbd-death"
+      ]
+    },
+    {
+      "id": "dbd-switch-acc2",
+      "products": [
+        "dbd",
+        "super"
+      ],
+      "q": "Can a DBD member switch to Accumulation 2?",
+      "aliases": [
+        "switch to accumulation 2",
+        "leave dbd",
+        "transfer dbd to accumulation",
+        "get out of dbd",
+        "change my mind dbd",
+        "two year window",
+        "dbd to acc2"
+      ],
+      "a": "Yes, within two years of joining the DBD (leave counts towards the two years). The defined benefit is worked out at the transfer date and added to the accumulation component. Inbuilt benefits stop and they can’t return to the DBD. If they do nothing, they stay in the DBD.",
+      "detail": "Use the Transferring from the Defined Benefit Division to Accumulation 2 form. Transitioned Death, TPD and Income Protection cover is applied for on the same form: without an election there’s none.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "You’ve generally got two years from when you join the DBD to decide whether to transfer your super to Accumulation 2. Any periods of leave (e.g. unpaid or parental leave) are included in these two years. If you transfer to Accumulation 2, you won’t be eligible to return to the DBD."
+        },
+        {
+          "doc": "dbd",
+          "quote": "We’ll calculate your defined benefit at the date of transfer and combine it with your existing accumulation component."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you don’t do anything within this period, you’ll remain a DBD member."
+        }
+      ],
+      "see": [
+        "tc-acc2",
+        "dbd-transitioned-cover",
+        "acc2-move"
+      ]
+    },
+    {
+      "id": "dbd-leaving",
+      "products": [
+        "dbd"
+      ],
+      "q": "What are a DBD member’s options when they leave DBD eligible employment?",
+      "aliases": [
+        "leave uni dbd",
+        "resign dbd options",
+        "option period",
+        "stop working dbd",
+        "dbd leaving employment",
+        "retire dbd"
+      ],
+      "a": "Defer the defined benefit component and stay a DBD member, or transfer to Accumulation 1. They have until the later of 90 days after leaving and 30 days after we write to them (the option period). If we don’t hear from them, everything moves to Accumulation 1 and they can’t rejoin the DBD. Inbuilt benefits stop when they leave.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you cease DBD eligible employment and haven’t already re-commenced contributing to the DBD, you can defer your defined benefit component and remain a DBD member, or choose to transfer to an Accumulation 1 account."
+        },
+        {
+          "doc": "dbd",
+          "quote": "90 days after ceasing DBD eligible employment, or 30 days after we write to you about your options."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If we don’t hear from you within the option period, or you choose not to defer your defined benefit component, we’ll automatically transfer the value of your defined benefit and any accumulation component to Accumulation 1."
+        }
+      ],
+      "see": [
+        "dbd-defer",
+        "dbd-change-jobs",
+        "dbd-continued",
+        "dbd-transitioned-cover",
+        "dbd-change-employer",
+        "tc-acc1"
+      ]
+    },
+    {
+      "id": "dbd-defer",
+      "products": [
+        "dbd"
+      ],
+      "q": "What does deferring the DBD defined benefit component mean?",
+      "aliases": [
+        "defer dbd",
+        "deferred dbd",
+        "deferred member",
+        "dbd cpi",
+        "deferred benefit"
+      ],
+      "a": "They stay a DBD member. The deferred defined benefit generally increases with CPI and age-related factors, and stays protected from market swings. Inbuilt benefits stop. The accumulation component can still take contributions and rollovers, and Death/TPD cover can continue. They can move to Accumulation 1 at any time.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "it will generally increase with inflation, as measured by the Consumer Price Index (CPI), and age-related factors."
+        },
+        {
+          "doc": "dbd",
+          "quote": "you’ll maintain your membership in the DBD, which may be useful if you’re planning to work again in the higher education and research sector."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you choose to defer, you can later request to transfer to Accumulation 1 at any time."
+        }
+      ],
+      "see": [
+        "dbd-defer-growth",
+        "dbd-change-employer",
+        "dbd-leaving",
+        "dbd-access"
+      ]
+    },
+    {
+      "id": "dbd-inbuilt",
+      "products": [
+        "dbd"
+      ],
+      "q": "What are DBD inbuilt benefits?",
+      "aliases": [
+        "inbuilt benefits",
+        "built in benefits",
+        "dbd death and disablement",
+        "dbd protection"
+      ],
+      "a": "Benefits built into DBD membership for temporary incapacity, disablement, terminal medical condition and death. They’re worked out by formula, cost nothing directly, and can’t be changed or cancelled. They usually apply only while in DBD eligible employment. A three-year pre-existing condition exclusion applies from when they start.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "Unlike insurance cover provided by the Insurer, there’s no charge deducted directly from your account so you won’t have to worry about the cost changing over time."
+        },
+        {
+          "doc": "dbd",
+          "quote": "As they’re part of your DBD membership, you’re unable to change or opt out of them."
+        },
+        {
+          "doc": "dbd",
+          "quote": "A three-year pre-existing condition (PEC) exclusion applies from the date inbuilt benefits commence"
+        }
+      ],
+      "see": [
+        "dbd-ti",
+        "dbd-disablement",
+        "dbd-death",
+        "dbd-inbuilt-limits",
+        "dbd-insurance"
+      ]
+    },
+    {
+      "id": "dbd-ti",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the DBD temporary incapacity benefit?",
+      "aliases": [
+        "temporary incapacity",
+        "ti benefit",
+        "dbd sick",
+        "dbd income while sick",
+        "off work dbd",
+        "salary continuance dbd"
+      ],
+      "a": "A monthly payment of Benefit Salary × Average Service Fraction × 60% ÷ 12, for up to two years, at any age. It needs 60 working days off work through injury or illness within 12 consecutive months (pro-rated if part time), and all paid sick leave used. The defined benefit keeps growing while it’s paid.",
+      "detail": "PDS example: Alison, Benefit Salary $75,000, full time: $3,750 a month. It may be reduced if they return to work, earn income or get workers’ compensation. Income protection from another fund may be reduced to offset it. Joined before 2015: the apportioned Benefit Salary is used.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "The temporary incapacity benefit is a regular monthly payment, payable for up to two years, regardless of your age."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Temporary incapacity benefit formula (for monthly payment): Five-year Benefit Salary x Average Service Fraction x 60% ÷ 12"
+        },
+        {
+          "doc": "dbd",
+          "quote": "Her monthly benefit is calculated as: $75,000 x 60% x 100%) ÷ 12 = $3,750"
+        },
+        {
+          "doc": "dbd",
+          "quote": "This means your super continues to grow while you’re receiving a temporary incapacity benefit."
+        }
+      ],
+      "see": [
+        "dbd-disablement",
+        "dbd-inbuilt-limits",
+        "dbd-pre-2015",
+        "dbd-claim"
+      ]
+    },
+    {
+      "id": "dbd-disablement",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the DBD disablement benefit?",
+      "aliases": [
+        "disablement benefit",
+        "dbd permanent disability",
+        "dbd tpd",
+        "permanently unable to work dbd",
+        "dbd disability pension"
+      ],
+      "a": "Permanently disabled before 65: a monthly income of Benefit Salary × Average Service Fraction × 60% ÷ 12 until 65, or, if eligible, a lump sum (Benefit Salary × Average Service Fraction) plus income at 55% instead of 60%, with 5 years off Benefit Service from then on. Same 60-working-day waiting period, and sick leave must be used. From 65, only the leaving service benefit. A TPD insurance claim is separate.",
+      "detail": "PDS example: Carl, Benefit Salary $150,000, Average Service Fraction 80%: $6,000 a month to 65. The waiting period can be finished after leaving: by the later of 60 working days and three months. Claims must be lodged within two years of disablement.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "a regular monthly income benefit until you’re age 65"
+        },
+        {
+          "doc": "dbd",
+          "quote": "Inbuilt disablement benefit formula (for lump sum payment): Five-year Benefit Salary x Average Service Fraction at date of disablement"
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you qualify for an inbuilt disablement benefit after age 65, your entitlement will only be your leaving service benefit (also known as a retirement benefit)."
+        },
+        {
+          "doc": "dbd",
+          "quote": "His monthly benefit is calculated as: ($150,000 x 60% x 80%) ÷ 12 = $6,000."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "Electing a lump sum also reduces disablement pension payments from 60% x Benefit Salary x ASF to 55% x Benefit Salary x ASF."
+        }
+      ],
+      "see": [
+        "dbd-disablement-lump",
+        "dbd-ti",
+        "dbd-partial-withdrawal",
+        "dbd-inbuilt-limits",
+        "dbd-claim"
+      ]
+    },
+    {
+      "id": "dbd-disablement-lump",
+      "products": [
+        "dbd"
+      ],
+      "q": "What does taking the DBD disablement lump sum cost later?",
+      "aliases": [
+        "disablement lump sum",
+        "reduction factor disablement",
+        "5 year reduction factor",
+        "disablement reduction",
+        "reduced disablement income",
+        "disablement lump sum tax"
+      ],
+      "a": "A reduction factor of 5 years comes off Benefit Service in every later calculation, and the disablement income drops from 60% to 55% of Benefit Salary × Average Service Fraction. The lump sum is Benefit Salary × Average Service Fraction. It needs at least 5 years of Benefit Service when the disablement benefit starts.",
+      "detail": "UniSuper example: Betty, 50, $100,000, 10 years. Her defined benefit goes from $200,000 to $100,000 × (10 − 5) × 20% = $100,000. At 60, with $128,000 and 20 years: $128,000 × (20 − 5) × 22% = $422,400. Her death benefit is lower too. Tax on the lump sum’s taxable component: under 60, the lower of the marginal rate and 22%; from 60, none.",
+      "sources": [
+        {
+          "doc": "dbpw",
+          "quote": "would have a reduction factor of 5 years applied to Benefit Service."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "To be eligible to receive the Disablement lump sum, there must be at least five years of Benefit Service when the Disablement Benefit starts."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "At age 60, and after a further 10 years receiving the inbuilt disablement benefit, Betty would have had a Benefit Salary of $128,0002 and the 5 year reduction factor would continue to apply"
+        },
+        {
+          "doc": "dbdis",
+          "quote": "The lower of your marginal tax rate and 22%"
+        },
+        {
+          "doc": "regs",
+          "quote": "Benefit calculated at age 65 will have the period of Contributing Service reduced by five years."
+        }
+      ],
+      "see": [
+        "dbd-disablement",
+        "dbd-partial-withdrawal",
+        "dbd-death"
+      ]
+    },
+    {
+      "id": "dbd-death",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the DBD inbuilt death benefit?",
+      "aliases": [
+        "dbd death benefit",
+        "dbd member died",
+        "dbd death formula",
+        "inbuilt death",
+        "potential service"
+      ],
+      "a": "Under 60: the greater of (a) Benefit Salary × (Benefit Service plus the years to 60) × 21% × Average Service Fraction, and (b) the defined benefit component plus Benefit Salary × the years to 60 × 21% × the greater of the Service Fraction and Average Service Fraction at death. From 60: the defined benefit component. The accumulation component and any Death insurance are paid as well.",
+      "detail": "(a) only counts if member contributions were at least 4.45% after tax (17% employer) or 7% after tax (14% employer). PDS example: Anne, 48, Benefit Salary $77,500, 8 years: (a) $325,500, (b) $316,820, so (a) is paid. Joined before 2015: the apportioned Benefit Salary is used. A reduction factor on the account lowers the death benefit.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you die or suffer a terminal medical condition and you’re a DBD member, and under 60 years of age, your inbuilt death benefit provides for an additional amount on top of the value of your resignation/retirement benefit."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you die or suffer a terminal medical condition after you turn 60 and you’re a DBD member, your inbuilt death benefit will be equal to the value of your defined benefit component."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Total death benefit under a) = $325,500 Total death benefit under b) = $316,820"
+        },
+        {
+          "doc": "dbd",
+          "quote": "The total benefit payable on your death will include the balance (if any) of your accumulation component plus—if you have insurance cover with the Insurer—any insurance proceeds that may be payable under the insurance policy."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "In addition, as a reduction factor decreases the value of your defined benefit component, the value of your death benefit is also reduced."
+        }
+      ],
+      "see": [
+        "dbd-tmc",
+        "dbd-reduce-effects",
+        "death-tax-lump",
+        "dbd-pre-2015"
+      ]
+    },
+    {
+      "id": "dbd-tmc",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the DBD terminal medical condition benefit?",
+      "aliases": [
+        "terminal illness dbd",
+        "terminal medical condition dbd",
+        "dbd terminally ill",
+        "12 months to live dbd"
+      ],
+      "a": "Before 60, a member with a terminal medical condition (two practitioners, one a specialist, certify death is likely within 12 months) can take the inbuilt death benefit early. The election is irreversible: they leave the DBD, get no further inbuilt benefits, can’t return to the DBD, and can’t apply for insurance again. A Death insurance terminal illness claim is separate.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you’re diagnosed with a terminal medical condition before age 60, you may be able to receive your inbuilt death benefit as an inbuilt terminal medical condition benefit."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Your election to receive an inbuilt terminal medical condition benefit will be irreversible and you’ll no longer be entitled to any further inbuilt benefits. You will also cease to be a DBD member."
+        },
+        {
+          "doc": "dbd",
+          "quote": "two registered medical practitioners have certified separately that the person suffers from an illness, or has incurred an injury, where it is likely to result in the death of that person with a period that ends not more than 12 months after the date of the certification"
+        }
+      ],
+      "see": [
+        "dbd-death",
+        "terminal",
+        "dbd-claim"
+      ]
+    },
+    {
+      "id": "dbd-continued",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can inbuilt benefits be claimed after leaving DBD eligible employment?",
+      "aliases": [
+        "continued inbuilt benefits",
+        "90 days after leaving dbd",
+        "sick after leaving uni dbd"
+      ],
+      "a": "Yes, if the death, disablement, terminal medical condition or temporary incapacity happens within 90 days of leaving. For death, disablement or a terminal medical condition: a lump sum equal to the inbuilt death benefit the day before leaving, less the leaving benefit. Temporary incapacity: monthly, for up to two years. Not if they’ve left the DBD, or rejoined it, within the 90 days.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you suffer a terminal medical condition, disablement, temporary incapacity, or die within 90 days of the date you ceased DBD eligible employment, you or your beneficiaries may be eligible to claim under the Fund’s continued inbuilt benefit provisions."
+        },
+        {
+          "doc": "dbd",
+          "quote": "This benefit for death, disablement or terminal medical condition is a lump sum equivalent to the inbuilt death benefit that you would have received from the DBD if you died immediately prior to the date you ceased DBD eligible employment, less the withdrawal benefit you were entitled to at the time."
+        }
+      ],
+      "see": [
+        "dbd-leaving",
+        "dbd-inbuilt"
+      ]
+    },
+    {
+      "id": "dbd-inbuilt-limits",
+      "products": [
+        "dbd"
+      ],
+      "q": "When can DBD inbuilt benefits be reduced or not paid?",
+      "aliases": [
+        "inbuilt benefit exclusions",
+        "pre-existing condition dbd",
+        "dbd pec",
+        "dbd claim declined"
+      ],
+      "a": "Disablement and temporary incapacity can be reduced by other income, workers’ compensation or award payments. Any inbuilt benefit may be reduced or refused for a condition that existed when they joined (within three years of contributing service), if requested medical information isn’t given, or if the claim is lodged more than two years after disablement.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "Inbuilt benefits may not be payable or may be reduced if: you’ve completed less than three years of contributing service after joining UniSuper or transferring into the DBD, and the Trustee considers your death, disablement, temporary incapacity or terminal medical condition arose directly or indirectly from a condition which existed at the time you joined, transferred or resumed DBD membership."
+        },
+        {
+          "doc": "dbd",
+          "quote": "you lodge your claim more than two years from the date of disablement."
+        }
+      ],
+      "see": [
+        "dbd-inbuilt",
+        "dbd-ti",
+        "dbd-disablement"
+      ]
+    },
+    {
+      "id": "dbd-insurance",
+      "products": [
+        "dbd"
+      ],
+      "q": "What insurance can DBD members have?",
+      "aliases": [
+        "dbd insurance",
+        "dbd death cover",
+        "dbd tpd cover",
+        "insurance as dbd member",
+        "dbd default cover"
+      ],
+      "a": "Death (to 75) and TPD (to 70) cover from the Insurer, on top of inbuilt benefits, with premiums from the accumulation component. No Income Protection: any held before joining stops. Joining gives 10 units of default Death and TPD cover if eligible and not already had or opted out of, and up to 10 units of top-up within 180 days.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "We offer two types of insurance cover to DBD members, with the premiums paid from your accumulation component:"
+        },
+        {
+          "doc": "dbd",
+          "quote": "When you join the DBD, any Income Protection cover you had as an Accumulation 1 member will cease on the date you become a DBD member."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you haven’t already elected, received, or opted out of default cover, you’ll automatically receive 10 units of default Death and TPD cover if you meet the eligibility criteria."
+        },
+        {
+          "doc": "dbd",
+          "quote": "You’ll need to ensure your accumulation component has a sufficient balance from which insurance premiums can be deducted, otherwise your cover will be cancelled."
+        }
+      ],
+      "see": [
+        "ip-dbd",
+        "dbd-inbuilt",
+        "unit-value"
+      ]
+    },
+    {
+      "id": "dbd-transitioned-cover",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is transitioned cover when leaving the DBD?",
+      "aliases": [
+        "transitioned cover",
+        "replace inbuilt benefits",
+        "insurance when leaving dbd",
+        "dbd to acc2 insurance"
+      ],
+      "a": "Insurance that replaces inbuilt benefits, with no health evidence. Moving to Accumulation 1 (not deferring): automatic if eligible. Moving to Accumulation 2: only if they apply when they transfer. Death and TPD match the inbuilt death amount, up to $1.2 million. Income Protection covers up to 85% of salary, up to 34 units.",
+      "detail": "From 60 there’s no inbuilt death benefit, so no transitioned Death or TPD cover. Income Protection must start before 66 and 9 months, with a 90-day wait and a two-year benefit period. It’s on top of cover they already have, and premiums come from the account.",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "Transitioned cover is insurance you will automatically receive when you transfer to Accumulation 1 (if you're eligible)."
+        },
+        {
+          "doc": "ins",
+          "quote": "Transitioned cover is insurance you can apply for when you elect to transfer to Accumulation 2 (if you're eligible)."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you don’t make an election, you won’t receive transitioned cover."
+        },
+        {
+          "doc": "ins",
+          "quote": "you won’t be provided with any Death and TPD transitioned cover"
+        }
+      ],
+      "see": [
+        "tc-acc1",
+        "tc-acc2",
+        "tc-amount",
+        "tc-exclusion",
+        "tc-vs-inbuilt"
+      ]
+    },
+    {
+      "id": "dbd-ntc",
+      "products": [
+        "dbd"
+      ],
+      "q": "How do DBD contributions count towards the concessional cap?",
+      "aliases": [
+        "notional taxed contributions",
+        "ntc",
+        "dbd concessional cap",
+        "dbd contributions cap",
+        "dbd salary sacrifice cap",
+        "dbd top up",
+        "grandfathering",
+        "new entrant rate",
+        "ntc formula"
+      ],
+      "a": "Through notional taxed contributions (NTCs): a notional amount for the defined benefit component, added to the concessional contributions to the accumulation component. NTCs are generally lower than the actual DB contributions, so there may be room to salary sacrifice more without going over the cap. The member’s NTCs are in their online account.",
+      "detail": "Formula: 1.2 × (new entrant rate × full-time salary at 1 July × days ÷ 365 − after-tax member contributions to the defined benefit). The rate is 11% to 16%, by joining date and member contribution level. UniSuper example: joined 2 July 1998, $100,000, 8.25% before tax: $16,800. A DB account opened before 12 May 2009 may be grandfathered: NTCs over the cap then count as the cap (the ATO applies it). Tax on NTCs comes from the DBD pool, not the accumulation component. Grandfathering can be lost, for example by leaving the DBD and rejoining.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "NTCs count towards your concessional contributions cap and are added to the other concessional (before-tax) contributions made to your accumulation component in a financial year."
+        },
+        {
+          "doc": "dbd",
+          "quote": "NTC values are generally lower than the actual amount of contributions that relate to your defined benefit component."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Tax on notional taxed contributions is deducted from the defined benefit pool of assets."
+        },
+        {
+          "doc": "ntc17",
+          "quote": "To calculate the NTC amount for this member for 2026-27: 365 1.2 14% $100,000 0 365 $16,800"
+        },
+        {
+          "doc": "ntc17",
+          "quote": "Grandfathering rules can be lost if you left the DBD from 12 May 2009 and later rejoined"
+        },
+        {
+          "doc": "ntcng",
+          "quote": "1.2 x [(14% x $220,000 x 365/365) - (7% x $220,000 x 365/365)]"
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-ntc",
+          "quote": "Contributions made to defined benefit funds are not always linked to individual members."
+        },
+        {
+          "doc": "ato-ntc",
+          "quote": "Grandfathering of notional taxed contributions generally occurs where a defined benefit account was opened prior to 12 May 2009."
+        },
+        {
+          "doc": "ato-ntc",
+          "quote": "Where an account is eligible, the amount of notional taxed contributions will be capped at the member’s concessional contribution cap."
+        }
+      ],
+      "see": [
+        "cc-cap",
+        "dbd-excess",
+        "dbd-div293",
+        "dbd-cap-options",
+        "dbd-wehi"
+      ]
+    },
+    {
+      "id": "dbd-excess",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can excess contributions be released from the DBD?",
+      "aliases": [
+        "release excess dbd",
+        "excess contributions dbd",
+        "release authority dbd"
+      ],
+      "a": "Only from the accumulation component: up to 85% of excess concessional contributions, or excess non-concessional contributions plus 85% of their earnings. Nothing can be released from the defined benefit interest.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "You can release up to 85% of your excess concessional contributions from your accumulation component. Amounts cannot be released from your defined benefit interest."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you exceed the non-concessional contributions cap, you may choose to release the super contributions in excess of your non-concessional contributions cap plus 85% of any associated earnings."
+        }
+      ],
+      "see": [
+        "dbd-cap-options",
+        "cc-excess",
+        "ncc-excess",
+        "dbd-ntc"
+      ]
+    },
+    {
+      "id": "dbd-div293",
+      "products": [
+        "dbd"
+      ],
+      "q": "How does Division 293 tax work for DBD members?",
+      "aliases": [
+        "div 293 dbd",
+        "division 293 defined benefit",
+        "deferred division 293",
+        "div293 debt account",
+        "end benefit"
+      ],
+      "a": "The ATO still assesses it, but the tax on defined benefit contributions is deferred to a debt account until a benefit is paid from the DBD (the end benefit). Deferred amounts unpaid at 30 June attract interest, so paying it voluntarily avoids interest. It generally can’t be released from the defined benefit; another fund may be able to release it.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If your income for the purposes of ‘Division 293 tax’ exceeds $250,000 during an income year, additional tax may apply to your concessionally-taxed contributions."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-div293",
+          "quote": "The amount of defined benefit contributions for the purpose of Division 293 is determined by the annual increase in a defined benefit superannuation account based on the benefit individuals are expected to receive when they leave the fund."
+        },
+        {
+          "doc": "ato-div293",
+          "quote": "If you're a member of a defined benefit super fund, you don't have access to these contributions even if we give authority for amounts to be released. In this case, you will still be assessed for Division 293 tax, but we will defer payment of the amount until a benefit is paid from your defined benefit fund."
+        },
+        {
+          "doc": "ato-div293",
+          "quote": "Any deferred debts that are not paid by 30 June each year will attract end of year interest."
+        },
+        {
+          "doc": "ato-div293",
+          "quote": "A deferred Division 293 tax debt must be paid when a super benefit becomes payable from the defined benefit super account it is attributed to – this is known as the end benefit."
+        },
+        {
+          "doc": "ato-div293",
+          "quote": "Most defined benefit funds are not able to release amounts for you, check with your fund before completing the election form. But you may have other funds you can release money from."
+        }
+      ],
+      "see": [
+        "div293",
+        "dbd-ntc"
+      ]
+    },
+    {
+      "id": "dbd-access",
+      "products": [
+        "dbd"
+      ],
+      "q": "When can a DBD member access the defined benefit component?",
+      "aliases": [
+        "withdraw dbd",
+        "access dbd",
+        "cash out dbd",
+        "dbd lump sum",
+        "dbd withdrawal"
+      ],
+      "a": "Only once the defined benefit component is entirely unrestricted non-preserved (generally preservation age and a condition of release, such as retirement). Withdrawing all or part ends DBD membership: what’s left moves, with the accumulation component, to an accumulation account.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "Generally, you can only withdraw all or part of your defined benefit component if that component consists entirely of unrestricted non-preserved super (super that can be paid with no restrictions on request)."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you withdraw all or part of your defined benefit component, you’ll cease to be a DBD member and generally any remaining defined benefit component will be transferred together with your accumulation component to an accumulation account."
+        }
+      ],
+      "see": [
+        "conditions-of-release",
+        "dbd-partial-withdrawal",
+        "dbd-pension"
+      ]
+    },
+    {
+      "id": "dbd-partial-withdrawal",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can part of the defined benefit be paid while staying in the DBD?",
+      "aliases": [
+        "partial withdrawal dbd",
+        "dbd hardship",
+        "dbd compassionate",
+        "dbd family law split",
+        "reduction factor",
+        "reduction factor split",
+        "benefit service reduced"
+      ],
+      "a": "Only for a lump sum disablement benefit, a family law split, or a payment on compassionate or severe financial hardship grounds. A reduction factor is then applied to Benefit Service for all future calculations, so the defined benefit and inbuilt death benefit are lower.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "You can access some of the super in your defined benefit component and remain a DBD member in the following limited circumstances:"
+        },
+        {
+          "doc": "dbd",
+          "quote": "To do this, a ‘reduction factor’ will be determined and applied to your Benefit Service - a part of the formula which is used to calculate your defined benefit."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Given the reduction factor decreases the value of your defined benefit component, the value of your inbuilt death benefit also reduces."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "your Benefit Service will be adjusted to the proportion of the defined benefit component paid."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "Betty’s Benefit Service is reduced by the 3.75 year reduction factor to reflect the $75,000 paid."
+        },
+        {
+          "doc": "dbpw",
+          "quote": "If more than one partial withdrawal is made from your defined benefit component, the reduction factor is increased to reflect each additional payment."
+        }
+      ],
+      "see": [
+        "dbd-disablement-lump",
+        "dbd-access",
+        "hardship",
+        "compassionate",
+        "family-law"
+      ],
+      "detail": "Disablement lump sum: 5 years off. Split, hardship or compassionate payment: amount paid ÷ defined benefit component × Benefit Service. UniSuper example: Betty, 50, defined benefit $200,000 with 10 years. A $75,000 split takes off 3.75 years, leaving $125,000. More than one payment adds to the factor, which is shown on the member’s statement. The fact sheet is written for members who joined from 1 January 2015."
+    },
+    {
+      "id": "dbd-pension",
+      "products": [
+        "dbd",
+        "ttr",
+        "rp"
+      ],
+      "q": "What happens if a DBD member starts a pension with the defined benefit component?",
+      "aliases": [
+        "dbd ttr",
+        "dbd pension",
+        "use dbd for pension",
+        "dbd transition to retirement",
+        "dbd lifetime income"
+      ],
+      "a": "TTR: they leave the DBD and move to Accumulation 2 (still on 14% or 17%) or Accumulation 1 (only SG). Retirement Phase or Lifetime Income: the defined benefit component is treated as deferred, then moved to an accumulation account before the pension starts. Using only the accumulation component keeps DBD membership.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you use any part of your defined benefit component to set up a TTR Flexi Pension:"
+        },
+        {
+          "doc": "dbd",
+          "quote": "Accumulation 2 if you're still employed and receiving 14% or 17% contributions. Accumulation 1 if you're still employed and only receiving superannuation guarantee (SG) contributions."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Your defined benefit component will be deemed to be deferred prior to ceasing to be a DBD member. Your account balance will be transferred to an accumulation account prior to commencing your pension(s)."
+        }
+      ],
+      "see": [
+        "dbd-pension-db",
+        "dbd-pension-65",
+        "dbd-transitioned-cover"
+      ]
+    },
+    {
+      "id": "dbd-lifetime-pension",
+      "products": [
+        "dbd",
+        "rp"
+      ],
+      "q": "Can a DBD member take a lifetime pension?",
+      "aliases": [
+        "dbd lifetime pension",
+        "defined benefit pension",
+        "capped defined benefit income stream",
+        "special value",
+        "defined benefit income cap",
+        "dbd pension tax"
+      ],
+      "a": "Only members who joined the DBD before 1 July 1998 and have stayed in it: UniSuper’s Defined Benefit Indexed Pension. For tax it’s a capped defined benefit income stream: its special value (the annual entitlement × 16) counts towards the transfer balance cap, and from 60, half of any income over the defined benefit income cap ($131,250 in 2026-27) is assessable.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "If you joined the DBD before 1 July 1998 and have maintained continuous DBD membership since, then you’re eligible for a DBIP."
+        },
+        {
+          "doc": "dbip",
+          "quote": "The special value is calculated by multiplying your ‘annual entitlement’ by a factor of 16."
+        },
+        {
+          "doc": "dbdis",
+          "quote": "50% of the excess will count towards your assessable income and be taxed at your marginal tax rate."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "ato-cdbis",
+          "quote": "A capped defined benefit income stream, such as a lifetime pension, counts towards your transfer balance."
+        },
+        {
+          "doc": "ato-cdbis",
+          "quote": "For lifetime pension or annuity, your special value is your annual entitlement multiplied by 16."
+        },
+        {
+          "doc": "ato-cdbis",
+          "quote": "If you only have credits in your transfer balance account from capped defined benefit income streams, you won't have an excess transfer balance."
+        },
+        {
+          "doc": "ato-retire",
+          "quote": "The defined benefit income cap is set at $131,250 for the 2026–27 income year."
+        }
+      ],
+      "see": [
+        "dbip-what",
+        "dbd-indexed-pension",
+        "tbc-what",
+        "dbd-pension"
+      ]
+    },
+    {
+      "id": "dbd-indexed-pension",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is the Defined Benefit Indexed Pension worked out?",
+      "aliases": [
+        "defined benefit indexed pension",
+        "dbip",
+        "indexed pension",
+        "division a",
+        "division b",
+        "joined before 1998",
+        "supplementary benefit",
+        "pension factor"
+      ],
+      "a": "Division B: Benefit Salary × years in the DBD × pension factor × Average Service Fraction × Average Contribution Factor, plus a supplementary benefit for service before 1 December 2000. The factor is 1.3% at 55, 1.5% at 60, 1.7% at 65 and 2.1% at 75. Joined before 1990: they can choose Division A, which builds at 2.1% a year for 20 years, then 1.1%, less a reduction before 65.",
+      "detail": "UniSuper example at 65: Claire, 35 years full time, $75,000 (three-year) and $72,000 (five-year): Division A $47,240 a year, Division B $47,900. The salary is split at 1 January 2015. Over 75, the Trustee sets the factor. Amounts transferred in before 1 July 1998 need extra calculations, so ask for a quote.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "If you joined the DBD before 1 July 1998 and have maintained continuous DBD membership since, then you’re eligible for a DBIP."
+        },
+        {
+          "doc": "dbipc",
+          "quote": "If you joined before 1 January 1990, and have remained a DBD member since then, you are eligible for either a Division A or a Division B pension."
+        },
+        {
+          "doc": "dbipc",
+          "quote": "accrues at 2.1% for the first 20 years of employment during which you were a contributing member to the DBD and 1.1% after 20 years."
+        },
+        {
+          "doc": "dbipc",
+          "quote": "Different calculations may apply to different retirement ages (before or after 65), so call us for a personalised quote"
+        },
+        {
+          "doc": "dbipc",
+          "quote": "PENSION FACTOR (%) 1.3 1.34 1.38 1.42 1.46 1.5 1.54 1.58 1.62 1.66 1.7 1.74 1.78 1.82 1.86 1.9 1.94 1.98 2.02 2.06 2.1"
+        },
+        {
+          "doc": "deed",
+          "quote": "reduced by 4% per annum simple for the period by which the date of the Member’s retirement precedes their 65th birthday."
+        }
+      ],
+      "see": [
+        "dbip-what",
+        "dbip-division",
+        "dbip-part",
+        "dbd-lifetime-pension",
+        "dbd-pre-2015",
+        "dbd-pension"
+      ]
+    },
+    {
+      "id": "dbd-portability",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can the DBD defined benefit be rolled over to another fund?",
+      "aliases": [
+        "rollover dbd",
+        "transfer dbd to another fund",
+        "dbd choice of fund",
+        "portability dbd",
+        "consolidate dbd"
+      ],
+      "a": "No. Only the accumulation component can be rolled over (up to four times in 12 months, leaving at least $6,000 if it’s part). DBD members may not be eligible for choice of fund.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you’re a DBD member, you can’t transfer your defined benefit component."
+        },
+        {
+          "doc": "dbd",
+          "quote": "You may request a portability transfer up to four times in each 12-month period."
+        },
+        {
+          "doc": "dbd",
+          "quote": "If you’re a DBD member, you may not be eligible for choice of fund."
+        }
+      ],
+      "see": [
+        "transfers-out",
+        "choice-of-fund"
+      ]
+    },
+    {
+      "id": "dbd-age75",
+      "products": [
+        "dbd"
+      ],
+      "q": "What happens to a DBD member at 75?",
+      "aliases": [
+        "dbd 75",
+        "dbd age 75"
+      ],
+      "a": "The defined benefit component is deferred, and future contributions go to the accumulation component.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you’re a DBD member and you reach age 75, your defined benefit component will be deferred, and any future contributions will be made to your accumulation component."
+        }
+      ],
+      "see": [
+        "dbd-defer",
+        "contrib-age"
+      ],
+      "ages": [
+        70,
+        110
+      ]
+    },
+    {
+      "id": "dbd-salary-changes",
+      "products": [
+        "dbd"
+      ],
+      "q": "How do salary cuts, part-time work and allowances affect the DBD benefit?",
+      "aliases": [
+        "salary reduction dbd",
+        "pay cut dbd",
+        "higher duties allowance dbd",
+        "temporary allowance",
+        "part time dbd",
+        "working less dbd",
+        "leave without pay dbd"
+      ],
+      "a": "Benefit Salary uses the last five years, so a lower salary can reduce benefits; with the Trustee’s and employer’s agreement contributions can continue on the previous salary. Temporary allowances (such as higher duties) are left out of Benefit Salary but raise the Service Fraction; permanent allowances count in Benefit Salary. Part-time work and unpaid leave lower the Average Service Fraction.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "For DBD members, having a lower salary can reduce your retirement benefit and inbuilt benefits."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Under the Trust Deed, temporary allowances are excluded from members’ five-year Benefit Salary but increase their Service Fraction - whereas permanent allowances will form part of the five-year Benefit Salary."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Typical breaks in employment include the time between ceasing one job and starting another, periods of leave without pay, periods of part-time work and half contributions."
+        }
+      ],
+      "see": [
+        "dbd-salary-options",
+        "dbd-temp-allowance",
+        "dbd-formula"
+      ]
+    },
+    {
+      "id": "dbd-risk",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can DBD benefits be reduced if the DBD is underfunded?",
+      "aliases": [
+        "dbd funding",
+        "clause 34",
+        "vbi",
+        "abi",
+        "is dbd safe",
+        "dbd guaranteed",
+        "dbd risk"
+      ],
+      "a": "It’s possible. If the pool can’t meet its obligations, defined benefits may be reduced under Clause 34 of the Trust Deed, after a monitoring period. Employers don’t have to cover shortfalls. At 30 June 2026 the Vested and Accrued Benefits Indexes were comfortably above 100%. The accumulation component isn’t exposed to this risk, only to investment risk.",
+      "detail": "At 30 June 2026 the Actuary’s final figures were ABI 147.0% and VBI 130.0%; UniSuper’s 30 September 2026 estimates are 143.9% and 127.3%. Clause 34 starts if the ABI is under 100% or the VBI under 95%, or either is likely. Members and employers are told. If it’s still so at the first investigation after four years, the Trustee must consider reducing benefits, fairly across members, including pensions being paid. There have been four monitoring periods since 2008. The outcome in 2013: the five-year Benefit Salary for service from 2015.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "There’s a risk the defined benefit pool could be insufficient to meet all obligations to DBD members, meaning your defined benefit may be reduced."
+        },
+        {
+          "doc": "dbd",
+          "quote": "As at 30 June 2026, it was in a very healthy position, as reflected by a vested benefit index (VBI) and an accrued benefit index (ABI) that sit comfortably above 100%."
+        },
+        {
+          "doc": "dbd",
+          "quote": "The accumulation component for DBD members is not subject to this defined benefit risk, but is subject to investment risk."
+        },
+        {
+          "doc": "dbdx",
+          "quote": "It is important to note that funding shortfalls are not required to be covered by employers."
+        },
+        {
+          "doc": "deed",
+          "quote": "the Accrued Benefit Index is less than 100%; or (2) the Vested Benefit Index is less than 95%; or"
+        },
+        {
+          "doc": "deed",
+          "quote": "(which may include benefits in the course of payment)"
+        },
+        {
+          "doc": "actu",
+          "quote": "DBD Vested Benefits Index (VBI) 133.4% 130.0%"
+        }
+      ],
+      "see": [
+        "dbd-what",
+        "dbd-cpi-fall"
+      ],
+      "ato": [
+        {
+          "doc": "web-dbd",
+          "quote": "30 September 2026 UniSuper estimates 143.9% 127.3%"
+        },
+        {
+          "doc": "web-dbd",
+          "quote": "We’ve had 4 monitoring periods since 2008"
+        }
+      ]
+    },
+    {
+      "id": "dbd-investment",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is a DBD member’s super invested?",
+      "aliases": [
+        "dbd investment options",
+        "dbd investment choice",
+        "where is dbd invested",
+        "dbd returns"
+      ],
+      "a": "The defined benefit is backed by the pooled DBD portfolio, which the member doesn’t choose, and its value comes from the formula, not returns. They choose investment options only for the accumulation component (Balanced by default).",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "In the DBD, you can only choose how your accumulation component is invested."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Most DBD members will also have an accumulation component which can be invested in our range of 16 investment options, with the default option being our Balanced option."
+        }
+      ],
+      "see": [
+        "default-option",
+        "dbd-what"
+      ]
+    },
+    {
+      "id": "dbd-suits",
+      "products": [
+        "dbd"
+      ],
+      "q": "Who is the DBD likely to suit?",
+      "aliases": [
+        "is dbd right for me",
+        "should i join dbd",
+        "dbd or accumulation",
+        "dbd vs accumulation",
+        "compare dbd"
+      ],
+      "a": "Generally members planning a reasonably long career in higher education and expecting salary growth through promotion or reclassification. It may not suit a short stay in the sector or little salary growth. Younger members and shorter stays are more likely to see the defined benefit grow more slowly than the Balanced option’s objective. General information only.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "Broadly speaking, the DBD may suit members intending to pursue a reasonably long career in higher education and/or members who are expecting some salary growth arising from promotion or reclassification to higher roles during their career."
+        },
+        {
+          "doc": "dbd",
+          "quote": "Generally speaking, the younger you are and the shorter the period of time you spend in the DBD, the greater the chance your defined benefit will grow at a rate which is less than"
+        }
+      ],
+      "see": [
+        "dbd-what",
+        "dbd-switch-acc2",
+        "advice-contact"
+      ]
+    },
+    {
+      "id": "tc-acc1",
+      "products": [
+        "dbd"
+      ],
+      "q": "Who gets transitioned cover when a DBD member moves to Accumulation 1?",
+      "aliases": [
+        "transitioned cover accumulation 1",
+        "transitioned cover eligibility",
+        "automatic transitioned cover",
+        "left dbd job insurance"
+      ],
+      "a": "It’s automatic if they left DBD eligible employment for reasons other than injury or illness, haven’t asked to defer, and are 25 or older with at least $6,000 (or have elected cover). Death and TPD: under 60. Income Protection: under 66 and 9 months and not in an excluded occupation.",
+      "detail": "Not eligible if, in this membership, they’ve had transitioned cover or opted out of default Death or TPD cover; if a DBD death, disablement or terminal medical condition benefit has been or could be paid; or if they get, or could get, income support for injury or illness from any source. Death and TPD also need no TPD or terminal illness benefit under any policy. Cover starts the day the account moves; delays can affect eligibility. Former WEHI members: the day after leaving.",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "are no longer employed in DBD eligible employment for reasons other than injury or illness"
+        },
+        {
+          "doc": "ins",
+          "quote": "haven’t requested to defer the defined benefit component of your DBD membership"
+        },
+        {
+          "doc": "ins",
+          "quote": "haven’t previously received transitioned cover, or opted out of default cover for Death and/or TPD during your current period of membership"
+        },
+        {
+          "doc": "ins",
+          "quote": "Transitioned cover will start on the day your account is transferred to Accumulation 1, unless we advise you otherwise."
+        }
+      ],
+      "see": [
+        "tc-amount",
+        "tc-exclusion",
+        "dbd-leaving"
+      ]
+    },
+    {
+      "id": "tc-acc2",
+      "products": [
+        "dbd"
+      ],
+      "q": "How does a DBD member get transitioned cover moving to Accumulation 2?",
+      "aliases": [
+        "transitioned cover accumulation 2",
+        "apply for transitioned cover",
+        "elect transitioned cover",
+        "dbd ttr insurance"
+      ],
+      "a": "They apply when they elect the transfer: no election, no cover. Death and TPD: under 60, and they can choose both or one. Income Protection: under 66 and 9 months, not in an excluded occupation, no earlier transitioned Income Protection in this membership, and no approved TPD or terminal medical condition claim anywhere.",
+      "detail": "Two ways to end up in Accumulation 2: switching in the first 24 months of the DBD (Transferring from the DBD to Accumulation 2 form, section 2), or using the defined benefit for a Flexi Pension while still contributing. The online account has an “Estimating your insurance cover if you choose Accumulation 2” calculator.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "If you don’t make an election, you won’t receive transitioned cover."
+        },
+        {
+          "doc": "ins",
+          "quote": "never had transitioned Income Protection cover with us during your current period of fund membership"
+        },
+        {
+          "doc": "ins",
+          "quote": "If you elected transitioned cover, it will start on the day you become an Accumulation 2 member."
+        },
+        {
+          "doc": "ins",
+          "quote": "using your defined benefit component to start a Flexi Pension (if you're eligible), which means you will be transferred to an Accumulation 2 account"
+        }
+      ],
+      "see": [
+        "tc-amount",
+        "tc-exclusion",
+        "dbd-switch-acc2"
+      ]
+    },
+    {
+      "id": "tc-amount",
+      "products": [
+        "dbd"
+      ],
+      "q": "How much transitioned cover does a member get?",
+      "aliases": [
+        "transitioned cover amount",
+        "how many units transitioned",
+        "transitioned income protection",
+        "1.2 million transitioned",
+        "34 units"
+      ],
+      "a": "Death and TPD: the value of the inbuilt death benefit, rounded up to whole units (or to $1,000 if they already have fixed cover), up to $1.2 million. Total TPD cover can’t go over $3 million. Income Protection: units to cover 85% of the last reported salary, rounded up, up to 34 ($3,400 a week).",
+      "detail": "UniSuper example: Kent, 50, $90,000, 10 years to 60. Inbuilt death amount $189,000 ÷ $13,400 a unit = 14.10, so 15 units of Death and of TPD ($201,000 each). Income Protection 14.71, so 15 units ($1,500 a week). Worked out at the date they left (Accumulation 1) or their last day in the DBD (Accumulation 2).",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "$189,000 ÷ $13,400 = 14.10 units"
+        },
+        {
+          "doc": "ins",
+          "quote": "If you already have fixed Death and TPD insurance cover with us, your transitioned cover will also be provided as fixed cover, rounded up to nearest $1,000."
+        },
+        {
+          "doc": "ins",
+          "quote": "your transitioned cover for TPD will be limited to the extent that the total amount of your TPD cover does not exceed $3 million."
+        },
+        {
+          "doc": "ins",
+          "quote": "$90,000 x 85% ÷ 52 weeks ÷ $100 = 14.71 units"
+        }
+      ],
+      "see": [
+        "tc-cost",
+        "dbd-death",
+        "unit-value"
+      ]
+    },
+    {
+      "id": "tc-cost",
+      "products": [
+        "dbd"
+      ],
+      "q": "What does transitioned cover cost?",
+      "aliases": [
+        "transitioned cover cost",
+        "transitioned premiums",
+        "cancel transitioned cover",
+        "opt out transitioned cover"
+      ],
+      "a": "Premiums come from the accumulation account each month, by age, sex at birth, occupation classification and amount of cover. Inbuilt benefits had no premium. UniSuper example: Kent, 50, White Collar: Death $20.44, TPD $26.13 and Income Protection $14.28, so $60.85 a month. Cover can be reduced or cancelled at any time.",
+      "detail": "Members keep their White Collar or Professional classification. Starting a Defined Benefit Indexed Pension: section 6 of the application lets them opt out of transitioned Income Protection.",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "insurance premiums for transitioned cover are deducted directly from your accumulation account balance each month."
+        },
+        {
+          "doc": "ins",
+          "quote": "$20.44 + $26.13 + $14.28 = $60.85"
+        },
+        {
+          "doc": "dbip",
+          "quote": "Would you like to opt out of automatically receiving transitioned Income Protection cover?"
+        },
+        {
+          "doc": "ins",
+          "quote": "or reduce/cancel your cover at any time."
+        }
+      ],
+      "see": [
+        "tc-amount",
+        "occupation-class"
+      ]
+    },
+    {
+      "id": "tc-exclusion",
+      "products": [
+        "dbd"
+      ],
+      "q": "What exclusions apply to transitioned cover?",
+      "aliases": [
+        "transitioned cover exclusion",
+        "pre-existing transitioned",
+        "transitioned pre-existing condition"
+      ],
+      "a": "A pre-existing condition exclusion. Accumulation 1: until the later of three years after inbuilt benefits first started and 12 months after transitioned cover started. Accumulation 2: only if cover starts within three years of inbuilt benefits first starting, until at least those three years are up.",
+      "detail": "Accumulation 1: if they’re not in active employment when it ends, it carries on until they’ve been back in active employment for two consecutive months.",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "the date which is three years after your inbuilt benefits under the DBD first started, and the date which is 12 months after your transitioned cover started."
+        },
+        {
+          "doc": "ins",
+          "quote": "If you’re not in active employment at the end of the pre-existing condition exclusion period, the exclusion will continue to apply until you return to active employment for two consecutive months."
+        },
+        {
+          "doc": "ins",
+          "quote": "If your transitioned cover commences within three years of the date your inbuilt benefits first started whilst you were in the DBD, a pre-existing condition exclusion will apply"
+        }
+      ],
+      "see": [
+        "tc-acc1",
+        "tc-acc2"
+      ]
+    },
+    {
+      "id": "tc-vs-inbuilt",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is transitioned cover different from inbuilt benefits?",
+      "aliases": [
+        "inbuilt benefits vs transitioned cover",
+        "compare inbuilt and insurance",
+        "lose inbuilt benefits"
+      ],
+      "a": "Inbuilt: no premium, can’t be changed, worked out from salary and service; disablement pays monthly to 65. Transitioned: insurance with premiums that can be changed or cancelled; TPD pays a lump sum and Income Protection pays for up to two years after a 90-day wait. Death and TPD cover outlast 60: Death stops at 75 and TPD at 70.",
+      "detail": "Unitised cover changes with age. Deferring gives neither: no inbuilt benefits and no transitioned cover later. An injury or illness within 90 days of leaving may still bring a continued inbuilt benefit.",
+      "sources": [
+        {
+          "doc": "ins",
+          "quote": "Unlike DBD inbuilt benefits where the cost is included in the defined benefit design"
+        },
+        {
+          "doc": "ins",
+          "quote": "with a benefit period of two years and waiting period of 90 days."
+        },
+        {
+          "doc": "ins",
+          "quote": "As Death cover is available to age 75 and TPD cover to age 70"
+        },
+        {
+          "doc": "ins",
+          "quote": "A continued inbuilt benefit may be payable if you become ill or injured within 90 days of ceasing DBD eligible employment."
+        }
+      ],
+      "see": [
+        "dbd-inbuilt",
+        "dbd-continued",
+        "dbd-defer"
+      ]
+    },
+    {
+      "id": "dbip-what",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is the Defined Benefit Indexed Pension and who can start one?",
+      "aliases": [
+        "what is dbip",
+        "dbip eligibility",
+        "defined benefit pension",
+        "lifetime pension unisuper",
+        "dbip ttr"
+      ],
+      "a": "An income for life, indexed to CPI, for members who joined the DBD before 1 July 1998 and have stayed in it. They must have permanently retired after preservation age, ceased employment after 60, or reached 65. It can’t be a TTR pension, and only the defined benefit component can be used.",
+      "detail": "No minimum, and nothing can be added later. Moving the defined benefit to Accumulation 1 ends eligibility, which happens by default if they don’t defer or apply in the option period after leaving. Temporary residents generally can’t start one.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "If you joined the DBD before 1 July 1998 and have maintained continuous DBD membership since, then you’re eligible for a DBIP."
+        },
+        {
+          "doc": "dbip",
+          "quote": "permanently retired after reaching your preservation age"
+        },
+        {
+          "doc": "dbip",
+          "quote": "A DBIP can’t be taken under Transition to Retirement (TTR) rules."
+        },
+        {
+          "doc": "dbip",
+          "quote": "Only your DB component can be used to start a DBIP."
+        }
+      ],
+      "see": [
+        "dbd-indexed-pension",
+        "dbip-apply",
+        "dbip-division"
+      ]
+    },
+    {
+      "id": "dbip-division",
+      "products": [
+        "dbd"
+      ],
+      "q": "Division A or Division B: what’s the difference?",
+      "aliases": [
+        "division a or b",
+        "division a vs division b",
+        "reversionary division"
+      ],
+      "a": "Members who joined before 1990 choose; everyone else is Division B. The incomes are worked out differently, and so is the spouse’s pension. A pays the spouse 62.5% of the original entitlement, whatever was taken as a lump sum. B pays 62.5% of the pension being paid at death.",
+      "detail": "UniSuper example: Josh is entitled to $25,000 a year and takes $5,000 with the rest as a lump sum. Spouse’s pension: $15,625 a year under A, $3,125 under B. The choice is one for financial advice.",
+      "sources": [
+        {
+          "doc": "dbipc",
+          "quote": "If you joined before 1 January 1990, and have remained a DBD member since then, you are eligible for either a Division A or a Division B pension."
+        },
+        {
+          "doc": "dbip",
+          "quote": "regardless of whether you’ve chosen to take the benefit as a DBIP, lump sum or combination of the two."
+        },
+        {
+          "doc": "dbip",
+          "quote": "Division A 62.5% of $25,000 p.a. = $15,625 p.a."
+        }
+      ],
+      "see": [
+        "dbip-spouse",
+        "dbd-indexed-pension"
+      ]
+    },
+    {
+      "id": "dbip-part",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can a member take part as an indexed pension and part as a lump sum?",
+      "aliases": [
+        "part dbip",
+        "partial indexed pension",
+        "dbip and lump sum",
+        "dbip lump sum"
+      ],
+      "a": "Yes: a dollar amount of yearly income or a percentage, on the application. The rest becomes a lump sum in an accumulation account with any accumulation component, and can be withdrawn or used for a Flexi Pension or Lifetime Income. Using any of it ends DBD membership and inbuilt benefits.",
+      "detail": "Division B: taking R% as a pension leaves (100 − R)% of the lump sum. Division A: the pension given up × a factor by age (10.0 at 60, 9.5 at 65).",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "You can start your DBIP using some or all of your Defined Benefit (DB) component."
+        },
+        {
+          "doc": "dbip",
+          "quote": "Your remaining defined benefit component will be converted into a lump sum and transferred—along with any accumulation component—to an accumulation account, and your inbuilt benefits will cease."
+        },
+        {
+          "doc": "deed",
+          "quote": "is the ratio of the pension selected by the Member to the pension referred to in paragraph (a), expressed as a percentage."
+        }
+      ],
+      "see": [
+        "dbip-what",
+        "tc-acc1"
+      ]
+    },
+    {
+      "id": "dbip-start-date",
+      "products": [
+        "dbd"
+      ],
+      "q": "When does an indexed pension start?",
+      "aliases": [
+        "dbip start date",
+        "dbip backdated",
+        "dbip backpay",
+        "option 1 option 2 dbip"
+      ],
+      "a": "If chosen within 90 days of leaving: either the day the application is processed (income may be higher, no backpay) or the day after employment ceased (generally a lower income, but backpaid). Otherwise it starts the day it’s processed: if they deferred, applied after 90 days, or left before preservation age.",
+      "detail": "The start date also affects the first 1 July increase.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "Within 90 days of your employment coming to an end, you can choose the start date of your DBIP from two options: Option 1: The day your DBIP application is processed, or Option 2: The day after your employment ceased"
+        },
+        {
+          "doc": "dbip",
+          "quote": "Your DBIP will start on the day we process your application if: you’ve deferred your DBD membership, you apply more than 90 days after you ceased employment, or you ceased employment before reaching your preservation age."
+        }
+      ],
+      "see": [
+        "dbip-payments",
+        "dbd-defer"
+      ]
+    },
+    {
+      "id": "dbip-apply",
+      "products": [
+        "dbd"
+      ],
+      "q": "How does a member apply for an indexed pension?",
+      "aliases": [
+        "apply for dbip",
+        "dbip application",
+        "dbip form",
+        "unisf00059"
+      ],
+      "a": "After they leave, UniSuper writes with their entitlement. They return the DBIP application from the back of the PDS with proof of identity. An ATO TFN declaration is needed too if they’re under 60, or 60 or over with more than $131,250 a year from capped defined benefit income streams.",
+      "detail": "A welcome letter confirms the start date and gross annual income.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "Complete and return the DBIP application at the back of this PDS."
+        },
+        {
+          "doc": "dbip",
+          "quote": "age 60 or over and your income from all capped defined benefit income streams (such as DBIP) exceeds the defined benefit income cap of $131,250 per annum (for the 2026-27 financial year)."
+        }
+      ],
+      "see": [
+        "dbip-cooling-off",
+        "dbip-start-date"
+      ]
+    },
+    {
+      "id": "dbip-cooling-off",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can a member cancel an indexed pension?",
+      "aliases": [
+        "dbip cooling off",
+        "cancel dbip",
+        "change mind dbip",
+        "close dbip",
+        "withdraw from dbip",
+        "release of funds dbip"
+      ],
+      "a": "Within a 14-day cooling-off period, in writing, but they can’t start one again. It runs from the earlier of receiving the welcome letter and the end of the fifth business day after opening. After that, funds can generally only be released within six months of starting, for a family law split, or for an ATO release authority.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "You have 14 days from when your DBIP is opened to cancel if you change your mind. If you do, you won't be able to start a DBIP again in the future."
+        },
+        {
+          "doc": "dbip",
+          "quote": "the date you receive your welcome letter, or the end of the fifth business day after your account is opened."
+        },
+        {
+          "doc": "dbip",
+          "quote": "within six months of starting the DBIP (provided it wasn’t purchased with the proceeds of another complying income stream)"
+        }
+      ],
+      "see": [
+        "dbip-apply"
+      ]
+    },
+    {
+      "id": "dbip-payments",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is an indexed pension paid and increased?",
+      "aliases": [
+        "dbip payments",
+        "dbip indexation",
+        "dbip cpi",
+        "pension increase 1 july dbip",
+        "continuation declaration",
+        "dbip fortnightly"
+      ],
+      "a": "Fortnightly (every second Friday) or monthly (by the 28th), and it can’t be changed once started. It’s monthly if they don’t choose. It goes up on 1 July in line with CPI for the 12 months to 31 March; a first part year is pro-rated. A fall in CPI doesn’t reduce a pension being paid.",
+      "detail": "From 75, a continuation declaration may be sent each year. Payments could be suspended if it isn’t returned.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "once your DBIP account has commenced, you won’t be able to change the frequency of your income payments."
+        },
+        {
+          "doc": "dbip",
+          "quote": "Your annual income is indexed on 1 July each year in line with the CPI increase for the preceding 12 months ending 31 March."
+        },
+        {
+          "doc": "dbip",
+          "quote": "Once you reach age 75, we may send you a continuation declaration form each year to ensure you’re still eligible to receive future income payments."
+        },
+        {
+          "doc": "deed",
+          "quote": "No pension or Temporary Incapacity benefit will be reduced as the result of any revision under this Clause."
+        }
+      ],
+      "see": [
+        "dbip-start-date",
+        "dbd-cpi-fall"
+      ]
+    },
+    {
+      "id": "dbip-spouse",
+      "products": [
+        "dbd"
+      ],
+      "q": "What does a Defined Benefit Indexed Pension pay the spouse after death?",
+      "aliases": [
+        "dbip death",
+        "dbip spouse",
+        "reversionary dbip",
+        "widow pension dbip",
+        "surviving spouse pension",
+        "spouse pension 62.5"
+      ],
+      "a": "A pension for life at 62.5%, indexed. Division A: 62.5% of the original entitlement, with indexation. Division B: 62.5% of the pension being paid at death. It’s generally tax-free up to $131,250 a year. If both were under 60, it’s taxed at marginal rates with a 15% offset until the spouse is 60.",
+      "detail": "It’s set by the Trust Deed. A spouse about to start it may commute it to a lump sum, where the law allows.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "your spouse is entitled to a reversionary benefit of 62.5% of the DBIP payment at the time of your death."
+        },
+        {
+          "doc": "deed",
+          "quote": "pension will be payable for the life of the deceased Member’s surviving Spouse at an annual rate equal to 62.5% of the pension otherwise payable to the Member."
+        },
+        {
+          "doc": "dbip",
+          "quote": "If both you and your surviving spouse are under age 60 at the date of your death, the income from the reversionary pension will be subject to tax at marginal rates, and your surviving spouse will be entitled to a 15% tax offset, until your surviving spouse turns age 60."
+        }
+      ],
+      "see": [
+        "dbip-child",
+        "dbip-division"
+      ]
+    },
+    {
+      "id": "dbip-child",
+      "products": [
+        "dbd"
+      ],
+      "q": "What does a Defined Benefit Indexed Pension pay children after death?",
+      "aliases": [
+        "dbip child",
+        "dependent child pension",
+        "disabled child pension",
+        "orphan pension dbip"
+      ],
+      "a": "With a surviving spouse: 17.5% for one dependent child, 27.5% for two, 37.5% for three or more. With no spouse: 62.5%, 80%, 90%, and 100% for four or more. It ends at 18 unless in approved full-time study, and at 25 unless disabled. A disabled child can get 20% as well.",
+      "detail": "The rate covers all the children together. Division A uses the original entitlement, Division B the pension being paid. If the spouse dies later, the no-spouse rate applies.",
+      "sources": [
+        {
+          "doc": "deed",
+          "quote": "one Dependent Child 17.5% two Dependent Children 27.5% three or more Dependent Children 37.5%"
+        },
+        {
+          "doc": "deed",
+          "quote": "one Dependent Child 62.5% two Dependent Children 80.0% three Dependent Children 90.0% four or more Dependent Children 100.0%"
+        },
+        {
+          "doc": "dbip",
+          "quote": "the dependent child reaches age 18 (unless engaged in an approved course of study on a full-time basis)"
+        },
+        {
+          "doc": "dbip",
+          "quote": "This pension would generally be calculated as 20% of the pension you were receiving at the time of your death."
+        }
+      ],
+      "see": [
+        "dbip-spouse"
+      ]
+    },
+    {
+      "id": "dbip-tax",
+      "products": [
+        "dbd"
+      ],
+      "q": "How is an indexed pension taxed, and does it affect the Age Pension?",
+      "aliases": [
+        "dbip tax",
+        "dbip centrelink",
+        "dbip age pension",
+        "dbip assets test",
+        "dbip income test"
+      ],
+      "a": "From 60, tax-free up to $131,250 a year; half of anything over that is taxed at the marginal rate. Its special value (a year’s entitlement × 16) counts towards the transfer balance cap. For Centrelink and DVA it’s generally exempt from the assets test; the income less an exempt amount counts in the income test.",
+      "detail": "For Centrelink, the exempt amount is at most 10% of the gross payment. Centrelink or DVA confirm the effect on their payments.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "DBIPs are generally exempt from Centrelink and Department of Veterans’ Affairs assets tests."
+        },
+        {
+          "doc": "dbip",
+          "quote": "For Centrelink payments this exempt amount is capped at 10% of your gross annual payment."
+        },
+        {
+          "doc": "dbdis",
+          "quote": "50% of the excess will count towards your assessable income and be taxed at your marginal tax rate."
+        }
+      ],
+      "see": [
+        "dbd-lifetime-pension",
+        "dbip-spouse"
+      ]
+    },
+    {
+      "id": "dbip-risks",
+      "products": [
+        "dbd"
+      ],
+      "q": "What are the risks of an indexed pension?",
+      "aliases": [
+        "dbip risk",
+        "dbip clause 34",
+        "is dbip safe"
+      ],
+      "a": "It generally can’t be closed or rolled over after six months. The income depends on the DBD’s funding: under Clause 34 of the Trust Deed, pensions being paid can be reduced too. The law, the Trust Deed and tax can change.",
+      "sources": [
+        {
+          "doc": "dbip",
+          "quote": "There is a risk that if you change your mind once you start your DBIP, then you generally can’t close or rollover the account after the first six months."
+        },
+        {
+          "doc": "deed",
+          "quote": "(which may include benefits in the course of payment)"
+        }
+      ],
+      "see": [
+        "dbd-risk",
+        "dbip-cooling-off"
+      ]
+    },
+    {
+      "id": "dbip-family-law",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can an indexed pension or defined benefit be split in a separation?",
+      "aliases": [
+        "dbip family law",
+        "split dbip",
+        "divorce dbip",
+        "family law defined benefit",
+        "separation dbd"
+      ],
+      "a": "Yes, by superannuation agreement or court order. An indexed pension paying less than $4,000 a year can’t be split, nor can a temporary incapacity benefit or a pension paid to a surviving spouse. UniSuper needs at least 28 days’ notice of proposed court orders.",
+      "detail": "Super interests with a withdrawal value under $10,000 can’t be split either. A split of a defined benefit component puts a reduction factor on Benefit Service.",
+      "sources": [
+        {
+          "doc": "famlaw",
+          "quote": "A Lifetime Income or Defined Benefit Indexed Pension, where the amount of the annual benefit payable to the member is less than $4,000."
+        },
+        {
+          "doc": "famlaw",
+          "quote": "The Trustee must be given at least 28 days’ notice of any proposed court orders to be sought."
+        }
+      ],
+      "see": [
+        "dbd-partial-withdrawal"
+      ]
+    },
+    {
+      "id": "dbd-defer-growth",
+      "products": [
+        "dbd"
+      ],
+      "q": "How does a deferred defined benefit grow?",
+      "aliases": [
+        "deferred benefit growth",
+        "deferred dbd cpi",
+        "deferred benefit increase",
+        "how is deferred benefit calculated"
+      ],
+      "a": "Benefit Salary moves with CPI and the Lump Sum Factor rises with age to 65. Benefit Service keeps counting, but at a zero Service Fraction, so the Average Service Fraction falls. The same applies in the option period while they decide. The contribution factor doesn’t change.",
+      "detail": "UniSuper example: Bob, 61, 15 years full time (6.5 before 2015 at $98,000, 8.5 from then at $95,000): $320,679 on leaving. After a year deferred at 2% CPI: both salaries up 2%, factor 22.4%, Average Service Fraction 93.75%, so $329,761.",
+      "sources": [
+        {
+          "doc": "dbd",
+          "quote": "it will generally increase with inflation, as measured by the Consumer Price Index (CPI), and age-related factors."
+        },
+        {
+          "doc": "deed",
+          "quote": "will count as Contributing Service with a Service Fraction of zero"
+        },
+        {
+          "doc": "deed",
+          "quote": "adjusting the Member’s Benefit Salary for the purposes of calculation having regard to any increase in the CPI Index"
+        },
+        {
+          "doc": "leave",
+          "quote": "your service fraction is zero for any period that you’re not contributing to the DBD."
+        },
+        {
+          "doc": "leave",
+          "quote": "Bob is 61 years old and stopped working on 30 June 2023."
+        },
+        {
+          "doc": "leave",
+          "quote": "If Bob chose to defer his benefit on 30 June 2023 and remains in deferral for one year, his retirement benefit at 30 June 2024 is calculated using:"
+        }
+      ],
+      "see": [
+        "dbd-defer",
+        "dbd-cpi-fall"
+      ]
+    },
+    {
+      "id": "dbd-change-employer",
+      "products": [
+        "dbd"
+      ],
+      "q": "What happens when a DBD member changes employer?",
+      "aliases": [
+        "dbd new job",
+        "dbd change employer",
+        "dbd change jobs",
+        "move university dbd",
+        "dbd new employer"
+      ],
+      "a": "In a new DBD eligible role, the employer carries on with the same DBD account. The gap between jobs counts as a zero Service Fraction. They need to tell the new employer if they’ve reduced member contributions. Otherwise they have the option period to defer or move to Accumulation 1.",
+      "detail": "Moving to Accumulation 1 loses any NTC grandfathering and, for members since before July 1998, the Defined Benefit Indexed Pension. Members who elected to join the DBD can’t rejoin after moving to Accumulation 1.",
+      "sources": [
+        {
+          "doc": "leave",
+          "quote": "your employer will continue your current DBD account."
+        },
+        {
+          "doc": "leave",
+          "quote": "You'll need to advise your new employer if you've reduced your contribution level from the default member contribution of 7% post-tax (8.25% pre-tax)."
+        },
+        {
+          "doc": "leave",
+          "quote": "you’ll lose the benefit of any grandfathering arrangements you have."
+        },
+        {
+          "doc": "leave",
+          "quote": "you’ll transfer out of the DBD to Accumulation 1 and you’ll no longer be eligible for a Defined Benefit Indexed Pension."
+        }
+      ],
+      "see": [
+        "dbd-leaving",
+        "dbd-defer"
+      ]
+    },
+    {
+      "id": "dbd-pre-2002",
+      "products": [
+        "dbd"
+      ],
+      "q": "Do members who joined the DBD before 2002 get anything extra?",
+      "aliases": [
+        "joined before 2002",
+        "benefit improvement dbd",
+        "supplementary benefit dbd",
+        "joined before 2000 dbd",
+        "qualifying benefit service"
+      ],
+      "a": "Yes. Joined before 1 January 2002: 15% × Benefit Salary × service before 2002 × Lump Sum Factor. Joined before 1 December 2000: also 4% × Benefit Salary × service before then. Both use the Average Service Fraction at 31 December 2003 and are added to the normal formula.",
+      "detail": "The Trustee can reduce or stop the supplementary benefit for members who leave later, on the Actuary’s advice. The benefit statement shows the member’s figure.",
+      "sources": [
+        {
+          "doc": "deed",
+          "quote": "0.15 x Benefit Salary x Qualifying Benefit Service x Lump Sum Factor x RASF"
+        },
+        {
+          "doc": "deed",
+          "quote": "Benefit Salary x Pre December 2000 Contributing Service x 4% x RASF"
+        },
+        {
+          "doc": "dblv15",
+          "quote": "If you joined the DBD before 1 January 2002, other calculations may apply to your leaving service formula."
+        }
+      ],
+      "see": [
+        "dbd-pre-2015",
+        "dbd-indexed-pension"
+      ]
+    },
+    {
+      "id": "dbd-salary-options",
+      "products": [
+        "dbd"
+      ],
+      "q": "What can a DBD member do about a salary cut or fewer hours?",
+      "aliases": [
+        "dbd pay cut options",
+        "maintain dbd salary",
+        "clause 32.3",
+        "service fraction instead of salary",
+        "pre-retirement salary cut dbd"
+      ],
+      "a": "Keep contributing on the old salary (the employer and UniSuper must approve), or, for a lower salary, ask UniSuper to lower the Service Fraction instead when the benefit becomes payable, or do nothing. A cut is unlikely to matter if they’ll contribute for another five years or more.",
+      "detail": "Fewer hours, unpaid leave and purchased leave lower the Average Service Fraction for good; a lower salary only counts while it’s in the five-year average. Inbuilt benefits fall too.",
+      "sources": [
+        {
+          "doc": "salred",
+          "quote": "By funding the reduced contributions resulting from your reduced salary or hours, you can maintain your defined benefit entitlement as though no reduction occurred."
+        },
+        {
+          "doc": "salred",
+          "quote": "you may ask UniSuper to adjust your service fraction instead of salary when your DBD becomes payable."
+        },
+        {
+          "doc": "salred",
+          "quote": "a salary reduction is unlikely to impact your defined benefit entitlement if you’re going to contribute to the DBD for another five years or more."
+        },
+        {
+          "doc": "deed",
+          "quote": "continue making contributions on the basis of the Member’s Salary prior to the reduction"
+        }
+      ],
+      "see": [
+        "dbd-salary-changes",
+        "dbd-formula"
+      ]
+    },
+    {
+      "id": "dbd-temp-allowance",
+      "products": [
+        "dbd"
+      ],
+      "q": "Is an allowance temporary or permanent for the DBD?",
+      "aliases": [
+        "higher duties dbd",
+        "temporary allowance dbd",
+        "pre-retirement contract dbd",
+        "allowance five years"
+      ],
+      "a": "Generally temporary if it’s for a fixed term under five years, is expected to last under five years, or is tied to an agreement to end employment (a pre-retirement contract). Temporary ones are left out of Benefit Salary and raise the Service Fraction instead. Others count as salary.",
+      "sources": [
+        {
+          "doc": "dbta",
+          "quote": "Allowances expected to be paid for less than five years are generally regarded as temporary."
+        },
+        {
+          "doc": "dbta",
+          "quote": "temporary allowances are excluded from the salary we use when calculating your benefits; however your service fraction increases."
+        },
+        {
+          "doc": "dbta",
+          "quote": "This applies to pre-retirement contracts (which are regarded as temporary allowances)."
+        }
+      ],
+      "see": [
+        "dbd-salary-changes"
+      ]
+    },
+    {
+      "id": "dbd-additional-service",
+      "products": [
+        "dbd"
+      ],
+      "q": "What is purchased additional service?",
+      "aliases": [
+        "additional service dbd",
+        "purchased service",
+        "bought extra service dbd",
+        "transferred in before 1998",
+        "aacc"
+      ],
+      "a": "Until 1 July 1998, members could buy extra DBD service with contributions or rollovers. It’s worth the greater of the purchase amount with DBD investment returns and its value under the DBD formula. UniSuper shows the greater value in the online account and benefit statement.",
+      "detail": "It can go down when DBD investment returns are negative, but never below the formula value.",
+      "sources": [
+        {
+          "doc": "dbas",
+          "quote": "the value of your additional service will be the greater of"
+        },
+        {
+          "doc": "dbas",
+          "quote": "The greater of these two values is quoted when you log into your account at unisuper.com.au and also in your Benefit statement as the value of your additional service."
+        },
+        {
+          "doc": "dbas",
+          "quote": "the value of your additional service is always protected as the comparison with the value of the additional service using the DBD formula acts as a safety net."
+        }
+      ],
+      "see": [
+        "dbd-pre-2002",
+        "dbd-indexed-pension"
+      ]
+    },
+    {
+      "id": "dbd-claim",
+      "products": [
+        "dbd"
+      ],
+      "q": "How does a DBD member claim an inbuilt benefit?",
+      "aliases": [
+        "claim inbuilt benefit",
+        "dbd claim",
+        "temporary incapacity claim",
+        "disablement claim",
+        "dbd claims phone",
+        "claims department"
+      ],
+      "a": "They call 1800 825 246 first. UniSuper assigns a case manager and says which forms are needed. All forms and documents must arrive within 90 days of the first one, or the claim starts again. Temporary incapacity is typically assessed within 60 days of everything arriving.",
+      "detail": "Email: claims@unisuper.com.au. Under three years in the DBD: Medicare forms too. Temporary incapacity starts from the later of the end of the waiting period and the end of paid sick leave. Terminal medical condition: two medical practitioners, one a specialist; afterwards they can’t return to the DBD or get insurance with UniSuper.",
+      "sources": [
+        {
+          "doc": "dbti",
+          "quote": "Call us on 1800 825 246 to inform us that you intend to make a claim."
+        },
+        {
+          "doc": "dbdis",
+          "quote": "You’ll be assigned a dedicated UniSuper case manager who will let you know what forms you need to complete."
+        },
+        {
+          "doc": "dbti",
+          "quote": "We must receive all forms and supporting documents within 90 days of the date we start receiving documents from you"
+        },
+        {
+          "doc": "dbti",
+          "quote": "We’re typically able to assess your claim within 60 days of receiving all the required paperwork."
+        },
+        {
+          "doc": "dbtmc",
+          "quote": "If you’ve received a terminal medical condition benefit you won’t be able to apply for any insurance cover in the future."
+        }
+      ],
+      "see": [
+        "dbd-ti",
+        "dbd-disablement",
+        "dbd-tmc"
+      ]
+    },
+    {
+      "id": "dbd-cap-options",
+      "products": [
+        "dbd"
+      ],
+      "q": "What can a DBD member do about going over the concessional cap?",
+      "aliases": [
+        "dbd over cap",
+        "dbd exceed concessional cap",
+        "ntc over cap",
+        "reduce ntc",
+        "grandfathered cap options"
+      ],
+      "a": "Four options: reduce default member contributions (can’t be undone), make them after tax instead of before tax, cut other salary sacrifice, or do nothing and be assessed. With a 17% employer, 5.25% before tax (4.45% after) keeps full entitlements, because the 3% goes to the defined benefit.",
+      "detail": "UniSuper examples on $220,000, 17% employer, 8.25% before tax. Grandfathered: $39,100 counts; at 5.25%, $32,500; after tax, $25,080. Not grandfathered: $43,560; $36,960; $25,080. Up to 85% of an excess can be released, from the accumulation component only.",
+      "sources": [
+        {
+          "doc": "ntcng",
+          "quote": "As full defined benefit entitlements are maintained at this contribution level, his NTC new entrant rate remains the same."
+        },
+        {
+          "doc": "ntcgf",
+          "quote": "Your decision to reduce your default member contribution is irreversible."
+        },
+        {
+          "doc": "ntcgf",
+          "quote": "Total concessional contributions counting towards the 2026-27 concessional contributions cap $32,500 + $6,600 $39,100"
+        }
+      ],
+      "see": [
+        "dbd-ntc",
+        "dbd-excess",
+        "dbd-reduce-effects"
+      ]
+    },
+    {
+      "id": "dbd-wehi",
+      "products": [
+        "dbd"
+      ],
+      "q": "What’s different for DBD members who came from WEHI?",
+      "aliases": [
+        "wehi",
+        "walter and eliza hall",
+        "former wehi"
+      ],
+      "a": "Members transferred from the Walter and Eliza Hall Institute fund have a minimum benefit guarantee under the transfer terms. Their NTC new entrant rates are higher (17% on full contributions), and the pre-2015 salary split doesn’t apply. Transitioned cover starts the day after they leave DBD eligible employment.",
+      "detail": "UniSuper example: $100,000, 17% employer, 8.25% before tax: NTCs $20,400, plus $3,000 to accumulation. The guarantee is compared with the DBD formula, so the calculators here don’t give their benefit.",
+      "sources": [
+        {
+          "doc": "ntcwehi",
+          "quote": "whose benefits are still subject to the minimum benefit guarantee under the transfer terms (former WEHI members)."
+        },
+        {
+          "doc": "ntcwehi",
+          "quote": "NTC NEW ENTRANT RATE 17% 15% 15% 14% 13% 12% 11% 17% 16% 14% 13% 12% 11%"
+        },
+        {
+          "doc": "dblv15",
+          "quote": "This fact sheet doesn’t apply to members who transferred to UniSuper from the Walter and Eliza Hall Institute of Medical Research superannuation fund."
+        },
+        {
+          "doc": "ins",
+          "quote": "your transitioned cover will commence on the day after you cease DBD eligible employment."
+        }
+      ],
+      "see": [
+        "dbd-ntc"
+      ]
+    },
+    {
+      "id": "dbd-cpi-fall",
+      "products": [
+        "dbd"
+      ],
+      "q": "Can a fall in CPI lower a defined benefit?",
+      "aliases": [
+        "cpi fall dbd",
+        "negative cpi",
+        "dbd balance dropped",
+        "defined benefit went down",
+        "why did my dbd go down"
+      ],
+      "a": "For some members, yes, for a time: those who joined before 2015, have deferred, are on leave without pay for more than 3 months, or receive a disablement or temporary incapacity benefit. Their Benefit Salary uses a CPI index. It can’t fall below the plain average of their salaries. Pensions being paid don’t go down.",
+      "sources": [
+        {
+          "doc": "dblv15",
+          "quote": "The five-year benefit salary is subject to a maximum of the three-year benefit salary."
+        },
+        {
+          "doc": "deed",
+          "quote": "No pension or Temporary Incapacity benefit will be reduced as the result of any revision under this Clause."
+        }
+      ],
+      "ato": [
+        {
+          "doc": "web-dbd",
+          "quote": "You may be impacted by this movement if: you joined the DBD prior to 2015 you’ve deferred your DBD benefit you’re on Leave Without Pay for a period of more than 3 months; or you’re receiving a Disablement or Temporary Incapacity benefit."
+        },
+        {
+          "doc": "web-dbd",
+          "quote": "A protection mechanism exists to ensure Benefit Salary will not reduce below the average of your historical annual equivalent full-time salaries within the averaging period."
+        }
+      ],
+      "see": [
+        "dbd-pre-2015",
+        "dbd-defer-growth"
+      ]
+    }
+  ]
+}

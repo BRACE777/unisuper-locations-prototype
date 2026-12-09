@@ -385,6 +385,51 @@
       "term": "uk pension",
       "means": "Transfers from UK pensions",
       "expands_to": "uk pension kiwisaver unable to accept"
+    },
+    {
+      "term": "ASF",
+      "means": "Average Service Fraction (DBD)",
+      "expands_to": "average service fraction dbd formula"
+    },
+    {
+      "term": "ACF",
+      "means": "Average Contribution Factor (DBD)",
+      "expands_to": "average contribution factor dbd member contributions"
+    },
+    {
+      "term": "LSF",
+      "means": "Lump Sum Factor (DBD)",
+      "expands_to": "lump sum factor dbd age"
+    },
+    {
+      "term": "NTC",
+      "means": "Notional taxed contributions (DBD)",
+      "expands_to": "notional taxed contributions dbd concessional cap"
+    },
+    {
+      "term": "VBI",
+      "means": "Vested Benefits Index (DBD funding)",
+      "expands_to": "vested benefits index dbd funding"
+    },
+    {
+      "term": "ABI",
+      "means": "Accrued Benefits Index (DBD funding)",
+      "expands_to": "accrued benefits index dbd funding"
+    },
+    {
+      "term": "CDBIS",
+      "means": "Capped defined benefit income stream (a lifetime pension, for the transfer balance cap)",
+      "expands_to": "capped defined benefit income stream lifetime pension special value"
+    },
+    {
+      "term": "DBIP",
+      "means": "Defined Benefit Indexed Pension",
+      "expands_to": "defined benefit indexed pension lifetime"
+    },
+    {
+      "term": "WEHI",
+      "means": "Walter and Eliza Hall Institute (former fund of some DBD members)",
+      "expands_to": "wehi walter eliza hall dbd"
     }
   ],
   "phrases": [
@@ -1755,6 +1800,26 @@
     {
       "phrase": "i dont have insurance",
       "expands_to": "default cover start eligible 25 6000"
+    },
+    {
+      "phrase": "defined benefit",
+      "expands_to": "dbd defined benefit division"
+    },
+    {
+      "phrase": "off work sick",
+      "expands_to": "temporary incapacity inbuilt benefits"
+    },
+    {
+      "phrase": "my dbd",
+      "expands_to": "dbd defined benefit division"
+    },
+    {
+      "phrase": "old pension scheme",
+      "expands_to": "dbd lifetime pension"
+    },
+    {
+      "phrase": "leave the dbd",
+      "expands_to": "switch to accumulation 2 leaving dbd options"
     }
   ]
 }

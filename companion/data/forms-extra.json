@@ -408,11 +408,7 @@
       "keywords": "change reduce cancel cover",
       "account_path": {
         "path": "Insurance, Your Insurance",
-        "verified": true
-      },
-      "account_source": {
-        "doc": "pa",
-        "quote": "selecting Your Insurance under the Insurance tab"
+        "verified": false
       },
       "requirements": [
         "Cover can also be cancelled by phone on 1800 331 685."

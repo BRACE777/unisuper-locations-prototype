@@ -71,8 +71,9 @@ const bundle = {
   forms: forms.forms, formsPage: forms.page, formsGenerated: forms.generated,
   timeframes: timeframes.items, explainers: explainers.items, holidays: holidays.extra,
   procedures: read('data/procedures.json').items, assumptions: read('data/assumptions.json').items, members: read('data/members.json').members,
-  // PDS text only: the page's full-text search is over the PDS. Form text is for checking quotes, not shipped.
-  pages: pages.filter(({ doc }) => !doc.startsWith('form:')).map(({ doc, page, text }) => ({ doc, page, text: text.replace(/\r/g, '').replace(/[ \t]+/g, ' ') })),
+  // The page's full-text search is over the PDS and fact sheets. Form text and documents marked quotes_only
+  // (the Regulations) are for checking quotes, not shipped.
+  pages: pages.filter(({ doc }) => !doc.startsWith('form:') && !sources.documents.some((d) => d.id === doc && d.quotes_only)).map(({ doc, page, text }) => ({ doc, page, text: text.replace(/\r/g, '').replace(/[ \t]+/g, ' ') })),
   local: { glossary: false, timeframes: false, internal: false },
   internal: null,
 };

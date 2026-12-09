@@ -15,7 +15,9 @@ const sources = JSON.parse(readFileSync(sourcesFile, 'utf8'));
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
   'august', 'september', 'october', 'november', 'december'];
 
-for (const doc of sources.documents) {
+// Optional ids on the command line fetch only those documents (e.g. a newly added one).
+const only = process.argv.slice(2);
+for (const doc of sources.documents.filter((d) => !only.length || only.includes(d.id))) {
   const res = await fetch(doc.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; pds-fetch)' } });
   if (!res.ok) throw new Error(`${doc.id}: HTTP ${res.status} for ${doc.url}`);
   const bytes = Buffer.from(await res.arrayBuffer());
@@ -30,7 +32,8 @@ for (const doc of sources.documents) {
   const firstPage = execFileSync('pdftotext', ['-f', '1', '-l', '2', '-enc', 'UTF-8', fileURLToPath(file), '-'],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const m = firstPage.match(/(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)/);
-  const printed = m ? `${m[3]}-${String(MONTHS.indexOf(m[2].toLowerCase()) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+  // Fact sheets print other dates first ("1 January 2015"), so theirs are set by hand (issued_fixed).
+  const printed = m && !doc.issued_fixed ? `${m[3]}-${String(MONTHS.indexOf(m[2].toLowerCase()) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
 
   if (printed && printed !== doc.issued) {
     console.warn(`!! ${doc.id}: issue date changed from ${doc.issued} to ${printed}. Review rates.json and the rule cards.`);

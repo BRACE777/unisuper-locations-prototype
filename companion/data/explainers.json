@@ -1989,6 +1989,507 @@
         "16 consecutive months",
         "16 months"
       ]
+    },
+    {
+      "id": "defined-benefit",
+      "topic": "Defined Benefit Division",
+      "title": "How the DBD defined benefit is worked out",
+      "simple": [
+        "A DBD account has two parts: a defined benefit worked out by a formula, and an accumulation component invested like ordinary super.",
+        "The formula uses average salary over the last five years, years in the DBD, a factor for age when leaving, how much of that time was full time, and the level of member contributions.",
+        "Because it’s a formula, market falls don’t directly reduce it. Market rises don’t directly increase it either."
+      ],
+      "standard": [
+        {
+          "lead": "The defined benefit is five numbers multiplied together:"
+        },
+        {
+          "table": {
+            "head": [
+              "Part",
+              "What it is"
+            ],
+            "rows": [
+              [
+                "Benefit Salary",
+                "Average full-time-equivalent salary over the last five years in the DBD"
+              ],
+              [
+                "Benefit Service",
+                "Years and days in the DBD"
+              ],
+              [
+                "Lump Sum Factor",
+                "18% at 40 or under, up to 23% at 65 and over, by age when leaving"
+              ],
+              [
+                "Average Service Fraction",
+                "How much of the time was full time (100% if always full time)"
+              ],
+              [
+                "Average Contribution Factor",
+                "100% with full member contributions; lower if they were reduced"
+              ]
+            ]
+          }
+        },
+        {
+          "example": "Leo, 40, Benefit Salary $80,000, 11 years, always full time with full contributions: $80,000 × 11 × 18% × 100% × 100% = $158,400."
+        },
+        "The accumulation component is added on top: the 3% employer share (with a 17% employer), voluntary contributions, rollovers and returns.",
+        {
+          "note": "Death, temporary incapacity, disablement and terminal medical condition use different formulas: see inbuilt benefits."
+        }
+      ],
+      "detailed": [
+        "Defined benefit = Benefit Salary × Benefit Service × Lump Sum Factor × Average Service Fraction × Average Contribution Factor.",
+        "Benefit Salary: the average annual full-time-equivalent salary (not indexed) over the last five years as a contributing DBD member, recalculated each time the benefit is quoted. After more than three months not contributing (unpaid leave, deferral), earlier salaries may be indexed to CPI.",
+        "Lump Sum Factor: by age when leaving, 18% at 40 or under, rising 0.2% a year to 23% at 65 and over, with part years counted by days.",
+        "Average Service Fraction: the average service fraction over DBD service. Part-time work, unpaid leave and gaps between jobs lower it.",
+        "Average Contribution Factor: the time-weighted contribution factor. Full contributions (7% after tax, or at least 4.45% with a 17% employer) give 100%; the lowest level gives 74.5%.",
+        {
+          "example": "Leo reduced from 7% to 3% after 8 of his 11 years: ACF = (8 × 100% + 3 × 91.7%) ÷ 11 = 97.74%, so $80,000 × 11 × 18% × 100% × 97.74% = $154,820."
+        },
+        {
+          "note": "A deferred benefit generally increases with CPI and age-related factors. Clause 34 of the Trust Deed allows defined benefits to be reduced if the DBD can’t meet its obligations. Members who joined before 2015 have a second, three-year Benefit Salary for service before then."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbd-formula"
+        },
+        {
+          "rule": "dbd-lsf"
+        },
+        {
+          "rule": "dbd-reduce-effects"
+        },
+        {
+          "explainer": "inbuilt-benefits"
+        }
+      ],
+      "allow_numbers": [
+        80000,
+        158400,
+        154820
+      ],
+      "general": "Explain the formula. The member’s own figures are on their benefit statement and online account.",
+      "source": {
+        "doc": "dbd",
+        "quote": "The value of the defined benefit component when you resign or retire is calculated using the DBD formula."
+      },
+      "also": [
+        {
+          "doc": "ato-retire",
+          "quote": "A defined benefit interest is generally an interest for which the benefits payable are defined by reference to a specified amount or formula. This is commonly the member's salary at a particular time or an average salary for a particular period."
+        }
+      ],
+      "terms": [
+        "defined benefit component",
+        "Benefit Salary",
+        "Average Service Fraction",
+        "Average Contribution Factor",
+        "Lump Sum Factor"
+      ]
+    },
+    {
+      "id": "inbuilt-benefits",
+      "topic": "Defined Benefit Division",
+      "title": "DBD inbuilt benefits",
+      "simple": [
+        "DBD members get inbuilt benefits for temporary incapacity, disablement, a terminal medical condition and death. They’re part of the DBD: no premiums and no opting out.",
+        "They’re worked out from salary and service, and usually only apply while working in a DBD role.",
+        "Death and TPD insurance can be held as well, paid from the accumulation component. Income Protection insurance isn’t available in the DBD."
+      ],
+      "standard": [
+        {
+          "options": [
+            {
+              "name": "Temporary incapacity",
+              "text": "Benefit Salary × Average Service Fraction × 60% ÷ 12 a month, for up to two years."
+            },
+            {
+              "name": "Disablement",
+              "text": "The same monthly amount until 65, or a lump sum of Benefit Salary × Average Service Fraction with income at 55% and 5 years off Benefit Service."
+            },
+            {
+              "name": "Death or terminal medical condition",
+              "text": "Under 60: an extra amount for the years to 60 on top of the defined benefit. From 60: the defined benefit."
+            }
+          ],
+          "label": "Three kinds of inbuilt benefit"
+        },
+        "Temporary incapacity and disablement need 60 working days off within 12 consecutive months (pro-rated if part time) and paid sick leave used up.",
+        {
+          "example": "Alison, Benefit Salary $75,000, full time: $75,000 × 60% × 100% ÷ 12 = $3,750 a month."
+        },
+        {
+          "note": "A three-year pre-existing condition exclusion applies from when inbuilt benefits start. Leaving DBD eligible employment ends them, except for events within 90 days."
+        }
+      ],
+      "detailed": [
+        "Temporary incapacity: Benefit Salary × Average Service Fraction × 60% ÷ 12 a month, up to two years at any age, after 60 working days off within 12 consecutive months and all paid sick leave used. Service keeps counting, at a 100% contribution factor.",
+        "Disablement: the same monthly amount until 65. With at least 5 years of Benefit Service, a lump sum of Benefit Salary × Average Service Fraction: the income drops from 60% to 55%, and a reduction factor of 5 years comes off Benefit Service in every later calculation. From 65, only the leaving service benefit.",
+        "Death or terminal medical condition under 60: the greater of (a) Benefit Salary × (Benefit Service + years to 60) × 21% × Average Service Fraction and (b) the defined benefit plus Benefit Salary × years to 60 × 21% × the greater of the Service Fraction and Average Service Fraction. (a) needs full member contributions.",
+        {
+          "example": "Anne, 48, Benefit Salary $77,500, 8 years: (a) $77,500 × 20 × 21% = $325,500; (b) $121,520 + $195,300 = $316,820. (a) is paid, plus her accumulation component and any insurance."
+        },
+        "From 60, the death benefit is the defined benefit component.",
+        {
+          "note": "Leaving the DBD ends inbuilt benefits. Transitioned cover can replace them: automatic on moving to Accumulation 1 if eligible, by application on moving to Accumulation 2, and not available after deferring."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbd-inbuilt"
+        },
+        {
+          "rule": "dbd-ti"
+        },
+        {
+          "rule": "dbd-disablement"
+        },
+        {
+          "rule": "dbd-death"
+        },
+        {
+          "rule": "dbd-transitioned-cover"
+        }
+      ],
+      "allow_numbers": [
+        75000,
+        3750,
+        77500,
+        325500,
+        121520,
+        195300,
+        316820
+      ],
+      "general": "Explain the benefits. Whether a claim is accepted is for the Trustee under the Trust Deed.",
+      "source": {
+        "doc": "dbd",
+        "quote": "Inbuilt benefits can provide financial protection against injury, illness or death."
+      },
+      "terms": [
+        "inbuilt benefits",
+        "inbuilt benefit",
+        "temporary incapacity benefit",
+        "inbuilt death benefit"
+      ]
+    },
+    {
+      "id": "notional-taxed",
+      "topic": "Defined Benefit Division",
+      "title": "Notional taxed contributions (DBD)",
+      "simple": [
+        "Contributions for the defined benefit aren’t tied to one member, so a notional amount is worked out for each member: their notional taxed contributions (NTCs).",
+        "NTCs count towards the concessional cap, together with before-tax contributions to the accumulation component.",
+        "NTCs are usually lower than the actual contributions, so there may be room to salary sacrifice more."
+      ],
+      "standard": [
+        "Concessional contributions for the cap = NTCs + before-tax contributions to the accumulation component (the 3% employer share, salary sacrifice, claimed personal contributions).",
+        {
+          "example": "With $20,000 of NTCs and $5,000 to the accumulation component, $25,000 counts: $7,500 is left under the $32,500 cap."
+        },
+        "The member’s NTCs are in their online account.",
+        {
+          "note": "Tax on NTCs comes from the DBD pool, not the accumulation component. Excess contributions can only be released from the accumulation component."
+        }
+      ],
+      "detailed": [
+        "NTCs are a notional amount of employer contributions for the defined benefit component. After-tax (non-concessional) member contributions aren’t part of them.",
+        "They’re added to concessional contributions to the accumulation component, and the total is tested against the concessional cap ($32,500 in 2026-27).",
+        "Grandfathering: if the defined benefit account was opened before 12 May 2009 and is eligible, NTCs above the cap are treated as equal to the cap. The fund reports the uncapped amount and the ATO applies the cap.",
+        {
+          "example": "ATO example: grandfathered NTCs of $27,000 with a $25,000 cap count as $25,000; with $15,000 of other concessional contributions, $40,000 counts."
+        },
+        "Division 293 tax applies to defined benefit contributions too, but the tax on them is deferred to a debt account until a benefit is paid.",
+        {
+          "note": "Excess concessional contributions can be released only from the accumulation component, not the defined benefit interest."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbd-ntc"
+        },
+        {
+          "rule": "dbd-div293"
+        },
+        {
+          "rule": "dbd-excess"
+        },
+        {
+          "explainer": "concessional-vs-non"
+        }
+      ],
+      "allow_numbers": [
+        20000,
+        5000,
+        25000,
+        7500,
+        27000,
+        15000,
+        40000
+      ],
+      "general": "Explain how NTCs count. The member’s NTCs are in their online account; whether grandfathering applies is for the fund and the ATO.",
+      "source": {
+        "doc": "dbd",
+        "quote": "NTCs count towards your concessional contributions cap and are added to the other concessional (before-tax) contributions made to your accumulation component in a financial year."
+      },
+      "also": [
+        {
+          "doc": "ato-ntc",
+          "quote": "Grandfathering of notional taxed contributions generally occurs where a defined benefit account was opened prior to 12 May 2009."
+        },
+        {
+          "doc": "ato-ntc",
+          "quote": "From the 2017–18 financial year onwards, funds report the uncapped amount and we calculate the capping that applies to a member’s notional taxed contributions."
+        },
+        {
+          "doc": "ato-ntc",
+          "quote": "As his notional taxed contributions are greater than the general concessional contributions cap for the year, and he is eligible for grandfathering, we determine his concessional contributions amount to be $40,000 (capped notional taxed contributions of $25,000 + $15,000)."
+        }
+      ],
+      "terms": [
+        "notional taxed contributions",
+        "notional taxed contribution",
+        "NTCs"
+      ]
+    },
+    {
+      "id": "transitioned-cover",
+      "topic": "Defined Benefit Division",
+      "title": "Transitioned cover",
+      "simple": [
+        "Inbuilt benefits stop when someone leaves the DBD. Transitioned cover is insurance that takes their place, with no health questions.",
+        "Moving to Accumulation 1, it’s automatic if they’re eligible. Moving to Accumulation 2, they have to apply when they transfer.",
+        "If they defer their defined benefit, they don’t get it."
+      ],
+      "standard": [
+        {
+          "options": [
+            {
+              "name": "Accumulation 1",
+              "text": "Automatic. Left for reasons other than injury or illness, 25 or older with $6,000 or elected cover, and didn’t defer."
+            },
+            {
+              "name": "Accumulation 2",
+              "text": "Apply on the transfer form. No election, no cover."
+            },
+            {
+              "name": "Deferring",
+              "text": "No inbuilt benefits and no transitioned cover. Death and TPD cover already held can continue."
+            }
+          ],
+          "label": "Where the member goes"
+        },
+        "Death and TPD match the inbuilt death amount and stop being offered at 60. Income Protection covers up to 85% of salary, with a 90-day wait and a two-year benefit period.",
+        {
+          "example": "Kent, 50, on $90,000: 15 units of Death and of TPD ($201,000 each) and 15 units of Income Protection, for $60.85 a month."
+        },
+        {
+          "note": "Premiums come from the account, unlike inbuilt benefits. Members can reduce or cancel the cover."
+        }
+      ],
+      "detailed": [
+        "Death and TPD: Benefit Salary × years to 60 × 21%, rounded up to whole units (or $1,000 for fixed cover), up to $1.2 million. Total TPD cover can’t be more than $3 million.",
+        "Income Protection: 85% of the last reported salary ÷ 52 ÷ $100, rounded up, up to 34 units. Under 66 and 9 months, and not in an excluded occupation.",
+        {
+          "example": "Kent: $90,000 × 10 years × 21% = $189,000. ÷ $13,400 a unit = 14.10, so 15 units. Income Protection: 14.71, so 15 units, $1,500 a week."
+        },
+        "Pre-existing conditions. Accumulation 1: excluded until the later of three years after inbuilt benefits started and 12 months after the new cover started. Accumulation 2: only until three years after inbuilt benefits started.",
+        {
+          "note": "An injury or illness within 90 days of leaving may still bring a continued inbuilt benefit, while they’re still a DBD member."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbd-transitioned-cover"
+        },
+        {
+          "rule": "tc-acc1"
+        },
+        {
+          "rule": "tc-acc2"
+        },
+        {
+          "rule": "tc-vs-inbuilt"
+        },
+        {
+          "explainer": "inbuilt-benefits"
+        }
+      ],
+      "allow_numbers": [
+        90000,
+        201000,
+        60.85,
+        189000,
+        13400,
+        1500,
+        6000,
+        1000,
+        100,
+        60
+      ],
+      "general": "Explain how the cover works. Whether to keep, change or cancel it is for the member, with advice if they want it.",
+      "source": {
+        "doc": "ins",
+        "quote": "Transitioned cover for Death and TPD is based on the dollar value of your inbuilt benefit entitlements for death in the DBD, calculated at the date you ceased DBD eligible employment."
+      },
+      "terms": [
+        "transitioned cover"
+      ]
+    },
+    {
+      "id": "indexed-pension",
+      "topic": "Defined Benefit Division",
+      "title": "Defined Benefit Indexed Pension (DBIP)",
+      "simple": [
+        "A pension for life that goes up with inflation each July. It’s only for people who joined the DBD before July 1998 and never left it.",
+        "It’s worked out from salary, years and age, not from an account balance.",
+        "When the member dies, their spouse keeps getting a pension at 62.5%."
+      ],
+      "standard": [
+        {
+          "options": [
+            {
+              "name": "All as a pension",
+              "text": "The full yearly income, for life."
+            },
+            {
+              "name": "Part and part",
+              "text": "A smaller pension, with the rest as a lump sum in an accumulation account."
+            },
+            {
+              "name": "No pension",
+              "text": "The lump sum moves to Accumulation 1. The pension option is then gone for good."
+            }
+          ],
+          "label": "At retirement"
+        },
+        "It can start once they’ve permanently retired after preservation age, ceased employment after 60, or reached 65. It generally can’t be stopped after six months.",
+        {
+          "example": "Claire, 65, with 35 years full time on about $75,000: $47,900 a year under Division B."
+        },
+        {
+          "note": "Starting one, even with part of the defined benefit, ends DBD membership and inbuilt benefits."
+        }
+      ],
+      "detailed": [
+        "Division B: Benefit Salary × years × pension factor × Average Service Fraction × Average Contribution Factor. The factor is 1.5% at 60, 1.7% at 65 and 2.1% at 75. Service before December 2000 adds a supplementary amount.",
+        "Division A (joined before 1990): 2.1% a year for 20 years, then 1.1%. It’s reduced before 65 and increased after.",
+        {
+          "example": "Josh is entitled to $25,000 and takes $5,000. Spouse’s pension: $15,625 a year under Division A, $3,125 under Division B."
+        },
+        "Start date, if chosen within 90 days of leaving: the day it’s processed (may be higher, no backpay) or the day after leaving (generally lower, with backpay).",
+        "Tax from 60: none up to $131,250 a year, then half of the excess is assessable. A year’s entitlement × 16 counts towards the transfer balance cap.",
+        {
+          "note": "Pensions being paid can be reduced under Clause 34 of the Trust Deed if the DBD is underfunded."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbip-what"
+        },
+        {
+          "rule": "dbip-division"
+        },
+        {
+          "rule": "dbip-start-date"
+        },
+        {
+          "rule": "dbip-spouse"
+        },
+        {
+          "rule": "dbip-tax"
+        }
+      ],
+      "allow_numbers": [
+        75000,
+        47900,
+        25000,
+        5000,
+        15625,
+        3125,
+        131250
+      ],
+      "general": "Explain how it works. The choice between a pension and a lump sum, and between divisions, is for financial advice.",
+      "source": {
+        "doc": "dbip",
+        "quote": "A Defined Benefit Indexed Pension (DBIP) gives you the security of a regular income for the rest of your life."
+      },
+      "terms": [
+        "defined benefit indexed pension",
+        "indexed pension",
+        "dbip"
+      ]
+    },
+    {
+      "id": "deferred-benefit",
+      "topic": "Defined Benefit Division",
+      "title": "Deferring the defined benefit",
+      "simple": [
+        "When someone leaves a DBD job they can leave their defined benefit in the DBD. That’s deferring.",
+        "It generally grows with inflation and age, not with investment markets.",
+        "Inbuilt benefits stop, and there’s no transitioned cover later."
+      ],
+      "standard": [
+        {
+          "options": [
+            {
+              "name": "Defer",
+              "text": "Stay in the DBD. Useful if they may work in the sector again, and it keeps the indexed pension open for members since before July 1998."
+            },
+            {
+              "name": "Accumulation 1",
+              "text": "The defined benefit becomes a lump sum, invested. Transitioned cover is automatic if eligible."
+            }
+          ],
+          "label": "After leaving"
+        },
+        "The decision is due by the later of 90 days after leaving and 30 days after UniSuper writes. With no reply, it goes to Accumulation 1.",
+        {
+          "note": "A deferred member can move to Accumulation 1 at any time, until they start another DBD eligible role."
+        }
+      ],
+      "detailed": [
+        "While deferred, Benefit Salary moves with CPI, the Lump Sum Factor rises with age to 65, and service keeps counting at a zero Service Fraction, so the Average Service Fraction falls.",
+        {
+          "example": "UniSuper example (Bob): leaving at 61 with 15 years, $320,679. After one year deferred at 2% CPI, $329,761."
+        },
+        "Deferring keeps any NTC grandfathering. Moving to Accumulation 1 loses it.",
+        {
+          "note": "If the member dies or is disabled while deferred, the deferred benefit is paid, not an inbuilt benefit."
+        }
+      ],
+      "links": [
+        {
+          "rule": "dbd-defer"
+        },
+        {
+          "rule": "dbd-defer-growth"
+        },
+        {
+          "rule": "dbd-leaving"
+        },
+        {
+          "rule": "tc-acc1"
+        }
+      ],
+      "allow_numbers": [
+        320679,
+        329761
+      ],
+      "general": "Explain both options. Which suits the member is for financial advice.",
+      "source": {
+        "doc": "dbd",
+        "quote": "it will generally increase with inflation, as measured by the Consumer Price Index (CPI), and age-related factors."
+      },
+      "terms": [
+        "deferred benefit",
+        "defer the defined benefit",
+        "deferring"
+      ]
     }
   ]
 }

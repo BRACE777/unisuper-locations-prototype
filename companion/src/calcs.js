@@ -1,5 +1,6 @@
 // Calculators beyond drawdown: contribution caps, carry-forward and bring-forward, government top-ups, the spouse
-// contribution offset, Division 293, insurance cover by age and death benefit tax by beneficiary. Plain script (no modules) so it can be
+// contribution offset, Division 293, insurance cover by age, death benefit tax by beneficiary, and the Defined Benefit
+// Division (the defined benefit, notional taxed contributions, and a lifetime pension against the transfer balance cap). Plain script (no modules) so it can be
 // inlined into the page and loaded by the tests through node:vm. Exposes `CompanionCalcs`.
 // Every figure comes from rates.json (each with its PDS, form or website quote); anything the sources
 // don't spell out is named in `assumed`, which the page shows with a red underline.
@@ -259,6 +260,371 @@ var CompanionCalcs = (function () {
     return out;
   }
 
+  // ----- Defined Benefit Division (DBD and Accumulation 2 PDS) -----
+  // Lump Sum Factor by age when leaving: 18% at 40 or under, up 0.2% a year to 23% at 65 (part years by days).
+  function dbdLsf(age, rates) {
+    var rows = rates.tables.dbd_lsf.rows, a = num(age);
+    if (a <= rows[0].age) return rows[0].pct;
+    if (a >= rows[rows.length - 1].age) return rows[rows.length - 1].pct;
+    var i = Math.floor(a) - rows[0].age, f = a - Math.floor(a);
+    return rows[i].pct + (rows[i + 1].pct - rows[i].pct) * f;
+  }
+  // Contribution factor for a member contribution level (after tax, as a fraction): the PDS table row at or
+  // below it, so a level between two rows gets the lower factor. Blank is the full 7%.
+  function dbdCf(level, employer, rates) {
+    var t = rates.tables.dbd_cf[employer === '14' ? 'e14' : 'e17'];
+    if (level == null || level === '') return t[0][2];
+    for (var i = 0; i < t.length; i++) if (num(level) >= t[i][0] - 1e-9) return t[i][2];
+    return t[t.length - 1][2];
+  }
+  // in: salary (Benefit Salary), service (years), age, asf (fraction, blank 100%), employer ('17' or '14'),
+  //     level (member contributions now, after tax, as a fraction; blank = full), reducedYears (years at that level,
+  //     taken as the most recent), sf (Service Fraction now; blank = the ASF),
+  //     preYears (years of service before 1 January 2015) and salary3 (three-year Benefit Salary, for those years),
+  //     pre2002 (years before 1 January 2002) and asf03 (ASF at 31 December 2003; blank = asf), acf (given; blank = worked out)
+  function dbd(input, rates) {
+    var r = R(rates), S = num(input.salary), N = num(input.service), age = num(input.age);
+    var asf = input.asf == null || input.asf === '' ? 1 : num(input.asf), sf = input.sf == null || input.sf === '' ? asf : num(input.sf);
+    var cf = dbdCf(input.level, input.employer, rates), reduced = Math.min(N, input.level == null || input.level === '' ? 0 : num(input.reducedYears));
+    var given = input.acf == null || input.acf === '' ? null : num(input.acf);
+    var acfAt = function (n, red) { return given != null ? given : n > 0 ? Math.round(((n - red) + red * cf) / n * 10000) / 10000 : 1; };
+    // Joined before 2015: service before then uses the three-year Benefit Salary, and the five-year one can't be
+    // more than it. Inbuilt benefits use the two averaged by years (the apportioned Benefit Salary).
+    var pre = Math.min(N, num(input.preYears)), S3 = pre > 0 && num(input.salary3) > 0 ? num(input.salary3) : S, S5 = Math.min(S, S3);
+    var appAt = function (n) { return n > 0 ? (S3 * Math.min(pre, n) + S5 * Math.max(0, n - pre)) / n : S5; };
+    var out = { salary: appAt(N), salary3: S3, salary5: S5, pre: pre, service: N, age: age, asf: asf, cf: cf, reducedYears: reduced, assumed: [] };
+    out.acf = acfAt(N, reduced);
+    out.lsf = dbdLsf(age, rates);
+    // Joined before 2002 (Trust Deed B.7 and B.14): 15% extra on service before 2002, and 4% of salary for each
+    // year before 1 December 2000. Both use the ASF at 31 December 2003 and no contribution factor.
+    var q02 = Math.min(pre, num(input.pre2002)), q00 = Math.max(0, q02 - r.dbd_gap_2000), asf03 = input.asf03 == null || input.asf03 === '' ? asf : num(input.asf03);
+    var supp = Math.round(S3 * q00 * r.dbip_supp_pct * asf03), impAt = function (a) { return Math.round(S3 * q02 * r.dbd_improve_pct * dbdLsf(a, rates) * asf03); };
+    out.pre2002 = q02; out.pre2000 = q00; out.asf03 = asf03; out.supp = supp; out.improve = impAt(age); out.extras = supp + out.improve;
+    if (q02 > 0) out.assumed.push('dbd-pre-2002');
+    var dbAt = function (a, n, red) { return Math.round(appAt(n) * n * dbdLsf(a, rates) * asf * acfAt(n, red)) + supp + impAt(a); };
+    out.db = dbAt(age, N, reduced);
+    out.dbFull = Math.round(out.salary * N * out.lsf * asf) + out.extras;
+    out.multiple = out.salary > 0 ? out.db / out.salary : 0;
+    // Temporary incapacity and disablement: 60% of Benefit Salary a year, times the ASF, paid monthly.
+    out.monthly = Math.round(out.salary * asf * r.dbd_income_pct / 12);
+    out.lump = Math.round(out.salary * asf);
+    out.tiYears = r.dbd_ti_years; out.disableAge = r.dbd_disable_age; out.deathAge = r.dbd_death_age; out.deathPct = r.dbd_death_pct;
+    // Death or terminal medical condition: under 60 the greater of (a) and (b); (a) needs at least the set
+    // member contribution level. From 60, the defined benefit.
+    var need = input.employer === '14' ? r.dbd_death_a_14 : r.dbd_death_a_17;
+    out.aNeeds = need;
+    out.aAllowed = input.level == null || input.level === '' || num(input.level) >= need - 1e-9;
+    var gf = Math.max(sf, asf);
+    var deathAt = function (a, n, red) {
+      if (a >= r.dbd_death_age) return { db: dbAt(a, n, red), a: null, b: null, paid: dbAt(a, n, red) };
+      var to60 = r.dbd_death_age - a, S = appAt(n);
+      var A = out.aAllowed ? Math.round(S * (n + to60) * r.dbd_death_pct * asf) + supp : null;
+      var B = dbAt(a, n, red) + Math.round(S * to60 * r.dbd_death_pct * gf);
+      return { to60: to60, a: A, b: B, bExtra: Math.round(S * to60 * r.dbd_death_pct * gf), db: dbAt(a, n, red), paid: Math.max(A || 0, B) };
+    };
+    out.death = deathAt(age, N, reduced);
+    // Continued inbuilt benefit: an event within 90 days of leaving pays the death benefit less the leaving benefit.
+    out.continued = Math.max(0, out.death.paid - out.db);
+    if (pre > 0) out.assumed.push('dbd-three-year');
+    if (input.sf == null || input.sf === '') out.assumed.push('dbd-service-fraction');
+    // By leaving age, to 65: the same Benefit Salary, ASF and contribution level carry on.
+    out.byAge = [];
+    for (var a = Math.max(18, Math.floor(age)); a <= r.dbd_disable_age; a++) {
+      var n = N + (a - age), red = reduced > 0 ? reduced + (a - age) : 0;
+      out.byAge.push({ age: a, service: n, db: dbAt(a, n, red), death: deathAt(a, n, red).paid });
+    }
+    out.assumed.push('dbd-projection');
+    return out;
+  }
+
+  // Reduction factor after a payment from the defined benefit component (partial withdrawals fact sheet).
+  // in: kind ('disable' or 'split'), amount (split, hardship or compassionate), salary, service, age, asf, acf (fractions,
+  //     blank 100%), already (reduction factor already on the statement, years), laterAge (blank 65), laterSalary (blank = salary)
+  function dbdReduce(input, rates) {
+    var r = R(rates), one = function (x) { return x == null || x === '' ? 1 : num(x); };
+    var S = num(input.salary), N = num(input.service), age = num(input.age), asf = one(input.asf), acf = one(input.acf), disable = input.kind !== 'split';
+    var already = Math.min(N, num(input.already)), end = r.dbd_disable_age;
+    var out = { kind: disable ? 'disable' : 'split', salary: S, service: N, age: age, asf: asf, acf: acf, already: already, minService: r.dbd_reduce_min_service, endAge: end, assumed: ['dbd-reduce-later', 'dbd-reduce-pre2015'] };
+    // Future service counts at a 100% contribution factor: that's the rule while on a disablement benefit.
+    var at = function (a, sal, red) {
+      var n = N + (a - age), f = n > 0 ? (N * acf + (a - age)) / n : 1;
+      return Math.round(sal * Math.max(0, n - red) * dbdLsf(a, rates) * asf * f);
+    };
+    out.lsf = dbdLsf(age, rates);
+    out.before = at(age, S, already);
+    out.ok = true;
+    if (disable) {
+      // The whole lump sum or none of it: Benefit Salary × ASF, with 5 years off Benefit Service and income at 55%.
+      out.ok = age < end && N - already >= r.dbd_reduce_min_service;
+      out.why = age >= end ? 'age' : out.ok ? null : 'service';
+      out.paid = out.ok ? Math.round(S * asf) : 0;
+      out.factor = out.ok ? r.dbd_reduce_years : 0;
+      out.monthlyFull = Math.round(S * asf * r.dbd_income_pct / 12);
+      out.monthly = out.ok ? Math.round(S * asf * r.dbd_reduce_income_pct / 12) : out.monthlyFull;
+      out.pctFull = r.dbd_income_pct; out.pct = r.dbd_reduce_income_pct;
+      out.monthlyLess = out.monthlyFull - out.monthly;
+    } else {
+      // Amount paid ÷ defined benefit component × Benefit Service.
+      out.asked = num(input.amount);
+      out.paid = Math.min(out.asked, out.before);
+      out.over = out.asked > out.before;
+      out.factor = out.before > 0 ? out.paid / out.before * (N - already) : 0;
+    }
+    out.total = already + out.factor;
+    out.after = at(age, S, out.total);
+    out.laterAge = Math.max(age, input.laterAge == null || input.laterAge === '' ? end : num(input.laterAge));
+    out.laterSalary = num(input.laterSalary) || S;
+    out.laterService = N + (out.laterAge - age);
+    out.laterLsf = dbdLsf(out.laterAge, rates);
+    out.laterWithout = at(out.laterAge, out.laterSalary, already);
+    out.laterWith = at(out.laterAge, out.laterSalary, out.total);
+    out.byAge = [];
+    for (var a = Math.max(18, Math.floor(age)); a <= end; a++) out.byAge.push({ age: a, without: at(a, S, already), with: at(a, S, out.total) });
+    return out;
+  }
+
+  // A factor table by age, interpolated between birthdays; the ends hold outside it.
+  function byAgeTable(t, age) {
+    var rows = t.rows, a = num(age);
+    if (a <= rows[0].age) return rows[0].pct;
+    if (a >= rows[rows.length - 1].age) return rows[rows.length - 1].pct;
+    var i = Math.floor(a) - rows[0].age, f = a - Math.floor(a);
+    return rows[i].pct + (rows[i + 1].pct - rows[i].pct) * f;
+  }
+  // Defined Benefit Indexed Pension, a year (UniSuper fact sheet at 65; Trust Deed A.4, B.4 and Schedules 1 and 2 at
+  // other ages). Division B for members who joined before 1 July 1998; before 1 January 1990, Division A or B.
+  // in: joined ('a' before 1990, 'b' 1990 to June 1998), start (age the pension starts, 55 to 75; blank 65), salary3,
+  //     salary5 (blank = salary3), pre (years before 2015), post (years from 2015 to 65; moved to the start age here),
+  //     pre2000 (years before 1 December 2000), asf, asf03 (at 31 December 2003; blank = asf), acf, take (share taken as pension; blank = all)
+  function dbIndexed(input, rates) {
+    var r = R(rates), one = function (x) { return x == null || x === '' ? 1 : num(x); }, end = r.dbd_disable_age, pf = rates.tables.dbip_pf, cf = rates.tables.dbip_commute;
+    var S3 = num(input.salary3), S5 = num(input.salary5) > 0 ? Math.min(num(input.salary5), S3) : S3, pre = num(input.pre), post65 = num(input.post);
+    var asf = one(input.asf), asf03 = input.asf03 == null || input.asf03 === '' ? asf : num(input.asf03), acf = one(input.acf), Y = r.dbip_accrual_years;
+    var lo = pf.rows[0].age, hi = pf.rows[pf.rows.length - 1].age, start = num(input.start) || end;
+    var take = Math.max(0, Math.min(1, one(input.take))), q00 = Math.min(pre, num(input.pre2000)), q02 = q00 > 0 ? Math.min(pre, q00 + r.dbd_gap_2000) : 0;
+    var accrued = function (n) { return (Math.min(n, Y) * r.dbip_accrual + Math.max(0, n - Y) * r.dbip_accrual_after) * asf; };
+    function at(age) {
+      var post = Math.max(0, post65 + age - end), F = byAgeTable(pf, age), L = dbdLsf(age, rates), early = Math.max(0, end - age);
+      var o = { age: age, post: post, factor: F, lsf: L, supp: Math.round(S3 * q00 * r.dbip_supp_pct * asf03 * F / L) };
+      var b1 = Math.round(S3 * pre * F * asf * acf), b2 = Math.round(S5 * post * F * asf * acf);
+      o.b = { pre: b1, post: b2, total: b1 + b2 + o.supp };
+      o.a = null;
+      if (input.joined === 'a') {
+        // 65: accrued percentage. Before: the greater of that less M(M + 12) ÷ 288 %, and the lesser of it and the 1.7%
+        // formula less 4% a year. After: times the pension factor ÷ 1.7%.
+        var p1 = accrued(pre), p2 = accrued(pre + post) - p1, full1 = S3 * p1 * acf, full2 = S5 * p2 * acf, k = 1, M = Math.floor(early * 12 + 1e-9), method = 'at65', u1 = full1, u2 = full2;
+        if (age > end) { k = F / r.dbip_factor; method = 'after'; }
+        else if (early > 0) {
+          var k1 = 1 - M * (M + 12) / 288 / 100, flat1 = S3 * pre * r.dbip_factor * asf * acf, flat2 = S5 * post * r.dbip_factor * asf * acf, useFlat = flat1 + flat2 < full1 + full2, k2 = 1 - r.dbip_early_pct * early;
+          k = k1; method = 'months';
+          if ((useFlat ? flat1 + flat2 : full1 + full2) * k2 > (full1 + full2) * k1) { k = k2; method = 'simple'; if (useFlat) { u1 = flat1; u2 = flat2; } }
+        }
+        o.a = { pctPre: p1, pctPost: p2, pre: Math.round(u1 * k), post: Math.round(u2 * k), adjust: k, method: method, months: M };
+        o.a.total = o.a.pre + o.a.post + o.supp;
+      }
+      return o;
+    }
+    var out = at(start);
+    out.start = start; out.minAge = lo; out.maxAge = hi; out.ok = start >= lo && start <= hi;
+    out.salary3 = S3; out.salary5 = S5; out.pre = pre; out.pre2000 = q00; out.asf = asf; out.asf03 = asf03; out.acf = acf; out.suppPct = r.dbip_supp_pct; out.endAge = end; out.take = take;
+    out.assumed = ['dbip-service'];
+    // Part or all as a lump sum: Division B, (100 − R)% of the DBD lump sum; Division A, the pension given up × the Schedule 1 factor.
+    out.commute = byAgeTable(cf, start);
+    var sup = Math.round(S3 * q00 * r.dbip_supp_pct * asf03);
+    out.b.lumpFull = Math.round((S3 * pre + S5 * out.post) * out.lsf * asf * acf) + Math.round(S3 * q02 * r.dbd_improve_pct * out.lsf * asf03) + sup;
+    if (out.a) out.a.lumpFull = Math.round((out.a.pre + out.a.post) * out.commute) + sup;
+    [out.a, out.b].forEach(function (x) { if (x) { x.taken = Math.round(x.total * take); x.lump = Math.round(x.lumpFull * (1 - take)); } });
+    if (take < 1) out.assumed.push('dbip-lump');
+    out.special = (out.a ? Math.max(out.a.taken, out.b.taken) : out.b.taken) * r.special_value_factor;
+    out.incomeCap = r.db_income_cap;
+    out.byAge = [];
+    for (var y = lo; y <= hi; y++) { var t = at(y); out.byAge.push({ age: y, a: t.a ? t.a.total : null, b: t.b.total }); }
+    return out;
+  }
+
+  // Pensions paid after a Defined Benefit Indexed Pension member dies (DBIP PDS). Division A: shares of the original
+  // entitlement, whatever was taken. Division B: shares of the pension being paid. Disabled child: 20% of the pension.
+  // in: division ('a' or 'b'), full (full entitlement a year, indexed), paid (pension being paid a year; blank = full), spouse ('yes' or 'no'), kids, disabled
+  function dbSurvivor(input, rates) {
+    var r = R(rates), t = rates.tables.dbip_child, full = num(input.full), paid = input.paid == null || input.paid === '' ? full : Math.min(full, num(input.paid));
+    var isA = input.division === 'a', base = isA ? full : paid, spouse = input.spouse !== 'no', kids = Math.floor(num(input.kids)), dis = Math.floor(num(input.disabled));
+    var pctFor = function (withSpouse, n) { return n > 0 ? t[withSpouse ? 'spouse' : 'none'][Math.min(n, 4) - 1] : 0; };
+    var out = { division: isA ? 'A' : 'B', full: full, paid: paid, base: base, hasSpouse: spouse, kids: kids, disabled: dis, spousePct: r.dbip_spouse_pct, childPct: pctFor(spouse, kids), disabledPct: r.dbip_disabled_pct };
+    out.spouse = spouse ? Math.round(base * out.spousePct) : 0;
+    out.child = Math.round(base * out.childPct);
+    out.disabledPaid = Math.round(paid * out.disabledPct * dis);
+    out.total = out.spouse + out.child + out.disabledPaid;
+    out.otherSpouse = Math.round((isA ? paid : full) * out.spousePct);
+    return out;
+  }
+
+  // Deferred defined benefit (DBD PDS p21; Trust Deed 35.2): salary follows CPI, service keeps counting at a zero Service
+  // Fraction, the Lump Sum Factor follows age and the contribution factor holds.
+  // in: as dbd(), with acf (blank 100%), years (deferred), cpi (fraction)
+  function dbdDefer(input, rates) {
+    var N = num(input.service), age = num(input.age), asf = input.asf == null || input.asf === '' ? 1 : num(input.asf), T = num(input.years), cpi = num(input.cpi), acf = input.acf == null || input.acf === '' ? 1 : num(input.acf);
+    var at = function (t) {
+      var k = Math.pow(1 + cpi, t), n = N + t;
+      return dbd({ salary: num(input.salary) * k, salary3: num(input.salary3) * k, preYears: input.preYears, service: n, age: age + t, asf: n > 0 ? asf * N / n : 0, acf: acf, pre2002: input.pre2002, asf03: input.asf03 == null || input.asf03 === '' ? asf : input.asf03 }, rates);
+    };
+    var a = at(0), b = at(T), out = { years: T, cpi: cpi, age: age, now: a.db, later: b.db, nowR: a, laterR: b, real: Math.round(b.db / Math.pow(1 + cpi, T)), assumed: ['dbd-defer-cpi'] };
+    out.growth = T > 0 && a.db > 0 ? Math.pow(b.db / a.db, 1 / T) - 1 : null;
+    out.byYear = [];
+    for (var y = 0; y <= Math.max(10, Math.ceil(T)); y++) out.byYear.push({ year: y, db: at(y).db });
+    return out;
+  }
+
+  // Lower salary before leaving the DBD: the three ways it can count (Trust Deed 32.3; salary reductions fact sheet).
+  // in: salary (five-year Benefit Salary without the cut), salary3, preYears, service, age (all at leaving), asf (without the cut),
+  //     acf, reduced (new full-time salary), reducedYears (years on it, just before leaving)
+  function dbdCut(input, rates) {
+    var r = R(rates), S = num(input.salary), S3 = num(input.salary3) || S, N = num(input.service), asf = input.asf == null || input.asf === '' ? 1 : num(input.asf);
+    var share = S > 0 ? Math.min(1, num(input.reduced) / S) : 1, y = Math.min(N, num(input.reducedYears));
+    var run = function (s5, s3, f) { return dbd({ salary: s5, salary3: s3, preYears: input.preYears, service: N, age: input.age, asf: f, acf: input.acf == null || input.acf === '' ? 1 : input.acf }, rates); };
+    var mix = function (base, n) { var m = Math.min(y, n) / n; return base * (share * m + 1 - m); };
+    var out = { salary: S, reduced: S * share, share: share, years: y, window: r.dbd_salary_years, asf: asf, assumed: ['dbd-cut'] };
+    // The same four-decimal rounding UniSuper uses for service fractions.
+    out.asfCut = N > 0 ? Math.round(asf * ((N - y) + y * share) / N * 10000) / 10000 : asf;
+    out.salary5Cut = mix(S, r.dbd_salary_years); out.salary3Cut = mix(S3, r.dbd_salary3_years);
+    out.keep = run(S, S3, asf).db;
+    out.fraction = run(S, S3, out.asfCut).db;
+    out.nothing = run(out.salary5Cut, out.salary3Cut, asf).db;
+    return out;
+  }
+
+  // Service bought before 1 July 1998: the greater of the purchase amount with DBD investment returns and the
+  // formula value (fact sheet; Regulation 2.A). in: account, years, salary, age, asf
+  function dbdAdded(input, rates) {
+    var asf = input.asf == null || input.asf === '' ? 1 : num(input.asf), age = num(input.age), L = dbdLsf(age, rates), F = byAgeTable(rates.tables.dbip_pf, age);
+    var out = { account: num(input.account), years: num(input.years), salary: num(input.salary), age: age, asf: asf, lsf: L, factor: F, assumed: ['dbd-added'] };
+    out.formula = Math.round(out.salary * out.years * L * asf);
+    out.value = Math.max(out.account, out.formula);
+    out.uses = out.account > out.formula ? 'account' : 'formula';
+    out.canPension = age >= rates.tables.dbip_pf.rows[0].age;
+    out.pension = Math.max(Math.round(out.account * F / L), Math.round(out.salary * out.years * F * asf));
+    return out;
+  }
+
+  // Transitioned cover on leaving the DBD (Insurance in your super p10-12 and 19-20).
+  // in: to ('1' or '2'), salary (Benefit Salary), pay (salary last reported; blank = salary), age, asf (the greater of the Service
+  //     Fraction and ASF), sex ('m' or 'f'), occ ('white' or 'pro'), style ('unit' or 'fixed'), tpd (TPD cover already held)
+  function transitioned(input, rates) {
+    var r = R(rates), S = num(input.salary), pay = num(input.pay) || S, age = Math.floor(num(input.age)), gf = input.asf == null || input.asf === '' ? 1 : num(input.asf), sex = input.sex === 'f' ? 'f' : 'm';
+    var c2 = function (x) { return Math.round(x * 100 + 1e-6) / 100; }, occ = input.occ === 'pro' ? r.professional_factor : 1, cap = r.dbd_transitioned_cap;
+    var out = { to: input.to === '2' ? '2' : '1', age: age, salary: S, pay: pay, gf: gf, occ: occ, cap: cap, tpdCap: r.dbd_transitioned_tpd, sex: sex, fixed: input.style === 'fixed', deathAge: r.dbd_death_age, assumed: ['tc-amount'] };
+    out.to60 = Math.max(0, r.dbd_death_age - num(input.age));
+    out.inbuilt = Math.round(S * out.to60 * r.dbd_death_pct * gf);
+    out.capped = out.inbuilt > cap;
+    var want = Math.min(out.inbuilt, cap), u = rates.tables.unit_cover.rows.filter(function (x) { return x.age === age; })[0], p = rates.tables.cover_per_1000.rows.filter(function (x) { return x[0] === age; })[0];
+    out.unitValue = u ? u.cover : null; out.units = null; out.death = 0;
+    if (want > 0 && u) {
+      if (out.fixed) out.death = Math.ceil(want / 1000) * 1000;
+      else { out.exact = want / u.cover; out.units = Math.ceil(out.exact - 1e-9); if (out.units * u.cover > cap) out.units = Math.floor(cap / u.cover); out.death = out.units * u.cover; }
+    }
+    out.tpd = Math.min(out.death, Math.max(0, out.tpdCap - num(input.tpd)));
+    out.tpdLimited = out.tpd < out.death;
+    out.deathCost = p ? c2(out.death / 1000 * p[sex === 'm' ? 1 : 2] * occ / 12) : 0;
+    out.tpdCost = p ? c2(out.tpd / 1000 * p[sex === 'm' ? 3 : 4] * occ / 12) : 0;
+    out.deathRate = p ? p[sex === 'm' ? 1 : 2] : null; out.tpdRate = p ? p[sex === 'm' ? 3 : 4] : null;
+    // Income Protection: 85% of salary in $100-a-week units, rounded up, to 34; 90-day wait, two-year benefit period.
+    out.ipMax = r.ip_units_transitioned; out.ipOk = age < r.ip_ceases; out.ipNear = age === r.ip_ceases - 1;
+    out.ipExact = pay * r.ip_salary_pct / 52 / r.ip_unit_value;
+    out.ipUnits = out.ipOk ? Math.min(out.ipMax, Math.ceil(Math.round(out.ipExact * 1e6) / 1e6)) : 0;
+    out.ipWeekly = out.ipUnits * r.ip_unit_value; out.ipMonthly = Math.round(out.ipWeekly * 52 / 12);
+    out.ipRate = ipRate(rates.tables.ip_premiums, '2y', age, '90', sex, r.ip_to65_switch);
+    out.ipCost = out.ipRate ? c2(out.ipUnits * out.ipRate * occ / 12) : 0;
+    out.cost = c2(out.deathCost + out.tpdCost + out.ipCost);
+    out.inbuiltMonthly = Math.round(S * gf * r.dbd_income_pct / 12);
+    out.young = age < r.cover_start_age;
+    return out;
+  }
+
+  // Defined benefit against the same contributions in Accumulation 2, from joining. The break-even return is the yearly
+  // return, after fees and tax, at which the two are equal.
+  // in: salary (now), age (at joining), years, growth (salary, fraction), ret (fraction; blank = break-even only), asf
+  function dbdVs(input, rates) {
+    var r = R(rates), S = num(input.salary), age = num(input.age), T = Math.max(1, Math.round(num(input.years))), g = num(input.growth), asf = input.asf == null || input.asf === '' ? 1 : num(input.asf);
+    var pay = function (i) { return S * Math.pow(1 + g, i - 1); }, rate = r.dbd_employer_db * (1 - r.contributions_tax) + r.dbd_member_full;
+    var dbAt = function (t) { var n = Math.min(t, r.dbd_salary_years), sum = 0; for (var i = t - n + 1; i <= t; i++) sum += pay(i); return Math.round(sum / n * t * dbdLsf(age + t, rates) * asf); };
+    var accAt = function (t, x) { var sum = 0; for (var i = 1; i <= t; i++) sum += pay(i) * asf * rate * Math.pow(1 + x, t - i + 0.5); return sum; };
+    var even = function (t) { var lo = -0.5, hi = 1, goal = dbAt(t); for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (accAt(t, m) < goal) lo = m; else hi = m; } return (lo + hi) / 2; };
+    var has = input.ret != null && input.ret !== '', out = { salary: S, age: age, years: T, growth: g, rate: rate, db: dbAt(T), paidIn: Math.round(accAt(T, 0)), ret: has ? num(input.ret) : null, breakEven: even(T), assumed: ['dbd-vs'] };
+    out.acc = has ? Math.round(accAt(T, num(input.ret))) : null;
+    out.byYear = [];
+    for (var t = 1; t <= T; t++) out.byYear.push({ year: t, db: dbAt(t), acc: has ? Math.round(accAt(t, num(input.ret))) : null });
+    return out;
+  }
+
+  // Notional taxed contributions against the concessional cap (DBD PDS; ATO for grandfathering).
+  // With no NTC figure, it's estimated: 1.2 × (new entrant rate × 1 July salary × days ÷ 365 − after-tax member
+  // contributions to the defined benefit component). in: salary, share (full-time share, fraction), employer ('17' or '14'),
+  //     joined ('a' before 1990, 'b' to 30 June 1998, 'c' to 11 May 2009, 'd' later, 'w' transferred from WEHI), paid ('before' or 'after' tax), level (fraction, in that basis)
+  function ntcEstimate(input, rates) {
+    var r = R(rates), t = rates.tables[input.employer === '14' ? 'ntc_rates_14' : 'ntc_rates_17'].rows, after = input.paid === 'after', col = after ? 0 : 1;
+    var lvl = input.level == null || input.level === '' ? t[0][col] : num(input.level), rowAt = t[t.length - 1];
+    for (var i = 0; i < t.length; i++) if (lvl >= t[i][col] - 1e-9) { rowAt = t[i]; break; }
+    var S = num(input.salary), share = input.share == null || input.share === '' ? 1 : Math.min(1, num(input.share));
+    var out = { salary: S, share: share, level: lvl, after: after, full: rowAt === t[0], multiplier: r.ntc_multiplier, rate: rowAt[input.joined === 'a' ? 2 : input.joined === 'b' ? 3 : 4] };
+    if (input.joined === 'w') out.rate = rates.tables.ntc_rates_wehi[input.employer === '14' ? 'e14' : 'e17'][t.indexOf(rowAt)];
+    out.gross = Math.round(out.multiplier * out.rate * S * share);
+    // 1.2 × (rate × salary − after-tax contributions): the 1.2 applies to both.
+    out.less = after ? Math.round(out.multiplier * S * share * lvl) : 0;
+    out.ntc = Math.max(0, out.gross - out.less);
+    // The 3% goes to the accumulation component only with a 17% employer and full member contributions.
+    out.employerAcc = input.employer !== '14' && out.full ? Math.round(S * share * r.dbd_employer_acc) : 0;
+    return out;
+  }
+  // in: ntc, accEmployer, sacrifice, personal (claimed), grandfathered ('yes' or 'no'), cap (optional override)
+  function ntc(input, rates) {
+    var r = R(rates), cap = input.cap != null && input.cap !== '' ? num(input.cap) : r.cc_cap;
+    var typed = input.ntc != null && input.ntc !== '', est = num(input.salary) > 0 ? ntcEstimate(input, rates) : null;
+    var out = { cap: cap, reported: typed || !est ? num(input.ntc) : est.ntc, est: est, estimated: !typed && !!est, assumed: [],
+      grandfathered: input.grandfathered ? input.grandfathered === 'yes' : /^[abcw]$/.test(input.joined || '') };
+    out.ntc = out.grandfathered ? Math.min(out.reported, cap) : out.reported;
+    out.capped = out.reported - out.ntc;
+    out.employerAcc = input.accEmployer != null && input.accEmployer !== '' ? num(input.accEmployer) : est ? est.employerAcc : 0;
+    out.acc = out.employerAcc + num(input.sacrifice) + num(input.personal);
+    if (out.estimated) out.assumed.push('ntc-estimate');
+    out.total = out.ntc + out.acc;
+    out.left = Math.max(0, cap - out.total);
+    out.over = Math.max(0, out.total - cap);
+    if (out.grandfathered) out.assumed.push('ntc-grandfathering');
+    // UniSuper's options when the cap is exceeded, worked from the estimate: contributions after tax, or (17% employer)
+    // down to 5.25% before tax, which sends the 3% to the defined benefit instead.
+    out.options = [];
+    if (est && !typed && out.over > 0 && est.full && !est.after) {
+      var other = num(input.sacrifice) + num(input.personal), total = function (e) {
+        var o = {}; Object.keys(input).forEach(function (k) { o[k] = input[k]; }); Object.keys(e).forEach(function (k) { o[k] = e[k]; });
+        var x = ntcEstimate(o, rates); return (out.grandfathered ? Math.min(x.ntc, cap) : x.ntc) + x.employerAcc + other;
+      };
+      if (input.employer !== '14') out.options.push({ id: 'reduce', total: total({ level: rates.tables.ntc_rates_17.rows[1][1] }) });
+      out.options.push({ id: 'after', total: total({ paid: 'after', level: '' }) });
+      out.options.forEach(function (x) { x.over = Math.max(0, x.total - cap); });
+    }
+    return out;
+  }
+
+  // Lifetime pension (a capped defined benefit income stream) and the transfer balance cap (ATO).
+  // Annual entitlement = first payment ÷ days it covers × 365; special value = annual entitlement × 16.
+  // in: payment, days, abp (account-based pension credits, optional)
+  function dbPension(input, rates) {
+    var r = R(rates), days = num(input.days) || 14;
+    var out = { payment: num(input.payment), days: days, factor: r.special_value_factor, tbc: r.tbc_general, incomeCap: r.db_income_cap, abp: num(input.abp), assumed: [] };
+    out.annual = Math.round(out.payment / days * 365);
+    out.special = out.annual * r.special_value_factor;
+    out.credits = out.special + out.abp;
+    // Credits from capped defined benefit income streams alone never make an excess; with an account-based
+    // pension as well, the excess may have to be commuted from the account-based pension.
+    out.excess = out.abp > 0 ? Math.max(0, out.credits - out.tbc) : 0;
+    out.commute = Math.min(out.abp, out.excess);
+    out.overIncomeCap = Math.max(0, out.annual - out.incomeCap);
+    // From 60, half of the income over the cap is assessable.
+    out.assessable = Math.round(out.overIncomeCap * r.db_income_over_pct);
+    out.assumed.push('tbc-general');
+    return out;
+  }
+
   return { caps: caps, topups: topups, spouseOffset: spouseOffset, div293: div293, cover: cover, ipCover: ipCover,
-    carryForward: carryForward, bringForward: bringForward, deathTax: deathTax };
+    carryForward: carryForward, bringForward: bringForward, deathTax: deathTax,
+    dbd: dbd, dbdLsf: dbdLsf, dbdCf: dbdCf, dbdReduce: dbdReduce, dbIndexed: dbIndexed, dbSurvivor: dbSurvivor, dbdDefer: dbdDefer, dbdCut: dbdCut, dbdAdded: dbdAdded, transitioned: transitioned, dbdVs: dbdVs, ntcEstimate: ntcEstimate, ntc: ntc, dbPension: dbPension };
 })();

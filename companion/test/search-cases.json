@@ -441,6 +441,69 @@
       "q": "how long pension withdrawal",
       "expect": "pension-lump-sum",
       "type": "timeframe"
+    },
+    {
+      "q": "how is the defined benefit calculated",
+      "expect": "dbd-formula"
+    },
+    {
+      "q": "lump sum factor",
+      "expect": "dbd-lsf"
+    },
+    {
+      "q": "reduce my dbd member contributions",
+      "expect": "dbd-reduce-effects"
+    },
+    {
+      "q": "dbd temporary incapacity",
+      "expect": "dbd-ti"
+    },
+    {
+      "q": "notional taxed contributions",
+      "expect": "dbd-ntc"
+    },
+    {
+      "q": "notional taxed contributions",
+      "type": "explainer",
+      "expect": "notional-taxed"
+    },
+    {
+      "q": "ntc grandfathering",
+      "expect": "dbd-ntc"
+    },
+    {
+      "q": "dbd lifetime pension",
+      "expect": "dbd-lifetime-pension"
+    },
+    {
+      "q": "switch from dbd to accumulation 2",
+      "expect": "dbd-switch-acc2"
+    },
+    {
+      "q": "switch from dbd to accumulation 2",
+      "type": "timeframe",
+      "expect": "dbd-switch-window"
+    },
+    {
+      "q": "dbd inbuilt death benefit",
+      "expect": "dbd-death"
+    },
+    {
+      "q": "asf",
+      "expect": "dbd-formula"
+    },
+    {
+      "q": "dbd option period",
+      "type": "timeframe",
+      "expect": "dbd-option-period"
+    },
+    {
+      "q": "division 293 defined benefit",
+      "expect": "dbd-div293"
+    },
+    {
+      "q": "dbd excess contributions",
+      "expect": "dbd-excess"
     }
   ],
   "hidden": [
@@ -581,6 +644,14 @@
     {
       "q": "nominee",
       "expect": "nom-types"
+    },
+    {
+      "q": "notional taxd contribtions",
+      "expect": "dbd-ntc"
+    },
+    {
+      "q": "defind benefit divison",
+      "expect": "dbd-what"
     }
   ],
   "situations": [
@@ -735,6 +806,94 @@
       "q": "close my pension",
       "type": "procedure",
       "expect": "close-pension"
+    },
+    {
+      "q": "off work sick dbd",
+      "expect": "dbd-ti"
+    },
+    {
+      "q": "leave the dbd",
+      "expect": "dbd-leaving"
+    },
+    {
+      "q": "what happens to my dbd when i leave my job",
+      "expect": "dbd-change-jobs"
+    },
+    {
+      "q": "disablement lump sum",
+      "expect": "dbd-disablement-lump"
+    },
+    {
+      "q": "apportioned benefit salary",
+      "expect": "dbd-pre-2015"
+    },
+    {
+      "q": "joined dbd before 2015",
+      "expect": "dbd-pre-2015"
+    },
+    {
+      "q": "indexed pension",
+      "expect": "dbd-indexed-pension"
+    },
+    {
+      "q": "dbd family law split",
+      "expect": "dbd-partial-withdrawal"
+    },
+    {
+      "q": "transitioned cover",
+      "expect": "dbd-transitioned-cover"
+    },
+    {
+      "q": "transitioned cover accumulation 1",
+      "expect": "tc-acc1"
+    },
+    {
+      "q": "transitioned cover cost",
+      "expect": "tc-cost"
+    },
+    {
+      "q": "transitioned cover pre-existing",
+      "expect": "tc-exclusion"
+    },
+    {
+      "q": "dbip spouse",
+      "expect": "dbip-spouse"
+    },
+    {
+      "q": "dbip cooling off",
+      "expect": "dbip-cooling-off"
+    },
+    {
+      "q": "division a or b",
+      "expect": "dbip-division"
+    },
+    {
+      "q": "dbip start date",
+      "expect": "dbip-start-date"
+    },
+    {
+      "q": "deferred benefit growth",
+      "expect": "dbd-defer-growth"
+    },
+    {
+      "q": "purchased service",
+      "expect": "dbd-additional-service"
+    },
+    {
+      "q": "wehi",
+      "expect": "dbd-wehi"
+    },
+    {
+      "q": "dbd pay cut options",
+      "expect": "dbd-salary-options"
+    },
+    {
+      "q": "defined benefit went down",
+      "expect": "dbd-cpi-fall"
+    },
+    {
+      "q": "joined before 2002",
+      "expect": "dbd-pre-2002"
     }
   ]
 }

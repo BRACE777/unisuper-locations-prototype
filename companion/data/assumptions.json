@@ -176,25 +176,159 @@
       "pds": "How super works (28 Sep 2026, p19) says eight; the Roll over your super to another fund form (24 Jul 2026) says four.",
       "check": "Confirm the current limit with the team before telling a member how many rollovers they have left."
     },
-    { "id": "employer-estimate", "title": "Employer contributions from salary",
+    {
+      "id": "employer-estimate",
+      "title": "Employer contributions from salary",
       "assumed": "Employer contributions are worked out as salary times the employer rate.",
       "pds": "The PDS gives the 12% minimum (How super works). Employers may pay on ordinary time earnings only, or pay more (UniSuper employers commonly pay 14% or 17%).",
-      "check": "Use the actual employer contributions from the member's account where possible. On high salaries this overstates them: employers only have to pay the superannuation guarantee on earnings up to the ATO's maximum contribution base (not in the PDS)." },
-    { "id": "bring-forward-status", "title": "No bring-forward period already running",
+      "check": "Use the actual employer contributions from the member's account where possible. On high salaries this overstates them: employers only have to pay the superannuation guarantee on earnings up to the ATO's maximum contribution base (not in the PDS)."
+    },
+    {
+      "id": "bring-forward-status",
+      "title": "No bring-forward period already running",
       "assumed": "The after-tax limit assumes the member isn't already part-way through a bring-forward period from the last two years.",
       "pds": "How super works (p13) gives the bring-forward amounts by total super balance, but a period started in an earlier year changes what is left.",
-      "check": "Check the member's bring-forward status in ATO online services." },
-    { "id": "carry-forward-history", "title": "Working out unused cap from past contributions",
+      "check": "Check the member's bring-forward status in ATO online services."
+    },
+    {
+      "id": "carry-forward-history",
+      "title": "Working out unused cap from past contributions",
       "assumed": "A blank year counts as no concessional contributions. A past year over the cap is taken to have used carry-forward (total super balance under $500,000 at the 30 June before it), drawing on the oldest unused amounts from 2021-22 on; unused amounts from before 2021-22 are left out.",
       "pds": "How super works (p12) says unused amounts carry forward for up to five years and a 2021-22 amount expires at the end of 2026-27. The ATO gives the past caps and says the oldest amounts are used first.",
-      "check": "The member’s available carry-forward amounts are in ATO online services (Super, Information, Carry forward concessional contributions)." },
-    { "id": "bring-forward-earlier", "title": "A bring-forward period started in an earlier year",
+      "check": "The member’s available carry-forward amounts are in ATO online services (Super, Information, Carry forward concessional contributions)."
+    },
+    {
+      "id": "bring-forward-earlier",
+      "title": "A bring-forward period started in an earlier year",
       "assumed": "A period is taken to have started in the first of the last two years where after-tax contributions went over that year’s cap. Without the balance at the 30 June before it, a three-year period is assumed. A period that started in 2023-24 or earlier is not counted.",
       "pds": "How super works (p13) gives this year’s bring-forward table, which assumes no period is already running. The ATO gives the earlier years’ tables and says the cap is set in the first year of the period.",
-      "check": "The member’s bring-forward status is in ATO online services (Super, Information, Bring-forward arrangement)." },
-    { "id": "death-untaxed", "title": "Untaxed element in a death benefit",
+      "check": "The member’s bring-forward status is in ATO online services (Super, Information, Bring-forward arrangement)."
+    },
+    {
+      "id": "death-untaxed",
+      "title": "Untaxed element in a death benefit",
       "assumed": "The untaxed element is entered, not worked out. When insurance is paid with a death benefit, part of the taxable component can be an untaxed element for a non-dependant; the fund works it out at claim.",
       "pds": "How super works (p18) gives 32% on any untaxed element paid to a non-dependant. The Flexi Pension PDS (p30) assumes the taxable component is all taxed element.",
-      "check": "Get the components from the claim assessment before quoting tax on an insured death benefit." }
+      "check": "Get the components from the claim assessment before quoting tax on an insured death benefit."
+    },
+    {
+      "id": "dbd-whole-age",
+      "title": "DBD Lump Sum Factor at a whole age",
+      "assumed": "The Lump Sum Factor is taken at the age entered, in whole years.",
+      "pds": "The DBD and Accumulation 2 PDS says the proportion of days between the last and next birthday is counted, so the factor rises a little through each year.",
+      "check": "The member's benefit statement or online account gives the defined benefit as at a date."
+    },
+    {
+      "id": "dbd-service-fraction",
+      "title": "Service Fraction for the inbuilt death benefit",
+      "assumed": "For formula (b), the current Service Fraction is taken to be the same as the Average Service Fraction, so the greater of the two is the ASF.",
+      "pds": "The DBD and Accumulation 2 PDS uses the greater of the Service Fraction at the date of death and the Average Service Fraction.",
+      "check": "For a part-time member whose hours have changed, the fund works out the benefit at claim."
+    },
+    {
+      "id": "dbd-projection",
+      "title": "DBD benefits by leaving age",
+      "assumed": "Benefit Salary, Average Service Fraction and the member contribution level stay as entered for every later year, with no salary growth or CPI (today's dollars). Reduced contributions are taken as the most recent years.",
+      "pds": "The DBD and Accumulation 2 PDS gives the formula; Benefit Salary is recalculated each time from the last five years, and the contribution factor is time-weighted.",
+      "check": "For a quote, use the member's benefit statement or online account; projections are estimates only."
+    },
+    {
+      "id": "ntc-grandfathering",
+      "title": "Grandfathered notional taxed contributions",
+      "assumed": "Choosing an account opened before 12 May 2009 is taken to mean it's eligible for grandfathering, so NTCs over the cap count as the cap.",
+      "pds": "The ATO says grandfathering generally applies where a defined benefit account was opened before 12 May 2009, and the fund decides which accounts are eligible.",
+      "check": "The ATO applies the cap from what the fund reports; the member's concessional contributions are in ATO online services."
+    },
+    {
+      "id": "tbc-general",
+      "title": "The general transfer balance cap",
+      "assumed": "The member's own transfer balance cap is taken to be the general cap. A member whose first retirement-phase income stream started earlier may have a lower personal cap.",
+      "pds": "How super works and the ATO give the general transfer balance cap; the ATO says personal caps can differ.",
+      "check": "The member's personal transfer balance cap is in ATO online services."
+    },
+    {
+      "id": "dbd-three-year",
+      "title": "Joined the DBD before 2015: the three-year Benefit Salary",
+      "assumed": "With years before 2015 entered but no three-year Benefit Salary, the five-year figure is used for both parts. Extra amounts for members who joined before 2002 aren't worked out.",
+      "pds": "UniSuper's fact sheets for members who joined before 1 January 2015 use a CPI-indexed three-year average for service before then, and say other calculations may apply to members who joined before 1 January 2002.",
+      "check": "The member's benefit statement, or call 1800 331 685. The fact sheets don't apply to members transferred from the Walter and Eliza Hall Institute fund."
+    },
+    {
+      "id": "dbd-reduce-later",
+      "title": "The benefit after a reduction factor, at a later age",
+      "assumed": "Service keeps counting to the later age with full member contributions from now on and the same Average Service Fraction. Salary stays the same unless a later Benefit Salary is entered.",
+      "pds": "The partial withdrawals fact sheet takes the reduction factor off Benefit Service in every later calculation. While a disablement benefit is paid, salary is indexed to CPI.",
+      "check": "The reduction factor is on the member's benefit statement; ask for a quote before they decide."
+    },
+    {
+      "id": "dbd-reduce-pre2015",
+      "title": "Reduction factor for members who joined before 2015",
+      "assumed": "The apportioned Benefit Salary is used as the Benefit Salary for now and later ages, and the split, hardship or compassionate formula is taken to work the same way. The inbuilt death benefit after a reduction isn't worked out.",
+      "pds": "The partial withdrawals fact sheet is for members who joined on or after 1 January 2015. For earlier members, the UniSuper Regulations take the disablement lump sum's 5 years off service before and from 2015 in proportion.",
+      "check": "Ask for a quote for members who joined before 2015."
+    },
+    {
+      "id": "ntc-estimate",
+      "title": "Estimated notional taxed contributions",
+      "assumed": "The 1 July salary, full-time share and member contribution level apply all year. A contribution level between two rows of UniSuper's table uses the lower row.",
+      "pds": "The NTC fact sheets give the formula and the new entrant rates by joining date and contribution level. They don't apply to members making half contributions, and NTCs can be higher after a non-standard salary increase.",
+      "check": "The member's NTCs are in their online account: enter that figure to use it instead."
+    },
+    {
+      "id": "dbip-service",
+      "title": "Service in the indexed pension estimate",
+      "assumed": "The Average Service Fraction entered is used for every year, including Division A's accrued percentage and, if left blank, the fraction at 31 December 2003.",
+      "pds": "The fact sheet uses the service fractions for each period in Division A, and the Average Service Fraction at 31 December 2003 for the supplementary benefit. Amounts transferred into the defined benefit component before 1 July 1998 need additional calculations.",
+      "check": "Ask for a personalised quote: UniSuper works out the entitlement and options."
+    },
+    {
+      "id": "dbd-pre-2002",
+      "title": "Service before 2002 in the DBD estimate",
+      "assumed": "Years before 1 December 2000 are taken as the years before 2002 less 13 months, and the Average Service Fraction at 31 December 2003 is the current one unless entered. The three-year Benefit Salary is used.",
+      "pds": "The Trust Deed adds 15% to the lump sum for service before 1 January 2002, and 4% of Benefit Salary for each year before 1 December 2000, both at the Average Service Fraction at 31 December 2003.",
+      "check": "The benefit statement or online account shows the member's own figure."
+    },
+    {
+      "id": "tc-amount",
+      "title": "How much transitioned Death and TPD cover",
+      "assumed": "Cover is based on Benefit Salary × years to 60 × 21% × the greater of the Service Fraction and Average Service Fraction. If that's over $1.2 million, units are kept to that limit.",
+      "pds": "UniSuper says it's based on the dollar value of the inbuilt death entitlement. Its worked example ($189,000 at 50 on $90,000) matches this amount, without the defined benefit itself.",
+      "check": "For Accumulation 2, the online account has an estimate calculator. For Accumulation 1, the welcome letter confirms the cover."
+    },
+    {
+      "id": "dbd-defer-cpi",
+      "title": "CPI in the deferral estimate",
+      "assumed": "CPI is the same every year and applies to both Benefit Salaries in full. The 2.5% starting figure is the long-term assumption the DBD's actuaries use.",
+      "pds": "The Trust Deed adjusts a deferred member's Benefit Salary for increases in the CPI Index, as the Regulations set out.",
+      "check": "Ask UniSuper for a quote at the date the member plans to take the benefit."
+    },
+    {
+      "id": "dbd-cut",
+      "title": "Salary cut before leaving",
+      "assumed": "The lower salary runs up to the leaving date, the salary before it was steady, and the three-year Benefit Salary falls by the same share.",
+      "pds": "Benefit Salary averages the last five years (three for service before 2015). UniSuper works out the actual average from reported salaries.",
+      "check": "Ask UniSuper for figures under each option before the salary changes."
+    },
+    {
+      "id": "dbd-vs",
+      "title": "DBD and Accumulation 2 comparison",
+      "assumed": "Full member contributions, the same share of full time, steady salary growth and a steady return, with contributions arriving mid-year. Both start from joining the DBD. Insurance premiums aren't taken out.",
+      "pds": "The PDS gives no formula for this comparison. The contributions, tax, Lump Sum Factor and five-year Benefit Salary are from the PDS; the 3.5% starting salary growth is the DBD actuaries' assumption.",
+      "check": "UniSuper Advice on 1800 823 842 can compare them for the member's own situation."
+    },
+    {
+      "id": "dbd-added",
+      "title": "Formula value of additional service",
+      "assumed": "One Benefit Salary is used. Additional service was bought before July 1998, so it's the three-year one.",
+      "pds": "The Regulations compare the account with additional service × Lump Sum Factor × Benefit Salary × Average Service Fraction.",
+      "check": "The benefit statement and online account show the greater value."
+    },
+    {
+      "id": "dbip-lump",
+      "title": "Lump sum with a part pension",
+      "assumed": "The lump sum is in proportion to the pension given up. Division A uses the Trust Deed's commutation factor for the pension, plus the supplementary benefit as a lump sum.",
+      "pds": "Division B: (100 − R)% of the single lump sum, R being the share taken as a pension. Division A: the pension given up × the Schedule 1 factor for the member's age.",
+      "check": "Ask for a personalised quote: UniSuper works out the entitlement and options."
+    }
   ]
 }

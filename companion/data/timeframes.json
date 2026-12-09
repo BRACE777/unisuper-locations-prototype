@@ -445,19 +445,6 @@
       }
     },
     {
-      "id": "ins-professional",
-      "topic": "Insurance",
-      "task": "Professional occupation classification applied from 28 November 2026",
-      "timeframe": "Applications accepted before 28 November 2026 apply from that date; later ones from acceptance",
-      "starts": "Acceptance of the application",
-      "kind": "pds",
-      "say": "If your Professional classification application is accepted before 28 November 2026 it applies from that date, otherwise from the date we accept it.",
-      "source": {
-        "doc": "acc1",
-        "quote": "If the request is received and accepted before 28 November 2026, then the change to the occupation classification and premiums will be applied from 28 November 2026"
-      }
-    },
-    {
       "id": "ins-pce",
       "topic": "Insurance",
       "task": "Pre-existing condition exclusion when not in active employment",
@@ -814,6 +801,274 @@
           "doc": "form:super-keep-your-low-balance-account-active",
           "quote": "I understand this written declaration is only valid for 16 months."
         }
+      ]
+    },
+    {
+      "id": "dbd-opt-in",
+      "topic": "DBD",
+      "task": "Opt into the DBD",
+      "timeframe": "Within 24 months of starting DBD eligible employment",
+      "starts": "When DBD eligible employment starts",
+      "kind": "pds",
+      "calc": {
+        "type": "months",
+        "n": 24
+      },
+      "say": "To opt into the DBD you need to have been in a DBD eligible role for no more than 24 months, and be under 65 when you start in the DBD.",
+      "source": {
+        "doc": "dbd",
+        "quote": "not been in DBD eligible employment for more than 24 months"
+      },
+      "aliases": [
+        "how long to join dbd",
+        "opt in deadline dbd"
+      ]
+    },
+    {
+      "id": "dbd-switch-window",
+      "topic": "DBD",
+      "task": "Switch from the DBD to Accumulation 2",
+      "timeframe": "Within 2 years of joining the DBD",
+      "starts": "When DBD membership starts",
+      "kind": "pds",
+      "calc": {
+        "type": "years",
+        "n": 2
+      },
+      "say": "You can move to Accumulation 2 within two years of joining the DBD. Unpaid or parental leave counts towards the two years. If you don’t, you stay in the DBD.",
+      "source": {
+        "doc": "dbd",
+        "quote": "You’ve generally got two years from when you join the DBD to decide whether to transfer your super to Accumulation 2."
+      },
+      "aliases": [
+        "how long to leave dbd",
+        "dbd two years",
+        "deadline to switch to accumulation 2"
+      ]
+    },
+    {
+      "id": "dbd-option-period",
+      "topic": "DBD",
+      "task": "Decide what to do with the DBD after leaving DBD eligible employment",
+      "timeframe": "The later of 90 days after leaving and 30 days after we write",
+      "starts": "When DBD eligible employment ends",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 90
+      },
+      "say": "After you leave, you have until the later of 90 days after leaving and 30 days after we write to you to decide whether to defer and stay in the DBD. If we don’t hear from you, it all moves to Accumulation 1.",
+      "source": {
+        "doc": "dbd",
+        "quote": "90 days after ceasing DBD eligible employment, or 30 days after we write to you about your options."
+      },
+      "aliases": [
+        "option period",
+        "how long to decide dbd after leaving",
+        "dbd defer deadline"
+      ]
+    },
+    {
+      "id": "dbd-continued",
+      "topic": "DBD",
+      "task": "Continued inbuilt benefits after leaving DBD eligible employment",
+      "timeframe": "Event within 90 days of leaving",
+      "starts": "When DBD eligible employment ends",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 90
+      },
+      "say": "If death, disablement, temporary incapacity or a terminal medical condition happens within 90 days of leaving, a continued inbuilt benefit may be payable.",
+      "source": {
+        "doc": "dbd",
+        "quote": "If you suffer a terminal medical condition, disablement, temporary incapacity, or die within 90 days of the date you ceased DBD eligible employment, you or your beneficiaries may be eligible to claim under the Fund’s continued inbuilt benefit provisions."
+      },
+      "aliases": [
+        "sick after leaving dbd",
+        "inbuilt benefits after leaving"
+      ]
+    },
+    {
+      "id": "dbd-waiting",
+      "topic": "DBD",
+      "task": "Waiting period for a DBD temporary incapacity or disablement benefit",
+      "timeframe": "60 working days within 12 consecutive months (pro-rated if part time)",
+      "starts": "From the first absence through injury or illness",
+      "kind": "pds",
+      "say": "You need to have been off work through injury or illness for 60 working days within 12 consecutive months, pro-rated if you work part time, and to have used all your paid sick leave.",
+      "source": {
+        "doc": "dbd",
+        "quote": "which is 60 working days, prorated when not working full-time, within a period of 12 consecutive months immediately prior to lodging your claim"
+      },
+      "aliases": [
+        "dbd waiting period",
+        "how long off work dbd",
+        "temporary incapacity waiting"
+      ]
+    },
+    {
+      "id": "dbd-claim",
+      "topic": "DBD",
+      "task": "Lodge a DBD disablement claim",
+      "timeframe": "Within 2 years of disablement",
+      "starts": "Date of disablement",
+      "kind": "pds",
+      "calc": {
+        "type": "years",
+        "n": 2
+      },
+      "say": "An inbuilt benefit may not be payable if the claim is lodged more than two years from the date of disablement.",
+      "source": {
+        "doc": "dbd",
+        "quote": "you lodge your claim more than two years from the date of disablement."
+      },
+      "aliases": [
+        "dbd claim deadline",
+        "how long to claim dbd disablement"
+      ]
+    },
+    {
+      "id": "dbd-topup",
+      "topic": "DBD",
+      "task": "Apply for top-up cover after joining the DBD",
+      "timeframe": "Within 180 days of default cover starting",
+      "starts": "When default cover starts on joining the DBD",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 180
+      },
+      "say": "You can apply for up to 10 extra units of Death and TPD cover without health evidence within 180 days of your default cover starting when you joined the DBD.",
+      "source": {
+        "doc": "dbd",
+        "quote": "This cover is referred to as top-up cover and you can apply within 180 days of your default cover starting automatically on joining the DBD."
+      },
+      "aliases": [
+        "dbd top up cover",
+        "top up dbd how long"
+      ]
+    },
+    {
+      "id": "div293-deferred",
+      "topic": "DBD",
+      "task": "Pay a deferred Division 293 debt once a DBD benefit is paid",
+      "timeframe": "21 days after the benefit is paid",
+      "starts": "The day the benefit is paid",
+      "kind": "law",
+      "calc": {
+        "type": "days",
+        "n": 21
+      },
+      "say": "Deferred Division 293 tax on defined benefit contributions has to be paid when a benefit is paid from the DBD. The ATO sends a notice; payment is due 21 days after the benefit was paid.",
+      "source": {
+        "doc": "ato-div293",
+        "quote": "Payment of your debt account discharge liability is due 21 days after the day your benefit was paid."
+      },
+      "aliases": [
+        "deferred division 293 due",
+        "div 293 debt account pay"
+      ]
+    },
+    {
+      "id": "dbip-cooling",
+      "topic": "DBD",
+      "task": "Cancel a new Defined Benefit Indexed Pension (cooling-off)",
+      "timeframe": "14 days",
+      "starts": "The earlier of receiving the welcome letter and the end of the fifth business day after opening",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 14
+      },
+      "say": "You have 14 days to cancel, in writing. If you do, you can’t start a Defined Benefit Indexed Pension again.",
+      "source": {
+        "doc": "dbip",
+        "quote": "You have 14 days from when your DBIP is opened to cancel if you change your mind."
+      },
+      "aliases": [
+        "cancel dbip"
+      ]
+    },
+    {
+      "id": "dbip-start-choice",
+      "topic": "DBD",
+      "task": "Choose the start date of a Defined Benefit Indexed Pension",
+      "timeframe": "Within 90 days of leaving employment",
+      "starts": "When employment ends",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 90
+      },
+      "say": "If you apply within 90 days of leaving, you can choose to start from the day we process it or the day after your employment ended. After that it starts when it’s processed.",
+      "source": {
+        "doc": "dbip",
+        "quote": "Within 90 days of your employment coming to an end, you can choose the start date of your DBIP from two options"
+      },
+      "aliases": [
+        "dbip 90 days",
+        "dbip backdate deadline"
+      ]
+    },
+    {
+      "id": "dbip-release",
+      "topic": "DBD",
+      "task": "Release funds from a Defined Benefit Indexed Pension",
+      "timeframe": "Within six months of starting",
+      "starts": "When the pension starts",
+      "kind": "pds",
+      "calc": {
+        "type": "months",
+        "n": 6
+      },
+      "say": "Funds can generally only be released in the first six months, or for a family law split or an ATO release authority.",
+      "source": {
+        "doc": "dbip",
+        "quote": "within six months of starting the DBIP (provided it wasn’t purchased with the proceeds of another complying income stream)"
+      },
+      "aliases": [
+        "dbip six months"
+      ]
+    },
+    {
+      "id": "dbd-claim-docs",
+      "topic": "DBD",
+      "task": "Send all documents for a DBD inbuilt benefit claim",
+      "timeframe": "90 days from the first document",
+      "starts": "When UniSuper starts receiving documents",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 90
+      },
+      "say": "We need all the forms and documents within 90 days of the first one, otherwise the claim has to start again.",
+      "source": {
+        "doc": "dbti",
+        "quote": "We must receive all forms and supporting documents within 90 days of the date we start receiving documents from you"
+      },
+      "aliases": [
+        "dbd claim documents deadline"
+      ]
+    },
+    {
+      "id": "dbd-ti-assess",
+      "topic": "DBD",
+      "task": "Assess a temporary incapacity claim",
+      "timeframe": "Typically within 60 days",
+      "starts": "When all the paperwork is received",
+      "kind": "pds",
+      "calc": {
+        "type": "days",
+        "n": 60
+      },
+      "say": "We’re typically able to assess a claim within 60 days of getting all the paperwork.",
+      "source": {
+        "doc": "dbti",
+        "quote": "We’re typically able to assess your claim within 60 days of receiving all the required paperwork."
+      },
+      "aliases": [
+        "how long temporary incapacity claim"
       ]
     }
   ]

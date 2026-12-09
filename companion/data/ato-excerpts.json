@@ -104,17 +104,76 @@
       "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/growing-and-keeping-track-of-your-super/caps-limits-and-tax-on-super-contributions/division-293-tax-on-concessional-contributions-by-high-income-earners",
       "excerpts": [
         "Division 293 tax is an additional tax on super contributions, reducing the tax concession for individuals whose combined income and concessional contributions for Division 293 purposes is more than $250,000.",
-        "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less."
+        "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less.",
+        "Funds are required to report defined benefit contributions.",
+        "The amount of defined benefit contributions for the purpose of Division 293 is determined by the annual increase in a defined benefit superannuation account based on the benefit individuals are expected to receive when they leave the fund.",
+        "If you're a member of a defined benefit super fund, you don't have access to these contributions even if we give authority for amounts to be released. In this case, you will still be assessed for Division 293 tax, but we will defer payment of the amount until a benefit is paid from your defined benefit fund.",
+        "We establish a debt account for deferred Division 293 tax amounts.",
+        "Any deferred debts that are not paid by 30 June each year will attract end of year interest.",
+        "By voluntarily paying your deferred Division 293 tax by 30 June each year, you will avoid paying end of year interest.",
+        "Most defined benefit funds are not able to release amounts for you, check with your fund before completing the election form. But you may have other funds you can release money from.",
+        "A deferred Division 293 tax debt must be paid when a super benefit becomes payable from the defined benefit super account it is attributed to – this is known as the end benefit.",
+        "Payment of your debt account discharge liability is due 21 days after the day your benefit was paid."
       ],
       "qc": "QC36272",
-      "retrieved": "2026-11-27",
+      "retrieved": "2026-12-05",
       "anchors": {
         "Division 293 tax is an additional tax on super contributions, reducing the tax concession for individuals whose combined income and concessional contributions for Division 293 purposes is more than $250,000.": "ato-AboutDivision293tax",
-        "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less.": "ato-AboutDivision293tax"
+        "Division 293 tax is charged at 15% of the excess over the threshold or the taxable super contributions, whichever is less.": "ato-AboutDivision293tax",
+        "Funds are required to report defined benefit contributions.": "ato-Division293fordefinedbenefitmembers",
+        "The amount of defined benefit contributions for the purpose of Division 293 is determined by the annual increase in a defined benefit superannuation account based on the benefit individuals are expected to receive when they leave the fund.": "ato-Division293fordefinedbenefitmembers",
+        "If you're a member of a defined benefit super fund, you don't have access to these contributions even if we give authority for amounts to be released. In this case, you will still be assessed for Division 293 tax, but we will defer payment of the amount until a benefit is paid from your defined benefit fund.": "ato-Division293fordefinedbenefitmembers",
+        "We establish a debt account for deferred Division 293 tax amounts.": "ato-Division293fordefinedbenefitmembers",
+        "Any deferred debts that are not paid by 30 June each year will attract end of year interest.": "ato-Division293fordefinedbenefitmembers",
+        "By voluntarily paying your deferred Division 293 tax by 30 June each year, you will avoid paying end of year interest.": "ato-Division293fordefinedbenefitmembers",
+        "Most defined benefit funds are not able to release amounts for you, check with your fund before completing the election form. But you may have other funds you can release money from.": "ato-Division293fordefinedbenefitmembers",
+        "A deferred Division 293 tax debt must be paid when a super benefit becomes payable from the defined benefit super account it is attributed to – this is known as the end benefit.": "ato-Division293fordefinedbenefitmembers",
+        "Payment of your debt account discharge liability is due 21 days after the day your benefit was paid.": "ato-Division293fordefinedbenefitmembers"
       },
-      "subsections": {},
+      "subsections": {
+        "We establish a debt account for deferred Division 293 tax amounts.": "Division 293 tax deferred to a debt account",
+        "Any deferred debts that are not paid by 30 June each year will attract end of year interest.": "End of year interest",
+        "By voluntarily paying your deferred Division 293 tax by 30 June each year, you will avoid paying end of year interest.": "End of year interest",
+        "Most defined benefit funds are not able to release amounts for you, check with your fund before completing the election form. But you may have other funds you can release money from.": "How to voluntarily pay your deferred Division 293 tax",
+        "A deferred Division 293 tax debt must be paid when a super benefit becomes payable from the defined benefit super account it is attributed to – this is known as the end benefit.": "When you take an end benefit",
+        "Payment of your debt account discharge liability is due 21 days after the day your benefit was paid.": "When you take an end benefit"
+      },
       "sections": {
-        "ato-AboutDivision293tax": "About Division 293 tax"
+        "ato-AboutDivision293tax": "About Division 293 tax",
+        "ato-Division293fordefinedbenefitmembers": "Division 293 for defined benefit members"
+      }
+    },
+    {
+      "id": "ato-ntc",
+      "title": "Defined benefit funds – notional taxed contributions",
+      "url": "https://www.ato.gov.au/tax-and-super-professionals/for-superannuation-professionals/apra-regulated-funds/managing-member-benefits/taxation-of-member-super-benefits/taxation-of-defined-benefits-funds/defined-benefit-funds-notional-taxed-contributions",
+      "excerpts": [
+        "Contributions made to defined benefit funds are not always linked to individual members.",
+        "Grandfathering of notional taxed contributions generally occurs where a defined benefit account was opened prior to 12 May 2009. A member’s super fund will determine which accounts are eligible for grandfathering.",
+        "Where an account is eligible, the amount of notional taxed contributions will be capped at the member’s concessional contribution cap.",
+        "From the 2017–18 financial year onwards, funds report the uncapped amount and we calculate the capping that applies to a member’s notional taxed contributions.",
+        "As his notional taxed contributions are greater than the general concessional contributions cap for the year, and he is eligible for grandfathering, we determine his concessional contributions amount to be $40,000 (capped notional taxed contributions of $25,000 + $15,000).",
+        "Susan isn't eligible for grandfathering in her new fund, as she didn't hold this defined benefit interest on 12 May 2009."
+      ],
+      "qc": "QC19379",
+      "updated": "8 April 2026",
+      "retrieved": "2026-12-05",
+      "anchors": {
+        "Contributions made to defined benefit funds are not always linked to individual members.": "ato-Notionaltaxedcontributions",
+        "Grandfathering of notional taxed contributions generally occurs where a defined benefit account was opened prior to 12 May 2009. A member’s super fund will determine which accounts are eligible for grandfathering.": "ato-Definitionofgrandfathering",
+        "Where an account is eligible, the amount of notional taxed contributions will be capped at the member’s concessional contribution cap.": "ato-Definitionofgrandfathering",
+        "From the 2017–18 financial year onwards, funds report the uncapped amount and we calculate the capping that applies to a member’s notional taxed contributions.": "ato-Definitionofgrandfathering",
+        "As his notional taxed contributions are greater than the general concessional contributions cap for the year, and he is eligible for grandfathering, we determine his concessional contributions amount to be $40,000 (capped notional taxed contributions of $25,000 + $15,000).": "ato-Grandfatheringofnotionaltaxedcontributions",
+        "Susan isn't eligible for grandfathering in her new fund, as she didn't hold this defined benefit interest on 12 May 2009.": "ato-Grandfatheringofnotionaltaxedcontributions"
+      },
+      "subsections": {
+        "As his notional taxed contributions are greater than the general concessional contributions cap for the year, and he is eligible for grandfathering, we determine his concessional contributions amount to be $40,000 (capped notional taxed contributions of $25,000 + $15,000).": "Grandfathering examples",
+        "Susan isn't eligible for grandfathering in her new fund, as she didn't hold this defined benefit interest on 12 May 2009.": "Grandfathering examples"
+      },
+      "sections": {
+        "ato-Notionaltaxedcontributions": "Notional taxed contributions",
+        "ato-Definitionofgrandfathering": "Definition of grandfathering",
+        "ato-Grandfatheringofnotionaltaxedcontributions": "Grandfathering of notional taxed contributions"
       }
     },
     {
@@ -362,6 +421,78 @@
       "subsections": {},
       "sections": {
         "ato-Yourpersonaltransferbalancecap": "Your personal transfer balance cap"
+      }
+    },
+    {
+      "id": "ato-cdbis",
+      "title": "Transfer balance cap – capped defined benefit income streams",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/retirement-withdrawal-lump-sum-or-income-stream/transfer-balance-cap-capped-defined-benefit-income-streams",
+      "excerpts": [
+        "A capped defined benefit income stream, such as a lifetime pension, counts towards your transfer balance.",
+        "However, the transfer balance cap rules apply differently to capped defined benefit income streams as any excess transfer balance is generally unable to be commuted from these income streams.",
+        "lifetime pensions, regardless of when they start",
+        "First payment divided by the number of days in the period, multiplied by 365.",
+        "For lifetime pension or annuity, your special value is your annual entitlement multiplied by 16.",
+        "$5,753.42 ÷ 14 × 365 = $150,000.",
+        "If you only have credits in your transfer balance account from capped defined benefit income streams, you won't have an excess transfer balance.",
+        "you have credits in your transfer balance account from both a capped defined benefit income stream and an account-based income stream",
+        "the annual income you receive from your capped defined benefit income streams exceeds your defined benefit income cap.",
+        "you may need to commute your account-based pension and be liable for excess transfer balance tax."
+      ],
+      "qc": "QC54353",
+      "updated": "24 July 2025",
+      "retrieved": "2026-12-05",
+      "anchors": {
+        "A capped defined benefit income stream, such as a lifetime pension, counts towards your transfer balance.": "ato-Modifiedtransferbalancecaprules",
+        "However, the transfer balance cap rules apply differently to capped defined benefit income streams as any excess transfer balance is generally unable to be commuted from these income streams.": "ato-Modifiedtransferbalancecaprules",
+        "lifetime pensions, regardless of when they start": "ato-Cappeddefinedbenefitincomestreams",
+        "First payment divided by the number of days in the period, multiplied by 365.": "ato-Calculatingthespecialvalue",
+        "For lifetime pension or annuity, your special value is your annual entitlement multiplied by 16.": "ato-Calculatingthespecialvalue",
+        "$5,753.42 ÷ 14 × 365 = $150,000.": "ato-Calculatingthespecialvalue",
+        "If you only have credits in your transfer balance account from capped defined benefit income streams, you won't have an excess transfer balance.": "ato-Ifyourspecialvalueexceedsyourpersonaltransferbalancecap",
+        "you have credits in your transfer balance account from both a capped defined benefit income stream and an account-based income stream": "ato-Ifyourspecialvalueexceedsyourpersonaltransferbalancecap",
+        "the annual income you receive from your capped defined benefit income streams exceeds your defined benefit income cap.": "ato-Ifyourspecialvalueexceedsyourpersonaltransferbalancecap",
+        "you may need to commute your account-based pension and be liable for excess transfer balance tax.": "ato-Modifiedtransferbalancecaprules"
+      },
+      "subsections": {
+        "First payment divided by the number of days in the period, multiplied by 365.": "Step 1 – annualise your entitlement",
+        "For lifetime pension or annuity, your special value is your annual entitlement multiplied by 16.": "Step 2 – calculate your special value",
+        "$5,753.42 ÷ 14 × 365 = $150,000.": "Step 1 – annualise your entitlement"
+      },
+      "sections": {
+        "ato-Modifiedtransferbalancecaprules": "Modified transfer balance cap rules",
+        "ato-Cappeddefinedbenefitincomestreams": "Capped defined benefit income streams",
+        "ato-Calculatingthespecialvalue": "Calculating the 'special value'",
+        "ato-Ifyourspecialvalueexceedsyourpersonaltransferbalancecap": "If your special value exceeds your personal transfer balance cap"
+      }
+    },
+    {
+      "id": "ato-retire",
+      "title": "Retirement withdrawal – lump sum or income stream",
+      "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/retirement-withdrawal-lump-sum-or-income-stream",
+      "excerpts": [
+        "A defined benefit interest is generally an interest for which the benefits payable are defined by reference to a specified amount or formula. This is commonly the member's salary at a particular time or an average salary for a particular period.",
+        "You usually can’t transfer or remove excess amounts from these income streams.",
+        "The defined benefit income cap is set at $131,250 for the 2026–27 income year. It increases over time based on indexation of the general transfer balance cap.",
+        "Capped defined benefit income streams are subject to additional income tax rules where either:"
+      ],
+      "qc": "QC73093",
+      "updated": "31 March 2026",
+      "retrieved": "2026-12-05",
+      "anchors": {
+        "A defined benefit interest is generally an interest for which the benefits payable are defined by reference to a specified amount or formula. This is commonly the member's salary at a particular time or an average salary for a particular period.": "ato-Superincomestream",
+        "You usually can’t transfer or remove excess amounts from these income streams.": "ato-Superincomestream",
+        "The defined benefit income cap is set at $131,250 for the 2026–27 income year. It increases over time based on indexation of the general transfer balance cap.": "ato-Superincomestream",
+        "Capped defined benefit income streams are subject to additional income tax rules where either:": "ato-Superincomestream"
+      },
+      "subsections": {
+        "A defined benefit interest is generally an interest for which the benefits payable are defined by reference to a specified amount or formula. This is commonly the member's salary at a particular time or an average salary for a particular period.": "Capped defined benefit income stream",
+        "You usually can’t transfer or remove excess amounts from these income streams.": "Transfer balance cap",
+        "The defined benefit income cap is set at $131,250 for the 2026–27 income year. It increases over time based on indexation of the general transfer balance cap.": "Transfer balance cap",
+        "Capped defined benefit income streams are subject to additional income tax rules where either:": "Transfer balance cap"
+      },
+      "sections": {
+        "ato-Superincomestream": "Super income stream"
       }
     },
     {

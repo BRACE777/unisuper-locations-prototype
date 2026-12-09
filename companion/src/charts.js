@@ -13,6 +13,7 @@ var CompanionCharts = (function () {
     if (parent) parent.appendChild(e);
     return e;
   }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
   function set(e, attrs) { for (var k in attrs) e.setAttribute(k, attrs[k]); }
   function text(parent, x, y, s, cls, anchor) {
     var t = el('text', { x: x, y: y, class: cls || 'ch-text', 'text-anchor': anchor || 'start' }, parent);
@@ -59,13 +60,14 @@ var CompanionCharts = (function () {
   }
 
   // ----- line -----
-  // opts: { points: [[x, y]], fx, fy (formatters), xTicks: [x], marker: { x, y }, band: [x0, x1, label], label, yMax }
+  // opts: { points: [[x, y]], fx, fy (formatters), xTicks: [x], marker: { x, y }, band: [x0, x1, label], label, yMax,
+  //   points2: [[x, y]] (a second, dashed series at the same xs), names: [first, second] (shown in the tooltip and a key) }
   var LW = 560, LH = 210, LL = 56, LR = 14, LT = 14, LB = 34, PW = LW - LL - LR, PH = LH - LT - LB;
   function line(host, opts) {
-    var pts = opts.points, yMax = opts.yMax || niceMax(Math.max.apply(null, pts.map(function (p) { return p[1]; })) * 1.08);
-    var target = { ys: pts.map(function (p) { return p[1]; }), yMax: yMax, mx: opts.marker ? opts.marker.x : null, my: opts.marker ? opts.marker.y : null };
+    var pts = opts.points, both = pts.concat(opts.points2 || []), yMax = opts.yMax || niceMax(Math.max.apply(null, both.map(function (p) { return p[1]; })) * 1.08);
+    var target = { ys: pts.map(function (p) { return p[1]; }), ys2: opts.points2 ? opts.points2.map(function (p) { return p[1]; }) : null, yMax: yMax, mx: opts.marker ? opts.marker.x : null, my: opts.marker ? opts.marker.y : null };
     var c = host._chart;
-    if (!c || c.kind !== 'line' || c.xs.length !== pts.length || c.xs[0] !== pts[0][0] || c.xs[c.xs.length - 1] !== pts[pts.length - 1][0]) c = buildLine(host, opts, target);
+    if (!c || c.kind !== 'line' || !!c.two !== !!opts.points2 || c.xs.length !== pts.length || c.xs[0] !== pts[0][0] || c.xs[c.xs.length - 1] !== pts[pts.length - 1][0]) c = buildLine(host, opts, target);
     c.opts = opts; c.target = target;
     c.svg.setAttribute('aria-label', opts.label || '');
     // Labels jump to the new values; the shapes glide.
@@ -91,6 +93,16 @@ var CompanionCharts = (function () {
     (opts.xTicks || [x0, x1]).forEach(function (x) { text(svg, c.sx(x), LH - 12, opts.fx(x), 'ch-text', 'middle'); });
     c.area = el('path', { class: 'ch-area' }, svg);
     c.path = el('path', { class: 'ch-line' }, svg);
+    c.two = !!opts.points2;
+    if (c.two) c.path2 = el('path', { class: 'ch-line ch-line2' }, svg);
+    if (c.two && opts.names) {
+      // A key in the top left: a solid stroke for the first series, a dashed one for the second.
+      opts.names.forEach(function (n, i) {
+        var y = LT + 6 + i * 15;
+        el('line', { x1: LL + 10, x2: LL + 30, y1: y, y2: y, class: 'ch-line' + (i ? ' ch-line2' : '') }, svg);
+        text(svg, LL + 36, y + 4, n, 'ch-text');
+      });
+    }
     c.mline = el('line', { y1: LT, y2: LT + PH, class: 'ch-marker-line' }, svg);
     c.mdot = el('circle', { r: 5, class: 'ch-dot' }, svg);
     var cross = el('line', { y1: LT, y2: LT + PH, class: 'ch-cross', visibility: 'hidden' }, svg);
@@ -103,13 +115,15 @@ var CompanionCharts = (function () {
       c.xs.forEach(function (px, j) { if (Math.abs(c.sx(px) - x) < Math.abs(c.sx(c.xs[i]) - x)) i = j; });
       var px = c.sx(c.xs[i]), y = c.target.ys[i], py = LT + PH - y / c.target.yMax * PH;
       set(cross, { x1: px, x2: px, visibility: 'visible' }); set(dot, { cx: px, cy: py, visibility: 'visible' });
-      tip.innerHTML = '<b>' + c.opts.fy(y) + '</b><span>' + c.opts.fx(c.xs[i]) + '</span>';
+      var names = c.opts.names || [];
+      tip.innerHTML = c.two ? '<b>' + esc(names[0] || '') + ' ' + c.opts.fy(y) + '</b><b>' + esc(names[1] || '') + ' ' + c.opts.fy(c.target.ys2[i]) + '</b><span>' + c.opts.fx(c.xs[i]) + '</span>'
+        : '<b>' + c.opts.fy(y) + '</b><span>' + c.opts.fx(c.xs[i]) + '</span>';
       tip.hidden = false;
       tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, px / LW * r.width - tip.offsetWidth / 2)) + 'px';
       tip.style.top = Math.max(0, py / LH * r.height - tip.offsetHeight - 10) + 'px';
     });
     hit.addEventListener('pointerleave', function () { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; });
-    c.cur = { ys: target.ys.slice(), yMax: target.yMax, mx: target.mx, my: target.my };
+    c.cur = { ys: target.ys.slice(), ys2: target.ys2 ? target.ys2.slice() : null, yMax: target.yMax, mx: target.mx, my: target.my };
     host._chart = c;
     drawLine(c);
     return c;
@@ -118,6 +132,7 @@ var CompanionCharts = (function () {
     var sy = function (y) { return LT + PH - y / c.cur.yMax * PH; };
     var d = c.xs.map(function (x, i) { return (i ? 'L' : 'M') + c.sx(x).toFixed(1) + ' ' + sy(c.cur.ys[i]).toFixed(1); }).join(' ');
     c.path.setAttribute('d', d);
+    if (c.path2 && c.cur.ys2) c.path2.setAttribute('d', c.xs.map(function (x, i) { return (i ? 'L' : 'M') + c.sx(x).toFixed(1) + ' ' + sy(c.cur.ys2[i]).toFixed(1); }).join(' '));
     c.area.setAttribute('d', d + ' L' + c.sx(c.xs[c.xs.length - 1]) + ' ' + sy(0) + ' L' + c.sx(c.xs[0]) + ' ' + sy(0) + ' Z');
     var show = c.cur.mx != null;
     c.mline.setAttribute('visibility', show ? 'visible' : 'hidden'); c.mdot.setAttribute('visibility', show ? 'visible' : 'hidden');

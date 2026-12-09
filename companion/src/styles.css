@@ -642,6 +642,7 @@ details.pages > summary::-webkit-details-marker { display: none; }
 .ch-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
 .ch-line { fill: none; stroke: var(--info); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .ch-area { fill: var(--info-wash); }
+.ch-line2 { stroke: var(--ink-2); stroke-dasharray: 6 4; }
 .ch-band { fill: var(--surface-2); }
 .ch-band-label { fill: var(--ink-3); }
 .ch-dot { fill: var(--info); stroke: var(--paper); stroke-width: 2; }

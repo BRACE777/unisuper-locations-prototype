@@ -40,6 +40,24 @@
         "An online withdrawal will be paid into your nominated bank account usually within 5 business days.": "Currently retired? Withdrawing from your Flexi Pension is easy › Eligibility",
         "Although most withdrawals will be paid into your nominated bank account with 5 business days, it may take an additional 2 business days for the payment to clear.": "Things you need to know, note 2 (bottom of the page)"
       }
+    },
+    {
+      "id": "web-dbd",
+      "title": "Defined Benefit Division funding and updates",
+      "url": "https://www.unisuper.com.au/super/products/defined-benefit-division/dbd-updates-and-funding",
+      "retrieved": "2026-12-09",
+      "excerpts": [
+        "30 September 2026 UniSuper estimates 143.9% 127.3%",
+        "We’ve had 4 monitoring periods since 2008",
+        "You may be impacted by this movement if: you joined the DBD prior to 2015 you’ve deferred your DBD benefit you’re on Leave Without Pay for a period of more than 3 months; or you’re receiving a Disablement or Temporary Incapacity benefit.",
+        "A protection mechanism exists to ensure Benefit Salary will not reduce below the average of your historical annual equivalent full-time salaries within the averaging period."
+      ],
+      "where": {
+        "30 September 2026 UniSuper estimates 143.9% 127.3%": "Monitoring the DBD’s financial position › Recent financial positions by quarter",
+        "We’ve had 4 monitoring periods since 2008": "Monitoring the DBD’s financial position › About Clause 34 and monitoring periods",
+        "You may be impacted by this movement if: you joined the DBD prior to 2015 you’ve deferred your DBD benefit you’re on Leave Without Pay for a period of more than 3 months; or you’re receiving a Disablement or Temporary Incapacity benefit.": "DBD updates › Historical DBD updates › September 2020",
+        "A protection mechanism exists to ensure Benefit Salary will not reduce below the average of your historical annual equivalent full-time salaries within the averaging period.": "DBD updates › Historical DBD updates › September 2020 › CPI index"
+      }
     }
   ]
 }

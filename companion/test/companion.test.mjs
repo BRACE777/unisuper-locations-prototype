@@ -601,6 +601,119 @@ test('calculators: death benefit tax by beneficiary', () => {
   assert.equal(C.deathTax({ balance: 100000, taxFree: 150000 }, r).taxFree, 100000, 'tax-free component never more than the benefit');
 });
 
+test('calculators: DBD defined benefit, inbuilt benefits, NTCs and a lifetime pension (PDS and ATO examples)', () => {
+  const r = data.rates;
+  // DBD and Accumulation 2 PDS: Leo, Alison, Carl and Anne.
+  assert.equal(C.dbd({ salary: 80000, service: 11, age: 40 }, r).db, 158400, 'Leo: $80,000 × 11 × 18%');
+  assert.equal(C.dbd({ salary: 80000, service: 11, age: 40, asf: 0.75 }, r).db, 118800, 'Leo part time: ASF 75%');
+  const leo = C.dbd({ salary: 80000, service: 11, age: 40, employer: '17', level: 0.03, reducedYears: 3 }, r);
+  assert.equal(leo.acf, 0.9774, 'ACF (8 × 100% + 3 × 91.7%) ÷ 11'); assert.equal(leo.db, 154820);
+  assert.equal(leo.death.a, null, '3% is under the 4.45% that formula (a) needs');
+  assert.equal(C.dbd({ salary: 75000, service: 5, age: 40 }, r).monthly, 3750, 'Alison: temporary incapacity');
+  assert.equal(C.dbd({ salary: 150000, service: 5, age: 40, asf: 0.8 }, r).monthly, 6000, 'Carl: ASF 80%');
+  const anne = C.dbd({ salary: 77500, service: 8, age: 48 }, r).death;
+  assert.equal(anne.a, 325500); assert.equal(anne.db, 121520); assert.equal(anne.b, 316820); assert.equal(anne.paid, 325500, 'Anne: the greater of (a) and (b)');
+  assert.equal(C.dbd({ salary: 77500, service: 8, age: 61 }, r).death.paid, C.dbd({ salary: 77500, service: 8, age: 61 }, r).db, 'from 60, the defined benefit');
+  assert.equal(C.dbdLsf(40, r), 0.18); assert.equal(C.dbdLsf(65, r), 0.23); assert.equal(C.dbdLsf(30, r), 0.18); assert.ok(Math.abs(C.dbdLsf(52.5, r) - 0.205) < 1e-9, 'part years in between');
+  assert.equal(C.dbdCf(0.0445, '17', r), 1); assert.equal(C.dbdCf(0.035, '17', r), 0.917, 'between rows: the lower factor'); assert.equal(C.dbdCf(0.0255, '14', r), 0.745);
+  const by = C.dbd({ salary: 80000, service: 11, age: 40 }, r).byAge;
+  assert.equal(by[0].age, 40); assert.equal(by[by.length - 1].age, 65); assert.ok(by.every((p, i) => !i || p.db >= by[i - 1].db), 'leaving benefit rises with age');
+  // ATO: Peter's grandfathered NTCs ($27,000 capped at $25,000) plus $15,000 count as $40,000.
+  const peter = C.ntc({ ntc: 27000, grandfathered: 'yes', cap: 25000, personal: 15000 }, r);
+  assert.equal(peter.total, 40000); assert.equal(peter.capped, 2000); assert.equal(peter.over, 15000);
+  assert.equal(C.ntc({ ntc: 27000, grandfathered: 'no', cap: 25000 }, r).total, 27000, 'not grandfathered: not capped');
+  // ATO: Jane's lifetime pension, $5,753.42 for 14 days.
+  const jane = C.dbPension({ payment: 5753.42, days: 14 }, r);
+  assert.equal(jane.annual, 150000); assert.equal(jane.special, 2400000); assert.equal(jane.excess, 0, 'capped DB credits alone never make an excess');
+  assert.equal(jane.overIncomeCap, 150000 - r.rates.find((x) => x.id === 'db_income_cap').value);
+  const both = C.dbPension({ payment: 5753.42, days: 14, abp: 300000 }, r);
+  assert.equal(both.excess, 600000); assert.equal(both.commute, 300000, 'only the account-based pension can be commuted');
+  assert.equal(jane.assessable, 9375, 'from 60, half of the $18,750 over the income cap');
+  // Joined before 2015 (leaving service and inbuilt benefits fact sheets).
+  const dave = { salary: 95000, salary3: 100000, service: 11, preYears: 7, age: 50 };
+  assert.equal(C.dbd(dave, r).db, 216000, 'Dave: two parts');
+  assert.equal(C.dbd({ ...dave, asf: 0.8182 }, r).db, 176731, 'Dave: unpaid leave');
+  assert.equal(C.dbd({ ...dave, employer: '17', level: 0.03, reducedYears: 3 }, r).db, 211118, 'Dave: reduced contributions');
+  assert.equal(C.dbd({ ...dave, salary: 120000 }, r).db, 220000, 'the five-year salary is capped at the three-year one');
+  const alison15 = C.dbd({ salary: 67500, salary3: 70000, service: 18, preYears: 10, age: 45 }, r);
+  assert.equal(Math.round(alison15.salary), 68889); assert.equal(alison15.monthly, 3444);
+  const andrea = C.dbd({ salary: 72000, salary3: 75000, service: 10, preYears: 5, age: 50 }, r);
+  assert.deepEqual([andrea.salary, andrea.death.a, andrea.death.b], [73500, 308700, 301350]);
+  assert.equal(andrea.continued, 308700 - 147000, 'within 90 days of leaving: death benefit less the leaving benefit');
+  assert.equal(C.dbd({ salary: 80000, salary3: 90000, service: 11, age: 40 }, r).db, 158400, 'no years before 2015: the three-year salary does nothing');
+  // Reduction factors (partial withdrawals fact sheet): Betty, both ways.
+  const betty = { salary: 100000, service: 10, age: 50, laterAge: 60 };
+  const dl = C.dbdReduce({ ...betty, kind: 'disable', laterSalary: 128000 }, r);
+  assert.deepEqual([dl.before, dl.paid, dl.factor, dl.after, dl.laterWith], [200000, 100000, 5, 100000, 422400]);
+  assert.deepEqual([dl.monthlyFull, dl.monthly], [5000, 4583], '60% down to 55%');
+  const sp = C.dbdReduce({ ...betty, kind: 'split', amount: 75000, laterSalary: 135000 }, r);
+  assert.deepEqual([sp.factor, sp.after, sp.laterWith], [3.75, 125000, 482625]);
+  const second = C.dbdReduce({ ...betty, kind: 'split', amount: 25000, already: 3.75 }, r);
+  assert.deepEqual([second.before, second.after, second.total], [125000, 100000, 5], 'a second payment adds to the factor');
+  assert.equal(C.dbdReduce({ ...betty, kind: 'disable', service: 4.9 }, r).why, 'service');
+  assert.equal(C.dbdReduce({ ...betty, kind: 'disable', age: 65 }, r).why, 'age');
+  assert.equal(C.dbdReduce({ ...betty, kind: 'split', amount: 900000 }, r).paid, 200000, 'no more than the defined benefit');
+  // NTC estimate (NTC fact sheets).
+  const est = C.ntc({ salary: 100000, employer: '17', joined: 'c', paid: 'before' }, r);
+  assert.deepEqual([est.reported, est.acc, est.total], [16800, 3000, 19800]);
+  assert.equal(C.ntc({ salary: 100000, employer: '17', joined: 'c', paid: 'after' }, r).reported, 8400, '7% after tax comes off before the × 1.2');
+  assert.equal(C.ntc({ salary: 100000, employer: '17', joined: 'b', paid: 'before', level: 0.047 }, r).reported, 18000);
+  assert.equal(C.ntc({ salary: 100000, employer: '17', joined: 'c', paid: 'before', level: 0.0525 }, r).acc, 0, 'under 7%, all 17% goes to the defined benefit');
+  assert.equal(C.ntc({ ntc: 20000, salary: 100000, employer: '17', joined: 'd' }, r).reported, 20000, 'a typed NTC wins');
+  assert.equal(C.ntc({ ntc: 40000, joined: 'd' }, r).grandfathered, false); assert.equal(C.ntc({ ntc: 40000, joined: 'c' }, r).ntc, 32500);
+  // Defined Benefit Indexed Pension at 65: Claire.
+  const claire = C.dbIndexed({ joined: 'a', salary3: 75000, salary5: 72000, pre: 30, post: 5, pre2000: 15.92 }, r);
+  assert.deepEqual([claire.a.pre, claire.a.post, claire.supp, claire.a.total], [39750, 3960, 3530, 47240]);
+  assert.deepEqual([claire.b.pre, claire.b.post, claire.b.total], [38250, 6120, 47900]);
+  assert.equal(C.dbIndexed({ joined: 'b', salary3: 75000, pre: 10, post: 5 }, r).a, null);
+});
+
+test('calculators: transitioned cover, deferral, salary cuts, indexed pension and cap options (UniSuper examples)', () => {
+  const r = data.rates;
+  // Insurance in your super: Kent.
+  const kent = C.transitioned({ to: '1', salary: 90000, age: 50, sex: 'm' }, r);
+  assert.deepEqual([kent.inbuilt, kent.unitValue, kent.units, kent.death, kent.tpd, kent.ipUnits], [189000, 13400, 15, 201000, 201000, 15]);
+  assert.deepEqual([kent.deathCost, kent.tpdCost, kent.ipCost, kent.cost], [20.44, 26.13, 14.28, 60.85]);
+  assert.equal(C.transitioned({ salary: 90000, age: 50, style: 'fixed', sex: 'm' }, r).death, 189000);
+  const over60 = C.transitioned({ salary: 90000, age: 61, sex: 'f' }, r);
+  assert.deepEqual([over60.death, over60.tpd, over60.ipUnits], [0, 0, 15], 'from 60: Income Protection only');
+  const big = C.transitioned({ salary: 300000, age: 35, sex: 'f', tpd: 2500000 }, r);
+  assert.ok(big.death <= 1200000 && big.capped); assert.equal(big.tpd, 500000, 'total TPD no more than $3 million'); assert.equal(big.ipUnits, 34);
+  assert.equal(C.transitioned({ salary: 90000, age: 67 }, r).ipUnits, 0);
+  // Deferral: UniSuper's Bob (Your super when you leave your job, pp. 14-15): 61, 15 years, one year at 2% CPI.
+  const bob = C.dbdDefer({ salary: 95000, salary3: 98000, service: 15, preYears: 6.5, age: 61, years: 1, cpi: 0.02 }, r);
+  assert.deepEqual([bob.now, bob.later, bob.laterR.asf], [320679, 329761, 0.9375]);
+  // Salary cut: $120,000 to $70,000 for the last five of 20 years, leaving at 60.
+  const cut = C.dbdCut({ salary: 120000, salary3: 123000, reduced: 70000, reducedYears: 5, service: 20, preYears: 8.5, age: 60 }, r);
+  assert.deepEqual([cut.keep, cut.asfCut, cut.fraction], [533610, 0.8958, 478008]); assert.ok(Math.abs(cut.nothing - 311272.5) <= 1);
+  // Trust Deed B.7 and B.14: 15% on service before 2002 and 4% a year before December 2000.
+  const old = { salary: 100000, salary3: 100000, service: 25, preYears: 15, pre2002: 4, age: 60 }, o = C.dbd(old, r);
+  assert.deepEqual([o.improve, o.supp, o.db], [13200, 11660, 550000 + 13200 + 11660]); assert.equal(C.dbd({ ...old, pre2002: '' }, r).db, 550000);
+  // Indexed pension at other ages (Trust Deed A.4, B.4, Schedules 1 and 2).
+  const c = { joined: 'a', salary3: 100000, pre: 30, post: 5 };
+  assert.equal(C.dbIndexed({ ...c, start: 70 }, r).b.total, Math.round(100000 * 30 * 0.019) + Math.round(100000 * 10 * 0.019));
+  assert.equal(C.dbIndexed({ ...c, start: 70 }, r).a.total, Math.round(53000 * 1.9 / 1.7) + Math.round(11000 * 1.9 / 1.7));
+  const at60 = C.dbIndexed({ ...c, start: 60 }, r);
+  assert.deepEqual([at60.post, at60.a.method, at60.a.total, at60.b.total], [0, 'months', 45050, 45000], '60 months early: 60 × 72 ÷ 288 = 15% off');
+  const half = C.dbIndexed({ ...c, take: 0.5 }, r);
+  assert.equal(half.b.lump, Math.round(35 * 100000 * 0.23 / 2)); assert.equal(half.a.lump, Math.round(58500 * 9.5 / 2)); assert.equal(half.b.taken, 29750);
+  assert.equal(C.dbIndexed({ ...c, start: 76 }, r).ok, false); assert.equal(C.dbIndexed({ ...c, start: 54 }, r).ok, false);
+  // DBIP PDS: Josh, entitled to $25,000, takes $5,000.
+  assert.equal(C.dbSurvivor({ division: 'a', full: 25000, paid: 5000 }, r).spouse, 15625); assert.equal(C.dbSurvivor({ division: 'b', full: 25000, paid: 5000 }, r).spouse, 3125);
+  assert.equal(C.dbSurvivor({ division: 'b', full: 20000, spouse: 'no', kids: 2 }, r).total, 16000); assert.equal(C.dbSurvivor({ division: 'b', full: 20000, kids: 5, disabled: 1 }, r).total, 12500 + 7500 + 4000);
+  // Additional service: the greater of the two.
+  assert.deepEqual([C.dbdAdded({ account: 60000, years: 2, salary: 100000, age: 60 }, r).value, C.dbdAdded({ account: 30000, years: 2, salary: 100000, age: 60 }, r).value], [60000, 44000]);
+  // Cap options fact sheets, $220,000: Jill (grandfathered) and Bob (not).
+  const jill = C.ntc({ salary: 220000, joined: 'c', employer: '17', paid: 'before' }, r), bobN = C.ntc({ salary: 220000, joined: 'd', employer: '17', paid: 'before' }, r);
+  assert.deepEqual([jill.total, jill.over, ...jill.options.map((x) => x.total)], [39100, 6600, 32500, 25080]);
+  assert.deepEqual([bobN.total, bobN.over, ...bobN.options.map((x) => x.total)], [43560, 11060, 36960, 25080]);
+  const wehi = C.ntc({ salary: 100000, joined: 'w', employer: '17', paid: 'before' }, r);
+  assert.deepEqual([wehi.ntc, wehi.total], [20400, 23400], 'former WEHI member');
+  // Break-even: the accumulation balance at that return equals the defined benefit.
+  const vs = C.dbdVs({ salary: 100000, age: 35, years: 20, growth: 0.035 }, r);
+  assert.ok(Math.abs(C.dbdVs({ salary: 100000, age: 35, years: 20, growth: 0.035, ret: vs.breakEven }, r).acc - vs.db) <= 1); assert.ok(vs.breakEven > 0 && vs.breakEven < 0.1);
+});
+
 test('calculators: every calculator renders its result with sample values', () => {
   const app = loadApp();
   const samples = {
@@ -610,11 +723,22 @@ test('calculators: every calculator renders its result with sample values', () =
     carry: { tsb: '350000', cy0: '12000', cy1: '', cy2: '20000', cy3: '45000', cy4: '18000', now: '60000' },
     bringfwd: { tsb: '900000', age: '58', n0: '', n1: '200000', tsbBefore: '', now: '100000' },
     deathtax: { balance: '400000', taxFree: '60000', untaxed: '20000', age: '55', benage: '' },
+    dbd: { salary: '95000', salary3: '100000', preYears: '7', service: '11', age: '50', asf: '100', employer: '17', level: '3', reducedYears: '3', pre2002: '2', asf03: '' },
+    dbdreduce: { kind: 'disable', amount: '', salary: '100000', service: '10', age: '50', asf: '100', acf: '100', already: '', laterAge: '60', laterSalary: '128000' },
+    ntc: { ntc: '', salary: '100000', share: '100', joined: 'c', employer: '17', paid: 'before', level: '', accEmployer: '', sacrifice: '5000', personal: '' },
+    dbip: { joined: 'a', salary3: '75000', salary5: '72000', pre: '30', post: '5', pre2000: '15.92', asf: '100', asf03: '', acf: '100', start: '60', take: '50' },
+    dbpension: { payment: '5753.42', days: '14', abp: '300000' },
+    tcover: { to: '1', salary: '90000', pay: '', age: '50', asf: '100', sex: 'm', occ: 'pro', style: 'unit', tpd: '' },
+    dbdefer: { salary: '95000', salary3: '98000', service: '15', preYears: '6.5', pre2002: '', age: '61', asf: '100', acf: '100', years: '1', cpi: '2' },
+    dbdcut: { salary: '120000', salary3: '123000', reduced: '70000', reducedYears: '5', service: '20', preYears: '8.5', leaveAge: '60', asf: '100', acf: '100' },
+    dbdvs: { salary: '100000', joinAge: '35', years: '20', growth: '3.5', ret: '6', asf: '100' },
+    dbdadded: { account: '60000', years: '2', salary: '100000', age: '60', asf: '100' },
+    dbsurvive: { division: 'a', full: '25000', paid: '5000', spouse: 'yes', kids: '2', disabled: '1' },
   };
   for (const [id, raw] of Object.entries(samples)) {
     app.raw = raw; app.id = id;
     const html = vm.runInContext(`(() => { const d = api.SIMPLE[id], v = {};
-      d.fields.forEach((f) => { const x = raw[f.k]; v[f.k] = f.kind === 'choice' ? x : f.kind === 'rate' ? +x : (f.kind === 'age' || f.kind === 'number') ? (x === '' ? '' : parseInt(x, 10)) : (x === '' ? null : +x); });
+      d.fields.forEach((f) => { const x = raw[f.k]; v[f.k] = f.kind === 'choice' ? x : f.kind === 'rate' ? +x : (f.kind === 'age' || f.kind === 'number') ? (x === '' ? '' : parseInt(x, 10)) : f.kind === 'dec' ? (x === '' ? '' : parseFloat(x)) : (x === '' ? null : +x); });
       const r = d.compute(v); return api.marks(d.out(raw, r)) + d.summary(raw, r); })()`, app, { timeout: 2000 });
     assert.ok(html.length > 100, `${id} rendered nothing`);
     assert.doesNotMatch(html, /\{\{[a-z0-9-]+:|NaN|undefined/, `${id} shows a raw marker, NaN or undefined`);
@@ -663,7 +787,9 @@ test('search: the member\'s product and age move their cards up', () => {
   const top3 = (q, o) => engine.search(q, o).results.slice(0, 3).map((r) => r.id);
   assert.equal(first('withdrawal', { product: 'ttr', products: ['ttr'] }), 'ttr-lump-sum', 'a TTR member asking about a withdrawal');
   assert.equal(first('withdrawal', { product: 'rp', products: ['rp'] }), 'pension-lump-sum');
-  assert.equal(first('insurance', { product: 'dbd', products: ['dbd'] }), 'ip-dbd');
+  // A DBD member asking about insurance: the DBD insurance card first (inbuilt benefits, no Income Protection), then the IP card.
+  assert.equal(first('insurance', { product: 'dbd', products: ['dbd'] }), 'dbd-insurance');
+  assert.ok(top3('insurance', { product: 'dbd', products: ['dbd'] }).includes('ip-dbd'));
   assert.ok(engine.search('contributions', { age: 70 }).results.slice(0, 4).some((r) => r.id === 'contrib-age'), 'age 70: which contributions are accepted');
   assert.ok(!top3('contributions', { age: 30 }).includes('contrib-age'));
   assert.ok(top3('can i get my super', { age: 55 }).includes('preservation-age'));
