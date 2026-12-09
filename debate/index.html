@@ -263,9 +263,9 @@ body.notes-open .notes { transform: none; }
         <li class="ab" data-at="0">Shares outside super? Your accumulation account owns the <b>same companies</b>: Nvidia, Apple, Alphabet, Microsoft, Amazon.</li>
         <li class="ab" data-at="1">Anthropic joined the MSCI World in November: index funds own it too.</li>
         <li data-at="2">The DB formula is <b>insulated from all of them*</b>.</li>
-        <li data-at="4">A GFC-sized fall five years before retirement: the accumulation household loses <b>25.5%</b>, the DB household <b>about 9%</b>.</li>
+        <li data-at="4">A GFC-sized fall five years before retirement: the accumulation household loses <b>$306k (15% of its wealth)</b>, the DB household <b>$172k (9%)</b>.</li>
       </ul>
-      <p class="note">Household at 60: $600k home (unchanged), $150k shares, $450k super. Fall: 25.5% (UniSuper Balanced, GFC) on shares and accumulation money; DB super is 87.5% formula.</p>
+      <p class="note">Household at 60: $800k home (unchanged), $600k shares, $600k super. Fall: 25.5% (UniSuper Balanced, GFC) on shares and accumulation money; DB super is 87.5% formula.</p>
     </div>
     <div class="vis" id="v-venn"></div>
   </section>
@@ -352,17 +352,17 @@ body.notes-open .notes { transform: none; }
 
 <aside class="notes" id="notes" aria-label="Speaker notes">
   <div class="tools x"><button type="button" id="notesClose">Close</button></div>
-  <div class="kicker"><span>Speaker notes</span><span>·</span><span>≈300 words · about 2:09 at 140 words a minute</span></div>
+  <div class="kicker"><span>Speaker notes</span><span>·</span><span>≈301 words · about 2:09 at 140 words a minute</span></div>
   <h3>Script</h3>
   <div class="line" data-slide="0"><span>0:00</span><div>Our opponents will call accumulation the modern choice. I'll argue the modern world is exactly why DB can be the better seat, for the right member.</div></div>
   <div class="line" data-slide="1"><span>0:11</span><div>First, think total wealth. Super's goal is income for a dignified retirement. A DB is the household's bond: with that held, you and your partner can each take the market risk you want.</div></div>
   <div class="line" data-slide="2"><span>0:25</span><div>Now markets. UniSuper's Balanced option fell 25% in the GFC, and AI fears have taken 4% off it since August. With a defined benefit, your retirement is relatively insulated from those moves.</div></div>
-  <div class="line" data-slide="3"><span>0:39</span><div>And diversification. Hold shares outside super? Your accumulation account owns the same names: Nvidia, Apple, now Anthropic. The formula is insulated from all of them, so in a GFC the DB household's shares and super lose 9%, not a quarter.</div></div>
-  <div class="line" data-slide="4"><span>0:56</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. On 12% SG the DB wins the middle. Even if Sam invests the 7% he keeps, the DB's floor is far higher: a bond next to shares.</div></div>
-  <div class="line" data-slide="5"><span>1:18</span><div>And it's a one-way option. Through a 20% bust the formula holds. When markets recover, a member can pivot to accumulation, or stay and top up after tax. Accumulation can't go back.</div></div>
-  <div class="line" data-slide="6"><span>1:32</span><div>Leaving opens options. Mia deferred through the GFC, then moved across for the recovery: $89,000 ahead. Helen took parental leave, retired at 55, deferred, and kept growing into a pension for life.</div></div>
-  <div class="line" data-slide="7"><span>1:46</span><div>Finally, the rules. The AFR calls next year's tax changes generational. DB change gets grandfathered: Division A, the indexed pension, NTCs, and the 2015 salary rule applied only to future service.</div></div>
-  <div class="line" data-slide="8"><span>1:59</span><div>Shares swing; a bond holds. Downside protected, upside optional, rules grandfathered. For a long career in the sector, that's the better seat.</div></div>
+  <div class="line" data-slide="3"><span>0:39</span><div>And diversification. Hold shares outside super? Your accumulation account owns the same names: Nvidia, Apple, now Anthropic. The formula is insulated from all of them, so in a GFC the DB household loses 9% of its wealth, the accumulation household 15%.</div></div>
+  <div class="line" data-slide="4"><span>0:57</span><div>Meet Sam: TA, research institute, a start-up that never takes off, then back to uni and a late promotion. The formula lifts the whole career. On 12% SG the DB wins the middle. Even if Sam invests the 7% he keeps, the DB's floor is far higher: a bond next to shares.</div></div>
+  <div class="line" data-slide="5"><span>1:19</span><div>And it's a one-way option. Through a 20% bust the formula holds. When markets recover, a member can pivot to accumulation, or stay and top up after tax. Accumulation can't go back.</div></div>
+  <div class="line" data-slide="6"><span>1:33</span><div>Leaving opens options. Mia deferred through the GFC, then moved across for the recovery: $89,000 ahead. Helen took parental leave, retired at 55, deferred, and kept growing into a pension for life.</div></div>
+  <div class="line" data-slide="7"><span>1:47</span><div>Finally, the rules. The AFR calls next year's tax changes generational. DB change gets grandfathered: Division A, the indexed pension, NTCs, and the 2015 salary rule applied only to future service.</div></div>
+  <div class="line" data-slide="8"><span>2:00</span><div>Shares swing; a bond holds. Downside protected, upside optional, rules grandfathered. For a long career in the sector, that's the better seat.</div></div>
   <p class="note">Running long? Shorten Sam to one sentence: “Sam can teach, research, leave for industry and come back to the same account.”</p>
     <div class="sources" id="sources">
       <div class="kicker"><span>Sources</span></div>
@@ -1233,12 +1233,14 @@ body.notes-open .notes { transform: none; }
 
 
   function divers(p) {
-    // p: -1 hidden, 0 households shown, 1 crashed. Heights: $150k = 0.9.
+    // p: -1 hidden, 0 households shown, 1 crashed. Heights: $200k = 0.9.
     const show = smooth(p + 1), crash = smooth(p), lab = smooth((p - 0.55) / 0.35), f = 0.255;
-    const hh = 3.6, sh = 0.9, su = 2.7, dbH = su * 0.875, w = 1.7;
+    const hh = 3.6, sh = 2.7, su = 2.7, dbH = su * 0.875, w = 1.7;
     const boxes = [], ghosts = [], labels = [];
-    // dollars: $150k shares, $450k super (DB: 87.5% formula); a 25.5% fall at 60, five years before retirement
-    const after = db => 150000 * (1 - f) + (db ? 450000 * 0.875 + 450000 * 0.125 * (1 - f) : 450000 * (1 - f));
+    // dollars: $800k home, $600k shares, $600k super (DB: 87.5% formula); a 25.5% fall at 60, five years before retirement
+    const HOME = 800000, SH = 600000, SU = 600000, T0 = HOME + SH + SU;
+    const after = db => SH * (1 - f) + (db ? SU * 0.875 + SU * 0.125 * (1 - f) : SU * (1 - f));
+    const pct = db => '−' + ((SH + SU - after(db)) / T0 * 100).toFixed(1) + '%';
     const house = (X, db, id) => {
       const xH = X, xS = X + 2.1, xU = X + 4.2;
       boxes.push(box(id + 'pl', X - 0.4, -0.4, 6.7, 2.5, -0.15, 0, 'plain', { floor: true, a: show }));
@@ -1259,10 +1261,10 @@ body.notes-open .notes { transform: none; }
         { at: [xS + w / 2, w, 0], text: 'SHARES', dy: 20, color: 'ink2', a: show },
         { at: [xU + w / 2, w, 0], text: 'SUPER', dy: 20, color: 'ink2', a: show },
         { at: [X + 6.3, 2.1, 0], text: db ? 'DB HOUSEHOLD' : 'ALL-ACCUMULATION HOUSEHOLD', dy: 34, color: db ? 'db' : 'acc', kind: 'value', a: show },
-        { at: [xU + w / 2, w / 2, su], text: db ? '≈ −9%' : '−25.5%', kind: 'big', color: 'alarm', dy: -64, a: lab },
-        { at: [xU + w / 2, w / 2, su], text: 'SHARES + SUPER', color: 'alarm', dy: -30, a: lab },
-        { at: [X + 6.3, 2.1, 0], text: `$600K → ${short(after(db)).toUpperCase()}`, dy: 56, color: 'alarm', a: lab },
-        { at: [X + 6.3, 2.1, 0], text: `TOTAL ${short(600000 + after(db)).toUpperCase()}`, dy: 76, color: db ? 'db' : 'acc', kind: 'value', a: lab }
+        { at: [xU + w / 2, w / 2, su], text: db ? '≈ ' + pct(true) : pct(false), kind: 'big', color: 'alarm', dy: -90, a: lab },
+        { at: [xU + w / 2, w / 2, su], text: 'TOTAL WEALTH', color: 'alarm', dy: -56, a: lab },
+        { at: [X + 6.3, 2.1, 0], text: `SHARES + SUPER −${((1 - after(db) / (SH + SU)) * 100).toFixed(1)}%`, dy: 56, color: 'alarm', a: lab },
+        { at: [X + 6.3, 2.1, 0], text: `TOTAL ${short(T0).toUpperCase()} → ${short(HOME + after(db)).toUpperCase()}`, dy: 76, color: db ? 'db' : 'acc', kind: 'value', a: lab }
       );
     };
     house(0, false, 'a');
