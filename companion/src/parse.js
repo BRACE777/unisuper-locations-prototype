@@ -73,7 +73,7 @@ var CompanionParse = (function () {
     if (!s) return null;
     if (/^\d{1,3}$/.test(s)) {
       if (+s >= MIN_AGE && +s <= MAX_AGE) return { age: +s };
-      return +s >= 10 ? { error: 'Age ' + s + ' is outside 14 to 110. A member number has 3 digits (101 to 113).' } : null;
+      return +s >= 10 ? { error: 'Age ' + s + ' is outside 14 to 110.' } : null;
     }
     var d = parseDate(s, 'past'), now = today();
     if (!d) return null;

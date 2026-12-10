@@ -7,10 +7,10 @@ import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const ctx = vm.createContext({ console });
-for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'members.js', 'calcs.js']) {
+for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'calcs.js']) {
   vm.runInContext(readFileSync(new URL(`src/${f}`, root), 'utf8'), ctx, { filename: f });
 }
-const { CompanionSearch, CompanionDates: D, CompanionDrawdown, CompanionParse: P, CompanionMembers: M, CompanionCalcs: C } = vm.runInContext('({ CompanionSearch, CompanionDates, CompanionDrawdown, CompanionParse, CompanionMembers, CompanionCalcs })', ctx);
+const { CompanionSearch, CompanionDates: D, CompanionDrawdown, CompanionParse: P, CompanionCalcs: C } = vm.runInContext('({ CompanionSearch, CompanionDates, CompanionDrawdown, CompanionParse, CompanionCalcs })', ctx);
 const data = JSON.parse(readFileSync(new URL('dist/companion-data.json', root), 'utf8'));
 const engine = CompanionSearch.create(data);
 const strip = (t) => String(t).replace(/\{\{[a-z0-9-]+:/g, '').replace(/\}\}/g, '');
@@ -271,61 +271,18 @@ test('sources: ATO links open at the quoted words, under the heading they sit in
   assert.ok(card.includes('under &quot;Nominating your beneficiaries › Binding death benefit nominations&quot;') || card.includes('under "Nominating your beneficiaries'), 'copied source names the heading');
 });
 
-const TODAY = new Date(2026, 10, 13);
-const member = (n) => data.members.find((m) => m.number === n);
-const has = (n, re) => M.insights(member(n), data.rates, TODAY).some((i) => re.test(strip(i.text)));
-
-test('members: each fictional member shows the alerts its scenario is about', () => {
-  assert.ok(has('101', /No default insurance until 25/));
-  assert.ok(has('102', /TTR maximum this year: \$30,000/));
-  assert.ok(has('103', /Retirement Phase minimum this year: \$22,500/));
-  assert.ok(has('104', /Division 293 likely/));
-  assert.ok(has('105', /Division 296/));
-  assert.ok(has('106', /first-year minimum \$18,700/));
-  assert.ok(has('107', /BIS pension/));
-  assert.ok(has('108', /Lapsing binding nomination expires on 10 Dec 2026/));
-  assert.ok(has('109', /carried forward/));
-  assert.ok(has('110', /up to \$21,250/));
-  assert.ok(has('111', /insurance stops on 15 Jan 2027/));
-  assert.ok(has('112', /claim a DASP by 10 Mar 2027/));
-  assert.ok(has('113', /co-contribution of about \$500/));
-});
-
-test('members: drawdown prefill matches the member pension', () => {
-  const nina = M.prefill(member('106'), TODAY);
-  assert.equal(nina.balance, 500000);
-  assert.equal(D.ymd(nina.start), '2026-10-01');
-  const r = CompanionDrawdown.calculate({ dob: D.parse(member('106').dob), start: nina.start, balance: nina.balance, type: nina.type, freq: nina.freq }, data.rates);
-  assert.equal(r.proMin, 18700);
-  const pat = M.prefill(member('103'), TODAY);
-  assert.equal(pat.freq, 'Fortnightly');
-  assert.equal(D.ymd(pat.start), '2026-07-01');
-  assert.equal(pat.balance, 450000);
-});
-
-test('checklists: every member note uses a known condition and fills its blanks', () => {
-  const known = new Set(M.CONDITIONS);
+test('checklists: every member note uses an age condition and only the blanks an age fills', () => {
+  const AGE = new Set(['under_25', 'under_55', 'under_60', 'over_60', 'age_67_74', 'age_75_plus', 'preservation_reached', 'preservation_not_reached']);
   for (const p of data.procedures) for (const st of p.steps) for (const n of st.member ?? []) {
-    assert.ok(known.has(n.cond), `${p.id}: unknown condition ${n.cond}`);
+    assert.ok(AGE.has(n.cond), `${p.id}: ${n.cond} isn't an age condition`);
+    for (const m of n.text.matchAll(/\{(\w+)\}/g)) assert.ok(['name', 'age', 'presAge'].includes(m[1]), `${p.id}: blank {${m[1]}} can't be filled`);
   }
-  for (const m of data.members) {
-    const c = M.context(m, data.rates, TODAY);
-    for (const p of data.procedures) for (const st of p.steps) for (const n of st.member ?? []) {
-      if (c.cond[n.cond]) assert.ok(!/\{\w+\}/.test(M.fill(n.text, c.vars)), `${p.id} / #${m.number}: unfilled blank in "${n.text}"`);
-    }
-  }
-});
-
-test('members: import validation catches bad files', () => {
-  assert.deepEqual([...M.validate(data.members)], []);
-  assert.ok(M.validate([{ number: '12', name: 'X', dob: '1990-01-01', accounts: [{ type: 'Accumulation 1' }] }]).length > 0);
-  assert.ok(M.validate([{ number: '120', name: 'X', dob: '1990-01-01', accounts: [{ type: 'Super' }] }]).length > 0);
 });
 
 test('assumptions: every marker in the code and data names a registered assumption', () => {
   const ids = new Set(data.assumptions.map((a) => a.id));
   const used = new Set();
-  for (const f of ['app.js', 'members.js', 'drawdown.js', 'figures.js', 'calcs.js']) {
+  for (const f of ['app.js', 'drawdown.js', 'figures.js', 'calcs.js']) {
     const src = readFileSync(new URL(`src/${f}`, root), 'utf8');
     for (const m of src.matchAll(/\{\{([a-z0-9-]+):/g)) used.add(m[1]);
     for (const m of src.matchAll(/assume(?:Span)?\('([a-z0-9-]+)'/g)) used.add(m[1]);
@@ -382,7 +339,7 @@ function loadApp(patch) {
   };
   const window = { __companionTest: {}, localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, scrollTo() {}, innerWidth: 1366, innerHeight: 768, isSecureContext: false };
   const appCtx = vm.createContext({ console, document, window, navigator: {}, setTimeout, clearTimeout, URL, Blob: class {} });
-  for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'members.js', 'calcs.js', 'charts.js', 'app.js']) {
+  for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'calcs.js', 'charts.js', 'app.js']) {
     vm.runInContext(readFileSync(new URL(`src/${f}`, root), 'utf8'), appCtx, { filename: f, timeout: 5000 });
   }
   appCtx.api = window.__companionTest.api;
@@ -402,11 +359,11 @@ test('page: every card, checklist and explainer renders without hanging', () => 
       run(`api.state.sel = { type: '${type}', id: item.id }; api.sideHtml()`);
     }
   }
-  // Checklists again with each test member loaded, so the member notes render too.
-  for (const m of data.members) {
-    app.num = m.number;
-    run('api.setMember(num, "render")');
-    for (const p of data.procedures) { app.item = p; run('api.procedureView(item)'); }
+  // Checklists again at several ages, so the age notes render too.
+  for (const age of ['20', '50', '58', '62', '70', '80', '14/5/1966']) {
+    app.age = age;
+    run('api.setMember(age, "render")');
+    for (const p of data.procedures) { app.item = p; assert.doesNotMatch(run('api.procedureView(item)'), /\{(name|age|presAge)\}/, `${p.id} at ${age}: unfilled blank`); }
   }
   assert.ok(run('api.startHtml()').includes('What did the member ask?'));
   assert.ok(run('api.datesToolHtml()').includes('When is it due?'));
@@ -448,7 +405,7 @@ test('drawdown: an age alone still settles preservation age', () => {
 test('parse: the member box rejects ages and birth dates that cannot be right', () => {
   assert.equal(P.parseAgeOrDate('14').age, 14);
   assert.equal(P.parseAgeOrDate('110').age, 110);
-  assert.ok(P.parseAgeOrDate('114').error, '114 is a mistyped member number, not an age');
+  assert.ok(P.parseAgeOrDate('114').error, '114 is outside the ages the box takes');
   assert.ok(P.parseAgeOrDate('12').error);
   const thisYear = new Date().getFullYear();
   assert.ok(P.parseAgeOrDate('1/1/' + thisYear).error, 'born this year');
@@ -757,13 +714,14 @@ test('calculators: every calculator renders its result with sample values', () =
   }
 });
 
-test('DBD join date: fills the DBD calculators, a typed date wins over the test member, and a new date refills', () => {
+test('DBD join date: fills the DBD calculators, and a new date refills', () => {
   const app = loadApp();
   const run = (js) => vm.runInContext(js, app, { timeout: 2000 });
-  run("api.setMember('108', 'member')");
-  assert.equal(run('api.state.joined'), '1998-02-09', 'from the test member’s DBD account');
+  run("api.setMember('55', 'member'); api.setJoined('9/2/1998', 'joined')");
+  assert.equal(run('api.state.joined'), '1998-02-09');
   assert.equal(run("api.simpleValues('ntc').joined"), 'b');
-  run("api.state.joinedTyped = true; api.setJoined('1/7/2010', 'joined')");
+  assert.equal(run("api.simpleValues('dbd').age"), '55', 'the age box fills the age');
+  run("api.setJoined('1/7/2010', 'joined')");
   const dbd = run("api.simpleValues('dbd')");
   assert.ok(+dbd.preYears > 4 && +dbd.preYears < 5 && !dbd.pre2002, 'service before 2015 and 2002 from the typed date');
   assert.equal(run("api.simpleValues('ntc').joined"), 'd', 'joined from 12 May 2009');

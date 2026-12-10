@@ -70,7 +70,7 @@ const bundle = {
   rates, glossary, rules,
   forms: forms.forms, formsPage: forms.page, formsGenerated: forms.generated,
   timeframes: timeframes.items, explainers: explainers.items, holidays: holidays.extra,
-  procedures: read('data/procedures.json').items, assumptions: read('data/assumptions.json').items, members: read('data/members.json').members,
+  procedures: read('data/procedures.json').items, assumptions: read('data/assumptions.json').items,
   // The page's full-text search is over the PDS and fact sheets. Form text and documents marked quotes_only
   // (the Regulations) are for checking quotes, not shipped.
   pages: pages.filter(({ doc }) => !doc.startsWith('form:') && !sources.documents.some((d) => d.id === doc && d.quotes_only)).map(({ doc, page, text }) => ({ doc, page, text: text.replace(/\r/g, '').replace(/[ \t]+/g, ' ') })),
@@ -103,7 +103,7 @@ const fonts = font('schibsted-grotesk-latin.woff2', 'Schibsted Grotesk', '400 70
 const page = (data) => src('companion.html')
   .replace('/*STYLES*/', () => src('styles.css').replace('/*FONTS*/', () => fonts))
   .replace('/*DATA*/', () => safe(JSON.stringify(data)))
-  .replace('/*SCRIPTS*/', () => safe(['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'members.js', 'calcs.js', 'charts.js', 'app.js'].map(src).join('\n;\n')));
+  .replace('/*SCRIPTS*/', () => safe(['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'calcs.js', 'charts.js', 'app.js'].map(src).join('\n;\n')));
 const html = page(bundle);
 writeFileSync(new URL('companion.html', dist), page(localBundle));
 // site/ is committed and published to GitHub Pages at /companion/ (see the repo's build.js).

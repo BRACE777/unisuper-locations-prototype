@@ -26,8 +26,6 @@
   DATA.procedures.forEach(function (p) { PROCS[p.id] = p; });
   var FORMS = {};
   DATA.forms.forEach(function (f) { FORMS[f.id] = f; });
-  var MEMBERS = {};
-  DATA.members.forEach(function (m) { MEMBERS[m.number] = m; });
 
   var store = {
     get: function (k) { try { return window.localStorage.getItem('companion.' + k); } catch (e) { return null; } },
@@ -35,9 +33,9 @@
   };
 
   // Every launch starts on the quiet start screen; 'recent' is what was opened during this call.
-  var state = { member: null, stripOpen: false, ticks: {}, q: '', product: '', tab: 'all', memberText: '', age: null, dob: null, showHidden: false, calcPreset: null,
+  var state = { ticks: {}, q: '', product: '', tab: 'all', memberText: '', age: null, dob: null, showHidden: false, calcPreset: null,
     sel: null, pinned: false, recent: [], railList: [], callTicks: {}, callStartHidden: false, missOpen: false, calc: 'drawdown', cf: {},
-    joined: null, joinedText: '', joinedTyped: false, joinFill: {} };
+    joined: null, joinedText: '', joinFill: {} };
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -564,10 +562,9 @@
   }
 
   // ----- checklists -----
-  // A test member gives every note; an age or date of birth alone still gives the age-based ones.
+  // An age or date of birth gives the age-based checklist notes.
   // Preservation age is 60 for anyone under 60 now, and anyone 60 or over has reached theirs.
   function memberCtx() {
-    if (state.member) return CompanionMembers.context(state.member, DATA.rates, new Date());
     var age = currentAge();
     if (age == null) return null;
     var pa = null;
@@ -580,11 +577,12 @@
   }
   function stepNotes(st, ctx) {
     if (!ctx || !st.member) return '';
-    var tag = ctx.ageOnly ? 'Age ' + ctx.vars.age : '#' + state.member.number;
+    var tag = 'Age ' + ctx.vars.age;
     return st.member.filter(function (n) { return ctx.cond[n.cond]; }).map(function (n) {
-      return '<div class="step-member"><span class="label">' + esc(tag) + '</span>' + rich(CompanionMembers.fill(n.text, ctx.vars)) + '</div>';
+      return '<div class="step-member"><span class="label">' + esc(tag) + '</span>' + rich(fillVars(n.text, ctx.vars)) + '</div>';
     }).join('');
   }
+  function fillVars(text, vars) { return text.replace(/\{(\w+)\}/g, function (all, k) { return vars[k] != null && vars[k] !== '' ? vars[k] : all; }); }
   function stepLinks(st) {
     var out = [];
     if (st.form && FORMS[st.form]) {
@@ -616,8 +614,7 @@
     var done = p.steps.filter(function (s, i) { return ticks[i]; }).length;
     return '<article class="card proc" data-proc="' + esc(p.id) + '">' + head(p.topic + ' · checklist', '<span class="badge" id="proc-progress">' + done + ' of ' + p.steps.length + ' done</span>') +
       '<h3 class="card-title proc-title">' + esc(p.title) + '</h3><p class="detail">' + esc(p.when) + ' <span class="meta">Steps are in ' + assumeSpan('checklist-order', 'a suggested order') + '.</span></p>' +
-      (state.member ? '<div class="proc-member">Notes for <b>#' + esc(state.member.number) + ' ' + esc(state.member.name) + '</b> (test member) are shown under the steps they affect.</div>' :
-        ctx ? '<div class="proc-member">Notes for a member aged <b>' + esc(ctx.vars.age) + '</b> are shown under the steps their age affects.</div>' : '') +
+      (ctx ? '<div class="proc-member">Notes for a member aged <b>' + esc(ctx.vars.age) + '</b> are shown under the steps their age affects.</div>' : '') +
       '<ol class="steps-list">' + p.steps.map(function (st, i) {
         return '<li class="step' + (ticks[i] ? ' done' : '') + '"><button class="tick" data-tick="' + i + '" aria-pressed="' + !!ticks[i] + '" aria-label="Mark step ' + (i + 1) + ' done"><span class="tick-n">' + (i + 1) + '</span></button>' +
           '<div class="step-body"><p>' + annotate(esc(st.do), seen) + '</p>' + stepNotes(st, ctx) + stepLinks(st) + (st.source ? stepSource(st.source) : '') + '</div></li>';
@@ -629,8 +626,7 @@
   function openProcedure(id) { openItem('procedure', id); }
   function procNote(p) {
     var ticks = state.ticks[p.id] || {};
-    var who = state.member ? ' for test member #' + state.member.number + ' ' + state.member.name : '';
-    return 'Checklist: ' + p.title + who + '\n' + p.steps.map(function (st, i) { return (ticks[i] ? '[x] ' : '[ ] ') + (i + 1) + '. ' + plain(st.do); }).join('\n');
+    return 'Checklist: ' + p.title + '\n' + p.steps.map(function (st, i) { return (ticks[i] ? '[x] ' : '[ ] ') + (i + 1) + '. ' + plain(st.do); }).join('\n');
   }
 
   var RENDER = { procedure: procedureCard, rule: ruleCard, form: formCard, timeframe: timeframeCard, explainer: explainerCard };
@@ -694,8 +690,7 @@
   // "All products", every account type the loaded member has; and the age.
   var PRODUCT_NAME = { super: 'Accumulation', dbd: 'DBD', rp: 'Flexi Pension', ttr: 'TTR', bis: 'BIS' };
   function searchContext() {
-    var products = state.product ? [state.product]
-      : state.member ? state.member.accounts.map(function (a) { return CompanionMembers.PRODUCT[a.type]; }).filter(function (p, i, a) { return p && a.indexOf(p) === i; }) : [];
+    var products = state.product ? [state.product] : [];
     return { products: products, age: currentAge() };
   }
   function contextNote() {
@@ -1029,51 +1024,29 @@
   function memberEcho() {
     var t = state.memberText;
     if (!t.trim()) return '';
-    if (state.member) return '#' + state.member.number + ' ' + state.member.name + ', age ' + currentAge() + ' (test member)';
     if (state.dob) return 'Born ' + P.fmt(CompanionDates.parse(state.dob)) + ', age ' + currentAge();
     if (state.age != null) return 'Age ' + state.age;
-    if (/^\d{3}$/.test(t.trim()) && +t.trim() > 110) return 'No test member ' + t.trim() + '. Try 101 to 113.';
     if (state.memberError) return state.memberError;
-    return 'Type a member number, an age (67) or a date of birth (14/5/1959)';
+    return 'Type an age (67) or a date of birth (14/5/1959)';
   }
   function setMember(text, from) {
     state.memberText = text;
-    var num = String(text).trim(), m = /^\d{3}$/.test(num) ? MEMBERS[num] : null;
-    var was = state.member;
-    state.member = m || null;
-    state.memberError = null;
-    if (m) { state.dob = m.dob; state.age = null; }
-    else {
-      var r = P.parseAgeOrDate(text);
-      state.dob = r && r.dob ? P.iso(r.dob) : null;
-      state.age = r && r.age != null ? r.age : null;
-      state.memberError = r && r.error ? r.error : null;
-    }
-    var bad = text.trim() && !m && state.dob == null && state.age == null;
+    var r = P.parseAgeOrDate(text);
+    state.dob = r && r.dob ? P.iso(r.dob) : null;
+    state.age = r && r.age != null ? r.age : null;
+    state.memberError = r && r.error ? r.error : null;
+    var bad = text.trim() && state.dob == null && state.age == null;
     if (from !== 'member') $('member').value = text;
     if (from !== 'dd-member' && $('dd-member')) $('dd-member').value = text;
     setEcho('member', memberEcho(), bad);
     setEcho('dd-member', memberEcho(), bad);
-    if (m !== was && !state.joinedTyped) {
-      var da = dbdAccount(m);
-      setJoined(da && da.opened ? dmy(CompanionDates.parse(da.opened)) : '', 'member');
-    }
-    if (m !== was) {
-      if (m) {
-        state.product = CompanionMembers.primaryProduct(m);
-        applyPrefill(m, from === 'panel');
-      } else if (was) state.product = '';
-      renderProducts();
-      renderMemberStrip();
-    }
   }
 
   // ----- DBD join date -----
   // Many DBD rules turn on the date the member joined: the indexed pension (before July 1998; Division A before 1990),
   // the extra for service before 2002, NTC grandfathering (before 12 May 2009), the two-part formula (before 2015),
   // the switch to Accumulation 2 (first 24 months) and rejoining (from 1 November 2021). The date fills the DBD
-  // calculators' blanks; a test member's DBD account supplies it unless one has been typed.
-  function dbdAccount(m) { return m ? m.accounts.filter(function (a) { return a.type === 'DBD'; })[0] || null : null; }
+  // calculators' blanks.
   function joinedFacts(j) {
     var f = [], n = Math.floor(yearsFrom(j)), d = CompanionDates.parse(j);
     f.push(n + (n === 1 ? ' year' : ' years') + ' since joining');
@@ -1176,57 +1149,12 @@
     dbdvs: function (j) { var age = currentAge(); return age != null ? { joinAge: Math.max(15, Math.round(age - yearsFrom(j))) } : {}; }
   };
 
-  // Fills the drawdown calculator from a test member's pension (or planned pension).
-  // Picking a member from the list fills everything. Typing a member number only fills what the
-  // consultant hasn't typed themselves, and updates the boxes in place so the cursor stays put.
-  function applyPrefill(m, all) {
-    var pf = CompanionMembers.prefill(m, new Date());
-    if (!pf) return;
-    var t = state.dd.touched, put = function (k, v) { if (all || !t[k]) state.dd[k] = v; };
-    put('start', dmy(pf.start));
-    put('bal', Math.round(pf.balance).toLocaleString('en-AU'));
-    put('anchor', pf.anchor ? dmy(pf.anchor) : '');
-    put('chosen', pf.chosen ? Math.round(pf.chosen).toLocaleString('en-AU') : '');
-    put('n', '');
-    if (all || !t.type) state.dd.type = pf.type;
-    if (all || !t.freq) state.dd.freq = pf.freq;
-    if (all) state.dd.touched = {};
-    if (state.tab === 'calc' && $('dd-start')) syncCalcFields();
-  }
   function syncCalcFields() {
     ['start', 'bal', 'anchor', 'chosen', 'n'].forEach(function (k) { var el = $('dd-' + k); if (el && el !== document.activeElement) el.value = state.dd[k]; });
     setSeg('type', state.dd.type);
     setSeg('freq', state.dd.freq);
     echoDrawdown();
     runDrawdown();
-  }
-
-  // ----- test member strip and picker -----
-  function renderMemberStrip() {
-    var el = $('member-strip'), m = state.member;
-    if (!m) { el.hidden = true; el.innerHTML = ''; return; }
-    var ins = CompanionMembers.insights(m, DATA.rates, new Date());
-    el.hidden = false;
-    el.innerHTML = '<div class="ms-head"><span class="badge caution">Fictional test member</span>' +
-      '<b>#' + esc(m.number) + ' ' + esc(m.name) + '</b><span class="meta">' + esc(m.scenario) + '</span>' +
-      '<button class="link ms-toggle" data-ms-toggle>' + (state.stripOpen ? 'Hide' : 'Show') + ' details</button></div>' +
-      '<div class="ms-accounts">' + m.accounts.map(function (a) {
-        return '<span class="ms-acc"><span class="label">' + esc(a.type) + '</span><span class="num">' + CompanionMembers.money(a.balance) + '</span></span>';
-      }).join('') + '<span class="ms-acc"><span class="label">Age</span><span class="num">' + currentAge() + '</span></span>' +
-      (m.income != null ? '<span class="ms-acc"><span class="label">Income</span><span class="num">' + CompanionMembers.money(m.income) + '</span></span>' : '') + '</div>' +
-      (state.stripOpen ? '<ul class="ms-insights">' + ins.map(function (i) {
-        var link = i.checklist ? ' data-open-proc="' + esc(i.checklist) + '"' : i.rule ? ' data-open-rule="' + esc(i.rule) + '"' : i.calc ? ' data-goto-calc="drawdown"' : '';
-        return '<li class="ms-' + i.tone + '"><button class="ms-item"' + link + '>' + rich(i.text) + (link ? ' <span class="ms-go">' + (i.checklist ? 'Checklist →' : 'Rule →') + '</span>' : '') + '</button></li>';
-      }).join('') + '</ul>' : '<div class="meta">' + ins.length + ' things to know. ' + ins.filter(function (i) { return i.tone === 'alarm' || i.tone === 'caution'; }).length + ' need attention.</div>');
-  }
-  function renderMemberPanel() {
-    var el = $('member-panel');
-    el.innerHTML = '<div class="mp-head"><span class="label">Fictional test members</span><span class="meta">Load one to pre-fill the age, product, calculator and checklist notes. Not real people.</span></div>' +
-      '<div class="mp-list">' + DATA.members.map(function (m) {
-        return '<button class="mp-item" data-load-member="' + esc(m.number) + '"><span class="num">#' + esc(m.number) + '</span><b>' + esc(m.name) + '</b><span class="meta">' + esc(m.scenario) + '</span></button>';
-      }).join('') + '</div>' +
-      '<div class="actions"><button class="btn" data-member-import>Import members (JSON)</button><button class="btn ghost" data-member-template>Download template</button></div>' +
-      '<p class="meta">Imported members stay in this browser tab only. Use made-up details: never import real member data.</p>';
   }
 
   function seg(name, values, current) {
@@ -1346,7 +1274,6 @@
         { k: 'salarySacrifice', label: 'Salary sacrifice this year', ph: 'optional' }, { k: 'personal', label: 'Personal contributions to be claimed', ph: 'optional, with a notice of intent' },
         { k: 'tsb', label: 'Total super balance last 30 June', ph: 'all funds, e.g. 450000' }, { k: 'carryForward', label: 'Unused cap carried forward', ph: 'optional, from ATO online services' },
         { k: 'age', label: 'Age', kind: 'age' }, { k: 'ncc', label: 'After-tax contributions this year', ph: 'optional' }],
-      prefill: function (m, ctx) { return { tsb: ctx.tsb, ncc: m.fy && m.fy.non_concessional, salary: m.income }; },
       compute: function (v) { return CompanionCalcs.caps(v, DATA.rates); },
       sources: ['cc_cap', 'ncc_cap', 'carry_forward_tsb', 'bring_forward', 'sg_rate', 'employer_rates'],
       out: function (v, r) {
@@ -1378,7 +1305,6 @@
     topups: {
       intro: 'What the government may add: the co-contribution for after-tax contributions, and LISTO on before-tax contributions.',
       fields: [{ k: 'income', label: 'Total income', ph: 'e.g. 52000' }, { k: 'ncc', label: 'After-tax contributions (not claimed)', ph: 'e.g. 1000' }, { k: 'cc', label: 'Before-tax contributions', ph: 'for LISTO, e.g. 4500' }],
-      prefill: function (m) { return { income: m.income, ncc: m.fy && m.fy.non_concessional, cc: m.fy && m.fy.concessional }; },
       compute: function (v) { return CompanionCalcs.topups(v, DATA.rates); },
       sources: ['cocontrib_lower', 'cocontrib_upper', 'cocontrib_max', 'cocontrib_rate', 'listo_income', 'listo_max'],
       out: function (v, r) {
@@ -1397,7 +1323,6 @@
     spouse: {
       intro: 'The tax offset for contributing to a spouse\'s super: 18% of up to $3,000, reducing as the spouse\'s income goes over $37,000.',
       fields: [{ k: 'spouseIncome', label: 'Spouse\'s income', ph: 'e.g. 38000' }, { k: 'contribution', label: 'Spouse contribution', ph: 'e.g. 3000' }],
-      prefill: function (m) { return { spouseIncome: m.spouse && m.spouse.income }; },
       compute: function (v) { return CompanionCalcs.spouseOffset(v, DATA.rates); },
       sources: ['spouse_offset_max', 'spouse_offset_income', 'spouse_offset_cutout'],
       out: function (v, r) {
@@ -1416,7 +1341,6 @@
       intro: 'An extra 15% on pre-tax (concessional) contributions when income plus those contributions is over $250,000. Contributions over the cap are left out: they\'re taxed as excess instead.',
       fields: [{ k: 'income', label: 'Taxable income (after salary sacrifice), plus fringe benefits', ph: 'e.g. 240000' },
         { k: 'cc', label: 'Pre-tax contributions: employer, salary sacrifice, claimed personal', ph: 'e.g. 30000' }],
-      prefill: function (m) { return { income: m.income, cc: Math.max((m.fy && m.fy.concessional) || 0, m.expected_concessional || 0) || null }; },
       compute: function (v) { return CompanionCalcs.div293(v, DATA.rates); },
       sources: ['div293_threshold'],
       out: function (v, r) {
@@ -1442,7 +1366,6 @@
         { k: 'wait', label: 'Waiting period', kind: 'choice', options: [['90', '90 days'], ['60', '60 days'], ['30', '30 days']], dflt: '90' },
         { k: 'period', label: 'Benefit period', kind: 'choice', options: [['2y', '2 years'], ['5y', '5 years'], ['65', 'To age 65']], dflt: '2y' },
         { k: 'sex', label: 'Sex at birth (sets the premium)', kind: 'choice', options: [['m', 'Male'], ['f', 'Female']], dflt: 'm' }],
-      prefill: function (m) { var a = m.accounts.filter(function (x) { return x.insurance && x.insurance.ip_units; })[0]; return { salary: m.income, units: a ? a.insurance.ip_units : null }; },
       compute: function (v) { return CompanionCalcs.ipCover(v, DATA.rates); },
       sources: ['ip_unit_value', 'ip_salary_pct', 'ip_round_up', 'ip_units_no_evidence', 'ip_units_max', 'ip_units_transitioned', 'ip_cash_pct', 'ip_ceases', 'ip_to65_switch', 'ip_premiums'],
       out: function (v, r) {
@@ -1477,7 +1400,6 @@
     cover: {
       intro: 'Unitised Death and TPD cover: what the member\'s units are worth at each age. The cover per unit peaks at 38, then falls.',
       fields: [{ k: 'age', label: 'Age', kind: 'age' }, { k: 'units', label: 'Units of Death/TPD cover', ph: 'default cover is 10 units', kind: 'number' }],
-      prefill: function (m) { var a = m.accounts.filter(function (x) { return x.insurance && x.insurance.death_tpd_units; })[0]; return { units: a ? a.insurance.death_tpd_units : null }; },
       compute: function (v) { return CompanionCalcs.cover({ age: v.age === '' ? null : v.age, units: v.units === '' ? 10 : v.units }, DATA.rates); },
       sources: ['unit_cover'],
       out: function (v, r) {
@@ -1502,7 +1424,6 @@
       fields: [{ k: 'tsb', label: 'Total super balance on ' + lastJune(), ph: 'all funds, e.g. 350000' }].concat(
         CC_HIST.rows.map(function (row, i) { return { k: 'cy' + i, label: 'Concessional contributions ' + row.fy, ph: 'cap was ' + money(row.cap) }; }),
         [{ k: 'now', label: 'Concessional contributions ' + CC_HIST.current, ph: 'so far, or planned' }]),
-      prefill: function (m, ctx) { var p = { tsb: ctx.tsb, now: m.fy && m.fy.concessional }; p['cy' + (CC_HIST.rows.length - 1)] = m.last_fy_concessional; return p; },
       compute: function (v) { return CompanionCalcs.carryForward({ tsb: v.tsb, past: CC_HIST.rows.map(function (x, i) { return v['cy' + i]; }), now: v.now }, DATA.rates); },
       sources: ['cc_cap', 'carry_forward_tsb', 'carry_forward_years', 'cc_cap_history'],
       out: function (v, r) {
@@ -1540,7 +1461,6 @@
         NCC_HIST.years.map(function (h, i) { return { k: 'n' + i, label: 'After-tax contributions ' + h.fy, ph: 'cap was ' + money(h.cap) }; }),
         [{ k: 'tsbBefore', label: 'Total super balance on the 30 June before that period started', ph: 'only if one started in ' + NCC_HIST.years.map(function (h) { return h.fy; }).join(' or ') },
           { k: 'now', label: 'After-tax contributions ' + NCC_HIST.current, ph: 'so far, or planned' }]),
-      prefill: function (m, ctx) { return { tsb: ctx.tsb, now: m.fy && m.fy.non_concessional }; },
       compute: function (v) { return CompanionCalcs.bringForward({ tsb: v.tsb, age: v.age, prev: NCC_HIST.years.map(function (h, i) { return v['n' + i]; }), tsbBefore: v.tsbBefore, now: v.now }, DATA.rates); },
       sources: ['ncc_cap', 'bring_forward_age', 'bring_forward', 'ncc_history', 'tbc_general'],
       out: function (v, r) {
@@ -1591,7 +1511,6 @@
       intro: 'How a death benefit is split into tax-free and taxable components, and the tax on it for each kind of beneficiary. Every beneficiary’s share has the same mix of components.',
       fields: [{ k: 'balance', label: 'Death benefit: balance plus any insurance', ph: 'e.g. 400000' }, { k: 'taxFree', label: 'Tax-free component', ph: 'from the account, e.g. 60000' },
         { k: 'untaxed', label: 'Untaxed element, if any', ph: 'usually nil' }, { k: 'age', label: 'Member’s age at death', kind: 'age' }, { k: 'benage', label: 'Beneficiary’s age (for a pension)', kind: 'number', ph: 'e.g. 58' }],
-      prefill: function (m) { return { balance: m.accounts.reduce(function (t, a) { return t + (a.balance || 0); }, 0) }; },
       compute: function (v) { return CompanionCalcs.deathTax(v, DATA.rates); },
       sources: ['components_proportion', 'death_lump_dependant', 'death_tax_taxed', 'death_tax_untaxed', 'death_via_lpr', 'tax_dependants', 'super_dependants', 'super_dependants_children',
         'death_pension_dependants', 'death_pension_age', 'death_pension_offset', 'reversionary_adult_child', 'reversionary_child_age'],
@@ -1642,11 +1561,6 @@
         { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100', ph: '100 if always full time' },
         { k: 'employer', label: 'Employer contributions', kind: 'choice', options: [['17', '17%'], ['14', '14%']], dflt: '17' },
         { k: 'level', label: 'Reduced member contributions (% after tax)', kind: 'dec', ph: 'blank: full contributions' }, { k: 'reducedYears', label: 'Years at the reduced level', kind: 'dec', ph: 'e.g. 3' }],
-      prefill: function (m) {
-        var a = m.accounts.filter(function (x) { return x.type === 'DBD'; })[0];
-        if (!a || !a.dbd) return {};
-        return { salary: a.dbd.benefit_salary, salary3: a.dbd.benefit_salary_3, service: yearsFrom(a.opened), preYears: yearsFrom(a.opened, '2015-01-01'), pre2002: a.opened < '2002-01-01' ? yearsFrom(a.opened, '2002-01-01') : null, asf: a.dbd.service_fraction * 100, employer: a.dbd.employer };
-      },
       compute: function (v) {
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         return CompanionCalcs.dbd({ salary: v.salary, salary3: v.salary3, preYears: v.preYears, service: v.service, age: v.age, asf: pc(v.asf), employer: v.employer, level: pc(v.level), reducedYears: v.reducedYears, pre2002: v.pre2002, asf03: pc(v.asf03) }, DATA.rates);
@@ -1702,11 +1616,6 @@
         { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' },
         { k: 'already', label: 'Reduction factor already on the statement (years)', kind: 'dec', ph: 'usually none' },
         { k: 'laterAge', label: 'Later age to compare', kind: 'number', ph: 'blank: 65' }, { k: 'laterSalary', label: 'Benefit Salary at that age', ph: 'blank: the same' }],
-      prefill: function (m, ctx) {
-        var b = SIMPLE.dbd.prefill(m, ctx);
-        if (!b.salary) return {};
-        return { salary: Math.round(CompanionCalcs.dbd({ salary: b.salary, salary3: b.salary3, service: b.service, preYears: b.preYears, age: 40 }, DATA.rates).salary), service: b.service, asf: b.asf };
-      },
       compute: function (v) {
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         return CompanionCalcs.dbdReduce({ kind: v.kind, amount: v.amount, salary: v.salary, service: v.service, age: v.age, asf: pc(v.asf), acf: pc(v.acf), already: v.already, laterAge: v.laterAge, laterSalary: v.laterSalary }, DATA.rates);
@@ -1761,13 +1670,6 @@
         { k: 'level', label: 'Member contributions (%)', kind: 'dec', ph: 'blank: full, 8.25% before or 7% after tax' },
         { k: 'accEmployer', label: 'Employer contributions to the accumulation component', ph: 'blank: 3% if 17% employer and full contributions' },
         { k: 'sacrifice', label: 'Salary sacrifice', ph: 'optional' }, { k: 'personal', label: 'Personal contributions to be claimed', ph: 'optional' }],
-      prefill: function (m) {
-        var a = m.accounts.filter(function (x) { return x.type === 'DBD'; })[0];
-        if (!a) return {};
-        var d = a.dbd || {};
-        return { ntc: d.ntc, salary: m.income, share: d.service_fraction ? d.service_fraction * 100 : null, employer: d.employer, accEmployer: d.employer === 14 ? null : m.income * rv('dbd_employer_acc'),
-          joined: a.opened < '1990-01-01' ? 'a' : a.opened < '1998-07-01' ? 'b' : a.opened < '2009-05-12' ? 'c' : 'd' };
-      },
       compute: function (v) {
         var o = {}, pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         Object.keys(v).forEach(function (k) { o[k] = v[k]; });
@@ -1807,10 +1709,6 @@
         { k: 'asf', label: 'Service Fraction or ASF, the greater (%)', kind: 'dec', dflt: '100' }, { k: 'sex', label: 'Sex at birth', kind: 'choice', options: [['m', 'Male'], ['f', 'Female']], dflt: 'm' },
         { k: 'occ', label: 'Occupation classification', kind: 'choice', options: [['white', 'White Collar'], ['pro', 'Professional']], dflt: 'white' },
         { k: 'style', label: 'Death and TPD cover already held', kind: 'choice', options: [['unit', 'None or unitised'], ['fixed', 'Fixed']], dflt: 'unit' }, { k: 'tpd', label: 'TPD cover already held', ph: 'optional' }],
-      prefill: function (m, ctx) {
-        var b = SIMPLE.dbdreduce.prefill(m, ctx);
-        return b.salary ? { salary: b.salary, pay: m.income, asf: b.asf } : {};
-      },
       compute: function (v) { var o = {}; Object.keys(v).forEach(function (k) { o[k] = v[k]; }); o.asf = v.asf === '' || v.asf == null ? '' : v.asf / 100; return CompanionCalcs.transitioned(o, DATA.rates); },
       sources: ['tc_amount', 'tc_round', 'dbd_transitioned_cap', 'dbd_transitioned_tpd', 'tc_over60', 'tc_defer', 'tc_acc2_apply', 'cover_start_age', 'dbd_death_pct', 'cover_per_1000', 'unit_cover', 'ip_units_transitioned', 'ip_salary_pct', 'dbd_transitioned_ip_age', 'ip_premiums', 'professional_factor'],
       out: function (v, r) {
@@ -1849,10 +1747,6 @@
         { k: 'growth', label: 'Salary growth (% a year)', kind: 'dec', dflt: '3.5' },
         { k: 'reduced', label: 'Salary cut to (full time, today’s dollars)', ph: 'blank: no cut' }, { k: 'reducedYears', label: 'Years on it before leaving', kind: 'dec', dflt: '5' },
         { k: 'takeAge', label: 'Age the benefit is taken (deferred until then)', kind: 'number', ph: 'blank: at leaving' }, { k: 'cpi', label: 'CPI (% a year)', kind: 'dec', dflt: '2.5' }],
-      prefill: function (m, ctx) {
-        var b = SIMPLE.dbd.prefill(m, ctx);
-        return b.salary ? { salary: b.salary, salary3: b.salary3, service: b.service, preYears: b.preYears, pre2002: b.pre2002, asf: b.asf, leaveAge: m.dob ? Math.max(60, Math.ceil(yearsFrom(m.dob))) : null } : {};
-      },
       compute: function (v) {
         var o = {}, pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         Object.keys(v).forEach(function (k) { o[k] = v[k]; });
@@ -1899,7 +1793,6 @@
       intro: 'The return after fees and tax that the same contributions would need in Accumulation 2 to match the defined benefit, from joining the DBD to leaving. It’s arithmetic on the figures entered, not a recommendation: which account suits a member is for financial advice.',
       fields: [{ k: 'salary', label: 'Full-time salary now', ph: 'e.g. 100000' }, { k: 'joinAge', label: 'Age at joining the DBD', kind: 'number', dflt: '35' }, { k: 'years', label: 'Years until leaving', kind: 'number', dflt: '20' },
         { k: 'growth', label: 'Salary growth (% a year)', kind: 'dec', dflt: '3.5' }, { k: 'ret', label: 'Accumulation return after fees and tax (% a year)', kind: 'dec', ph: 'blank: break-even only' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }],
-      prefill: function (m) { return m.income ? { salary: m.income } : {}; },
       compute: function (v) {
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         return CompanionCalcs.dbdVs({ salary: v.salary, age: v.joinAge, years: v.years, growth: pc(v.growth), ret: pc(v.ret), asf: pc(v.asf) }, DATA.rates);
@@ -1925,7 +1818,6 @@
       intro: 'Until 1 July 1998, DBD members could buy additional service. It’s worth the greater of the purchase amount with DBD investment returns and its value under the DBD formula. UniSuper quotes the greater value in the online account and benefit statement.',
       fields: [{ k: 'account', label: 'Purchase amount with investment returns', ph: 'from UniSuper' }, { k: 'years', label: 'Additional service (years)', kind: 'dec', ph: 'e.g. 2' },
         { k: 'salary', label: 'Benefit Salary', ph: 'three-year, e.g. 100000' }, { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }],
-      prefill: function (m) { var a = m.accounts.filter(function (x) { return x.type === 'DBD'; })[0]; return a && a.dbd && a.opened < '1998-07-01' ? { salary: a.dbd.benefit_salary_3, asf: a.dbd.service_fraction * 100 } : {}; },
       compute: function (v) { return CompanionCalcs.dbdAdded({ account: v.account, years: v.years, salary: v.salary, age: v.age, asf: v.asf === '' || v.asf == null ? '' : v.asf / 100 }, DATA.rates); },
       sources: ['dbd_added_greater', 'dbd_lsf', 'dbip_pf'],
       out: function (v, r) {
@@ -1945,12 +1837,6 @@
         { k: 'pre2000', label: 'Years in the DBD before 1 December 2000', kind: 'dec', ph: 'e.g. 5' },
         { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }, { k: 'asf03', label: 'Average Service Fraction at 31 December 2003 (%)', kind: 'dec', ph: 'blank: the same' },
         { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' }],
-      prefill: function (m) {
-        var a = m.accounts.filter(function (x) { return x.type === 'DBD'; })[0];
-        if (!a || !a.dbd || a.opened >= '1998-07-01') return {};
-        var at65 = (+m.dob.slice(0, 4) + 65) + m.dob.slice(4);
-        return { joined: a.opened < '1990-01-01' ? 'a' : 'b', salary3: a.dbd.benefit_salary_3, salary5: a.dbd.benefit_salary, pre: yearsFrom(a.opened, '2015-01-01'), post: yearsFrom('2015-01-01', at65), pre2000: yearsFrom(a.opened, '2000-12-01'), asf: a.dbd.service_fraction * 100 };
-      },
       compute: function (v) {
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         return CompanionCalcs.dbIndexed({ joined: v.joined, start: v.start, take: pc(v.take), salary3: v.salary3, salary5: v.salary5, pre: v.pre, post: v.post, pre2000: v.pre2000, asf: pc(v.asf), asf03: pc(v.asf03), acf: pc(v.acf) }, DATA.rates);
@@ -1996,7 +1882,6 @@
       intro: 'What a Defined Benefit Indexed Pension pays a surviving spouse and dependent children each year. Division A works from the original entitlement, whatever was taken as a lump sum. Division B works from the pension being paid at death.',
       fields: [{ k: 'division', label: 'Division', kind: 'choice', options: [['b', 'Division B'], ['a', 'Division A']], dflt: 'b' }, { k: 'full', label: 'Full pension entitlement a year, with indexation', ph: 'e.g. 25000' }, { k: 'paid', label: 'Pension being paid a year', ph: 'blank: all of it' },
         { k: 'spouse', label: 'Surviving spouse', kind: 'choice', options: [['yes', 'Yes'], ['no', 'No']], dflt: 'yes' }, { k: 'kids', label: 'Dependent children', kind: 'number', dflt: '0' }, { k: 'disabled', label: 'Disabled children', kind: 'number', dflt: '0' }],
-      prefill: function () { return {}; },
       compute: function (v) { return CompanionCalcs.dbSurvivor(v, DATA.rates); },
       sources: ['dbip_spouse_pct', 'dbip_spouse_a', 'dbip_child', 'dbip_disabled_pct'],
       out: function (v, r) {
@@ -2015,7 +1900,6 @@
       intro: 'A lifetime pension is a capped defined benefit income stream. Its special value (the annual entitlement × 16) counts towards the transfer balance cap, and income over the defined benefit income cap is half assessable from 60. UniSuper’s is the Defined Benefit Indexed Pension, for members who joined the DBD before 1 July 1998 and have stayed in it.',
       fields: [{ k: 'payment', label: 'First lifetime pension payment', ph: 'e.g. 5753.42' }, { k: 'days', label: 'Days the first payment covers', kind: 'number', dflt: '14', ph: 'e.g. 14' },
         { k: 'abp', label: 'Account-based pension credits', ph: 'optional, e.g. 300000' }],
-      prefill: function () { return {}; },
       compute: function (v) { return CompanionCalcs.dbPension(v, DATA.rates); },
       sources: ['dbip_who', 'special_value_factor', 'tbc_general', 'cdbis_excess', 'db_income_cap', 'db_income_over_pct'],
       out: function (v, r) {
@@ -2061,26 +1945,14 @@
 
   function simpleValues(id) {
     var def = SIMPLE[id], v = state.cf[id] = state.cf[id] || {};
-    // Fill blanks from the age box and a loaded test member, without overwriting anything typed.
+    // Fill blanks from the age box and the DBD join date, without overwriting anything typed.
     def.fields.forEach(function (f) { if (f.kind === 'age' && (v[f.k] == null || v[f.k] === '') && currentAge() != null) v[f.k] = String(currentAge()); });
-    // The DBD join date comes before the test member's figures, so a typed date wins.
     var got = state.joinFill[id] = state.joinFill[id] || {}, jf = state.joined && JOIN_FILL[id] ? JOIN_FILL[id](state.joined) : {};
     if (state.joined && JOIN_FILL[id]) {
       Object.keys(jf).forEach(function (k) {
         var f = def.fields.filter(function (x) { return x.k === k; })[0];
         if (!f || jf[k] == null || jf[k] === '' || (v[k] != null && v[k] !== '')) return;
         v[k] = got[k] = typeof jf[k] === 'string' ? jf[k] : f.kind === 'dec' ? String(Math.round(jf[k] * 100) / 100) : String(Math.round(jf[k]));
-      });
-    }
-    if (state.member) {
-      var pre = def.prefill(state.member, CompanionMembers.context(state.member, DATA.rates, new Date())) || {};
-      Object.keys(pre).forEach(function (k) {
-        // What the join date decides (even "not applicable") isn't taken from the test member.
-        if (k in jf) return;
-        if ((v[k] == null || v[k] === '') && pre[k] != null && pre[k] !== 0 && !(typeof pre[k] === 'number' && isNaN(pre[k]))) {
-          var f = def.fields.filter(function (x) { return x.k === k; })[0];
-          v[k] = got[k] = typeof pre[k] === 'string' ? pre[k] : f && f.kind === 'dec' ? String(Math.round(pre[k] * 100) / 100) : String(Math.round(pre[k]));
-        }
       });
     }
     if (id === 'caps' && !v.employerRate) v.employerRate = String(DATA.rates.tables.employer_rates.rows[0]);
@@ -2613,9 +2485,8 @@
   $('new-call').addEventListener('click', function () {
     state.q = ''; qEl.value = ''; state.tab = 'all'; state.sel = null; state.pinned = false; state.recent = []; state.ticks = {}; state.showHidden = false; state.callTicks = {}; state.callStartHidden = false; state.missOpen = false; state.calc = 'drawdown'; state.cf = {};
     state.product = '';
-    resetCalc(); state.dt = { from: '', n: '5', unit: 'business_days' }; state.calcPreset = null; state.stripOpen = false; state.memberError = null;
-    state.joinedTyped = false; state.joinFill = {}; setMember('', 'clear'); setJoined('', 'clear');
-    $('member-panel').hidden = true; $('member-pick').setAttribute('aria-expanded', 'false');
+    resetCalc(); state.dt = { from: '', n: '5', unit: 'business_days' }; state.calcPreset = null; state.memberError = null;
+    state.joinFill = {}; setMember('', 'clear'); setJoined('', 'clear');
     renderProducts(); render(); window.scrollTo(0, 0); qEl.focus();
     toast('Ready for the next call');
   });
@@ -2632,30 +2503,8 @@
     else if (state.calc === 'drawdown') runDrawdown();
     else if (SIMPLE[state.calc]) renderCalculators();
   });
-  $('member-file').addEventListener('change', function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(reader.result), list = Array.isArray(parsed) ? parsed : parsed.members;
-        var errs = CompanionMembers.validate(list);
-        if (errs.length) { toast('Not imported: ' + errs[0]); return; }
-        list.forEach(function (m) {
-          if (!MEMBERS[m.number]) DATA.members.push(m);
-          else DATA.members[DATA.members.indexOf(MEMBERS[m.number])] = m;
-          MEMBERS[m.number] = m;
-        });
-        renderMemberPanel();
-        toast('Imported ' + list.length + ' test member' + (list.length > 1 ? 's' : ''));
-      } catch (err) { toast('Not imported: that file isn\'t valid JSON'); }
-    };
-    reader.readAsText(file);
-    this.value = '';
-  });
-  $('clear-context').addEventListener('click', function () { state.joinedTyped = false; setMember('', 'clear'); setJoined('', 'clear'); state.product = ''; renderProducts(); showJoined(); render(); });
+  $('clear-context').addEventListener('click', function () { setMember('', 'clear'); setJoined('', 'clear'); state.product = ''; renderProducts(); showJoined(); render(); });
   $('joined').addEventListener('input', function () {
-    state.joinedTyped = !!this.value.trim();
     setJoined(this.value, 'joined');
     if (state.tab === 'calc') { if (SIMPLE[state.calc]) renderCalculators(); }
     else if (state.sel && TIMELINE_FOR[state.sel.id]) renderDetail();
@@ -2753,27 +2602,6 @@
     }
     if (t.hasAttribute('data-copy-proc')) { copy(procNote(PROCS[t.closest('[data-proc]').getAttribute('data-proc')])); return; }
     if (t.hasAttribute('data-reset-proc')) { var rp = t.closest('[data-proc]').getAttribute('data-proc'); state.ticks[rp] = {}; renderDetail(); return; }
-    if (t.hasAttribute('data-load-member')) {
-      setMember(t.getAttribute('data-load-member'), 'panel');
-      $('member-panel').hidden = true; $('member-pick').setAttribute('aria-expanded', 'false');
-      if (!state.pinned) state.sel = null;
-      render(); return;
-    }
-    if (t.hasAttribute('data-ms-toggle')) { state.stripOpen = !state.stripOpen; renderMemberStrip(); return; }
-    if (t.id === 'member-pick') {
-      var panel = $('member-panel'); panel.hidden = !panel.hidden; t.setAttribute('aria-expanded', String(!panel.hidden));
-      if (!panel.hidden) renderMemberPanel();
-      return;
-    }
-    if (t.hasAttribute('data-member-import')) { $('member-file').click(); return; }
-    if (t.hasAttribute('data-member-template')) {
-      var sample = { note: 'Fictional test members only. number: 3 digits. Account types: Accumulation 1, Accumulation 2, Personal Account, DBD, Retirement Phase, TTR, BIS.', members: [DATA.members[1]] };
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' }));
-      a.download = 'test-members-template.json'; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      return;
-    }
     if (t.hasAttribute('data-open-form')) { openItem('form', t.getAttribute('data-open-form')); return; }
     if (t.hasAttribute('data-open-timeframe')) { openItem('timeframe', t.getAttribute('data-open-timeframe')); return; }
     if (t.hasAttribute('data-open-rule')) { openItem('rule', t.getAttribute('data-open-rule')); return; }

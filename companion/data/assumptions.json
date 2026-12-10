@@ -93,20 +93,6 @@
       "check": "Check the account history for rollovers and other activity."
     },
     {
-      "id": "dasp-date",
-      "title": "DASP six-month date",
-      "assumed": "The visa has already expired or been cancelled by the six-month date. (Counting six months from departure is in the PDS.)",
-      "pds": "The PDS says super not claimed within six months of departing Australia is transferred to the ATO; the visa must also have expired or been cancelled.",
-      "check": "If the visa ended after departure, check which date applies."
-    },
-    {
-      "id": "spouse-split",
-      "title": "Spouse eligibility for a split",
-      "assumed": "Uses the spouse's age and whether they're recorded as retired; their preservation age comes from their date of birth.",
-      "pds": "The spouse must be under preservation age, or between preservation age and 65 and not retired.",
-      "check": "Confirm the spouse's work status with the member."
-    },
-    {
       "id": "carry-forward-relevance",
       "title": "When carry-forward is mentioned",
       "assumed": "Only raised for members who are working and either earn $100,000 or more or are making personal contributions.",
@@ -130,9 +116,9 @@
     {
       "id": "example-figures",
       "title": "Example figures",
-      "assumed": "With no member loaded, figures use an example balance of $500,000 at 5%.",
+      "assumed": "With no balance in the drawdown calculator, figures use an example balance of $500,000 at 5%.",
       "pds": "These match the PDS 'Gavin' example, not any member.",
-      "check": "Load a test member or use the drawdown calculator for real figures."
+      "check": "Enter the age and the balance in the drawdown calculator for real figures."
     },
     {
       "id": "first-of-month",

@@ -164,19 +164,6 @@ if (procedures) {
   }
 }
 
-const members = optional('members.json');
-if (members) {
-  const nums = new Set();
-  const TYPES = new Set(['Accumulation 1', 'Accumulation 2', 'Personal Account', 'DBD', 'Retirement Phase', 'TTR', 'BIS']);
-  for (const m of members.members) {
-    if (!/^\d{3}$/.test(m.number)) problems.push(`members.json: "${m.name}" needs a 3-digit number`);
-    if (nums.has(m.number)) problems.push(`members.json: duplicate member number ${m.number}`);
-    nums.add(m.number);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(m.dob)) problems.push(`members.json: ${m.number} has a bad date of birth`);
-    for (const a of m.accounts) if (!TYPES.has(a.type)) problems.push(`members.json: ${m.number} has unknown account type "${a.type}"`);
-  }
-}
-
 // Assumption markers {{id:words}} in any data file must name a registered assumption.
 const assumptionIds = new Set(read('assumptions.json').items.map((a) => a.id));
 for (const f of ['rates.json', 'timeframes.json', 'explainers.json', 'procedures.json', 'forms-extra.json']) {
