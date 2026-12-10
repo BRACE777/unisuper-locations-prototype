@@ -7,10 +7,10 @@ import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const ctx = vm.createContext({ console });
-for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'calcs.js']) {
+for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'calcs.js', 'guides.js']) {
   vm.runInContext(readFileSync(new URL(`src/${f}`, root), 'utf8'), ctx, { filename: f });
 }
-const { CompanionSearch, CompanionDates: D, CompanionDrawdown, CompanionParse: P, CompanionCalcs: C } = vm.runInContext('({ CompanionSearch, CompanionDates, CompanionDrawdown, CompanionParse, CompanionCalcs })', ctx);
+const { CompanionSearch, CompanionDates: D, CompanionDrawdown, CompanionParse: P, CompanionCalcs: C, CompanionGuides } = vm.runInContext('({ CompanionSearch, CompanionDates, CompanionDrawdown, CompanionParse, CompanionCalcs, CompanionGuides })', ctx);
 const data = JSON.parse(readFileSync(new URL('dist/companion-data.json', root), 'utf8'));
 const engine = CompanionSearch.create(data);
 const strip = (t) => String(t).replace(/\{\{[a-z0-9-]+:/g, '').replace(/\}\}/g, '');
@@ -282,7 +282,7 @@ test('checklists: every member note uses an age condition and only the blanks an
 test('assumptions: every marker in the code and data names a registered assumption', () => {
   const ids = new Set(data.assumptions.map((a) => a.id));
   const used = new Set();
-  for (const f of ['app.js', 'drawdown.js', 'figures.js', 'calcs.js']) {
+  for (const f of ['app.js', 'drawdown.js', 'figures.js', 'calcs.js', 'guides.js']) {
     const src = readFileSync(new URL(`src/${f}`, root), 'utf8');
     for (const m of src.matchAll(/\{\{([a-z0-9-]+):/g)) used.add(m[1]);
     for (const m of src.matchAll(/assume(?:Span)?\('([a-z0-9-]+)'/g)) used.add(m[1]);
@@ -339,7 +339,7 @@ function loadApp(patch) {
   };
   const window = { __companionTest: {}, localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, scrollTo() {}, innerWidth: 1366, innerHeight: 768, isSecureContext: false };
   const appCtx = vm.createContext({ console, document, window, navigator: {}, setTimeout, clearTimeout, URL, Blob: class {} });
-  for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'calcs.js', 'charts.js', 'app.js']) {
+  for (const f of ['search.js', 'dates.js', 'parse.js', 'drawdown.js', 'figures.js', 'calcs.js', 'guides.js', 'charts.js', 'app.js']) {
     vm.runInContext(readFileSync(new URL(`src/${f}`, root), 'utf8'), appCtx, { filename: f, timeout: 5000 });
   }
   appCtx.api = window.__companionTest.api;
@@ -823,4 +823,104 @@ test('date calculator: the situation search finds timeframes it can count', () =
   const part = vm.runInContext(`api.dtMatchesHtml('withdr')`, app);
   assert.match(part, /data-dt-pick="pension-lump-sum"/, 'a part-word still matches');
   assert.ok((part.match(/data-dt-pick=/g) || []).length > 1, 'a part-word finds more than one');
+});
+
+// ----- guided answers -----
+const G = CompanionGuides.create(data.rates, C);
+const GTODAY = new Date(2026, 11, 10);
+const ruleIds = new Set(data.rules.map((r) => r.id));
+
+test('guides: questions with a figure for an answer get the right guide, and others get none', () => {
+  const want = {
+    'what is their minimum annual payment': 'g-pension-min', 'minimum pension payment': 'g-pension-min', 'how much do they have to take from their pension': 'g-pension-min',
+    'ttr max': 'g-pension-max', 'maximum ttr payment': 'g-pension-max', 'when can i access my super': 'g-access', 'can I withdraw my super': 'g-access',
+    'perservation age': 'g-preservation', 'is tax taken from my lump sum': 'g-withdrawal-tax', 'tax on death benefit to adult child': 'g-death-tax',
+    'concessional cap': 'g-cc-cap', 'salary sacrifice limit': 'g-cc-cap', 'non concessional cap': 'g-ncc-cap', 'bring forward': 'g-ncc-cap',
+    'co-contribution': 'g-cocontrib', 'listo': 'g-listo', 'spouse contribution': 'g-spouse', 'div 293': 'g-div293', 'why dont i have insurance': 'g-default-cover',
+    'when does my tpd stop': 'g-cover-ends', 'transfer balance cap': 'g-tbc', 'downsizer': 'g-downsizer', 'work test': 'g-contrib-age', 'can i contribute at 76': 'g-contrib-age',
+    'inactive account sent to ato': 'g-inactive', 'switch from dbd to accumulation 2': 'g-dbd-switch', 'indexed pension': 'g-dbip', 'grandfathered ntc': 'g-ntc-grandfather',
+    'minimum to start a pension': 'g-start-pension', 'start a pension': 'g-start-pension'
+  };
+  for (const [q, id] of Object.entries(want)) assert.equal(G.match(engine.correctQuery(q).text)?.id, id, q);
+  for (const q of ['change my bank', 'how long withdrawal', 'noi deadline', 'split with my wife', 'death benefit nomination', 'claim a deduction', 'tpd claim form', 'cooling off'])
+    assert.equal(G.match(engine.correctQuery(q).text), null, q);
+});
+
+test('guides: every path through every guide answers cleanly and names real rule cards', () => {
+  const tries = { age: ['20', '55', '58', '62', '66', '70', '76', '80'], money: ['20000', '45000', '60000', '300000', '1900000', '2200000'], number: ['30', '65'],
+    date: ['1988-03-15', '1996-03-03', '2005-06-01', '2025-06-01'], dob: ['1959-05-14', '1964-08-01'] };
+  let answers = 0;
+  for (const g of G.list) {
+    const walk = (ans, depth) => {
+      const r = G.run(g, ans, { age: null, product: '', today: GTODAY });
+      if (r.pending) {
+        assert.ok(depth < 6, `${g.id}: too many questions`);
+        const s = r.pending.step, vals = s.kind === 'choice' ? s.options.map((o) => o.v) : tries[s.kind];
+        for (const v of vals) walk({ ...ans, [s.key]: v }, depth + 1);
+        return;
+      }
+      for (const extra of [{}, Object.fromEntries(r.later.map((row) => [row.step.key, tries[row.step.kind][3] ?? tries[row.step.kind][0]]))]) {
+        const a = G.run(g, { ...ans, ...extra }, { age: null, product: '', today: GTODAY }).result;
+        const text = JSON.stringify(a);
+        assert.ok(a.head && !/undefined|NaN|null/.test(text), `${g.id} ${JSON.stringify(ans)}: ${text}`);
+        assert.ok(a.cards.length, `${g.id}: no rule cards`);
+        for (const id of a.cards) assert.ok(ruleIds.has(id), `${g.id}: unknown rule card ${id}`);
+        answers++;
+      }
+    };
+    walk({}, 0);
+  }
+  assert.ok(answers > 150, `only ${answers} answers checked`);
+});
+
+test('guides: figures match the rates and calculators, and the boxes answer questions', () => {
+  const run = (id, ans, c = {}) => G.run(G.byId[id], ans, { age: null, product: '', today: GTODAY, ...c });
+  assert.equal(strip(run('g-pension-min', { account: 'rp', age: '67', balance: '500000' }).result.head), 'Minimum 5% of the balance a year: about $25,000');
+  assert.match(run('g-pension-min', { account: 'ttr', age: '62', balance: '300000' }).result.lines.join(' '), /TTR maximum: 10% .*\$30,000/);
+  assert.equal(run('g-pension-max', { account: 'ttr', balance: '300000' }).result.head, '10% of the balance a year: $30,000');
+  assert.equal(run('g-ncc-cap', { age: '50', tsb: '1900000' }).result.head, '$260,000 over two years (bring-forward)');
+  assert.equal(run('g-ncc-cap', { age: '50', tsb: '2200000' }).result.head, 'Nil: total super balance is $2,100,000 or more');
+  assert.equal(run('g-cocontrib', { income: '40000', ncc: '1000' }).result.head, '$500');
+  assert.equal(run('g-div293', { income: '240000', cc: '30000' }).result.head, 'Likely: 15% on $20,000 = $3,000');
+  assert.equal(run('g-dbd-switch', { joined: '2025-06-01' }).result.head, 'Yes, until 1 Jun 2027');
+  assert.match(run('g-dbip', { joined: '1988-03-15' }).result.head, /Division A or B/);
+  // The Member and Product boxes answer the first two questions, so the answer is there straight away.
+  const r = run('g-pension-min', {}, { age: 70, product: 'rp' });
+  assert.equal(r.steps.map((s) => s.from).join(), 'product,age');
+  assert.equal(strip(r.result.head), 'Minimum 5% of the balance a year');
+  assert.equal(r.later[0].step.key, 'balance', 'the balance is offered to make it exact');
+  // A typed answer wins over the box.
+  assert.equal(run('g-pension-min', { account: 'ttr' }, { age: 70, product: 'rp' }).values.account, 'ttr');
+  // The question's own words answer what they can, and a typed answer still wins.
+  assert.equal(run('g-withdrawal-tax', {}, { q: 'is tax taken from my lump sum', age: 55 }).result.head, 'Taxable component: 22% or marginal rate, whichever is lower');
+  assert.equal(run('g-pension-min', {}, { q: 'ttr minimum at 67', age: 50 }).steps.map((s) => s.from + ':' + s.value).join(), 'search:ttr,search:67');
+  assert.equal(run('g-death-tax', {}, { q: 'tax on a lump sum death benefit to my adult son' }).values.who, 'adult');
+  assert.equal(run('g-withdrawal-tax', {}, { q: 'tax on a pension lump sum' }).pending.step.key, 'form', 'both named: still asks');
+  assert.equal(run('g-pension-min', { account: 'rp' }, { q: 'ttr minimum' }).values.account, 'rp');
+  // The Joined DBD box answers the DBD questions.
+  assert.match(run('g-dbd-switch', {}, { joined: '2010-01-01' }).result.head, /^No: the two years ended 1 Jan 2012/);
+});
+
+test('guides: offered as one search result, first, and answered from the boxes in the list', () => {
+  const app = loadApp();
+  const run = (js) => vm.runInContext(js, app, { timeout: 2000 });
+  run("api.state.q = 'what is their minimum annual payment'");
+  let list = run('api.railModel().list.map((r) => r.type + ":" + r.id)');
+  assert.equal(list[0], 'guide:g-pension-min');
+  assert.equal(list.filter((x) => x.startsWith('guide:')).length, 1);
+  assert.ok(list.length > 1, 'the usual results are still there');
+  assert.match(run("api.subOf('guide', api.itemOf('guide', 'g-pension-min'))"), /Which pension/);
+  run("api.state.product = 'ttr'; api.setMember('63', 'member')");
+  assert.equal(run("api.subOf('guide', api.itemOf('guide', 'g-pension-min'))"), 'Minimum 4% of the balance a year');
+  const html = run("api.RENDER.guide(api.itemOf('guide', 'g-pension-min'))");
+  assert.match(html, /from the Product box/);
+  assert.match(html, /from the Member box/);
+  assert.match(html, /data-open-rule="min-pct"/);
+  assert.match(html, /class="sources"/);
+  // Only on the Search tab, and not for searches that aren't this kind of question.
+  run("api.state.tab = 'rule'");
+  assert.ok(!run('api.railModel().list.some((r) => r.type === "guide")'));
+  run("api.state.tab = 'all'; api.state.q = 'change my bank'");
+  assert.ok(!run('api.railModel().list.some((r) => r.type === "guide")'));
+  for (const g of G.list) { app.gid = g.id; assert.doesNotMatch(run('api.RENDER.guide(api.itemOf("guide", gid))'), /undefined|NaN/, g.id); }
 });

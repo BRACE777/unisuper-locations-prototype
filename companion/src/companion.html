@@ -25,11 +25,9 @@
   <div class="subbar">
     <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
     <div class="context">
-      <label class="field"><span class="label">Member</span><input id="member" type="text" autocomplete="off" placeholder="age or DOB" title="Type an age (67) or a date of birth in any format: 14/5/1959, 14.05.59, 14 May 1959"></label>
-      <span class="echo" id="member-echo"></span>
-      <span class="joined" id="joined-wrap"><label class="field"><span class="label">Joined DBD</span><input id="joined" type="text" autocomplete="off" placeholder="if DBD" title="The date they joined the DBD, in any format: 3/3/1996, 3 Mar 1996. Fills the DBD calculators: Benefit Service (taken as continuous since joining), service before 2015 and 2002, and the NTC and indexed pension categories."></label>
-      <span class="jt jt-compact" id="joined-timeline"></span><span class="echo" id="joined-echo"></span></span>
-      <label class="field"><span class="label">Product</span><select id="product" aria-label="Product filter"></select></label>
+      <span class="ctx" id="member-wrap"><label class="pill"><span class="label">Member</span><input id="member" type="text" autocomplete="off" placeholder="age or DOB" title="Type an age (67) or a date of birth in any format: 14/5/1959, 14.05.59, 14 May 1959"></label><span class="echo" id="member-echo"></span></span>
+      <span class="ctx joined" id="joined-wrap"><label class="pill"><span class="label">Joined DBD</span><input id="joined" type="text" autocomplete="off" placeholder="if DBD" title="The date they joined the DBD, in any format: 3/3/1996, 3 Mar 1996. Fills the DBD calculators: Benefit Service (taken as continuous since joining), service before 2015 and 2002, and the NTC and indexed pension categories."></label><span class="jt jt-compact" id="joined-timeline"></span><span class="echo pop" id="joined-echo" role="status"></span></span>
+      <label class="pill"><span class="label">Product</span><select id="product" aria-label="Product filter"></select></label>
       <button class="link" id="clear-context" type="button">Clear</button>
     </div>
   </div>

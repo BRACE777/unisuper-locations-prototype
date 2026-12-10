@@ -35,7 +35,7 @@
   // Every launch starts on the quiet start screen; 'recent' is what was opened during this call.
   var state = { ticks: {}, q: '', product: '', tab: 'all', memberText: '', age: null, dob: null, showHidden: false, calcPreset: null,
     sel: null, pinned: false, recent: [], railList: [], callTicks: {}, callStartHidden: false, missOpen: false, calc: 'drawdown', cf: {},
-    joined: null, joinedText: '', joinFill: {} };
+    joined: null, joinedText: '', joinFill: {}, ga: {} };
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -629,7 +629,7 @@
     return 'Checklist: ' + p.title + '\n' + p.steps.map(function (st, i) { return (ticks[i] ? '[x] ' : '[ ] ') + (i + 1) + '. ' + plain(st.do); }).join('\n');
   }
 
-  var RENDER = { procedure: procedureCard, rule: ruleCard, form: formCard, timeframe: timeframeCard, explainer: explainerCard };
+  var RENDER = { procedure: procedureCard, rule: ruleCard, form: formCard, timeframe: timeframeCard, explainer: explainerCard, guide: function (g) { return guideCard(g); } };
 
   function highlight(snippet, terms) {
     var out = esc(snippet);
@@ -659,10 +659,104 @@
     return order.map(function (k) { return [k, g[k]]; });
   }
 
-  var TYPE_ONE = { procedure: 'Checklist', rule: 'Rule', form: 'Form', timeframe: 'Timeframe', explainer: 'Explainer' };
+  var TYPE_ONE = { procedure: 'Checklist', rule: 'Rule', form: 'Form', timeframe: 'Timeframe', explainer: 'Explainer', guide: 'Quick answer' };
+  // ----- guided answers -----
+  // One search result for questions with a figure for an answer: it asks what the answer turns on, one question
+  // at a time, using what the Member, Joined DBD and Product boxes already know. See src/guides.js.
+  var GUIDES = CompanionGuides.create(DATA.rates, CompanionCalcs);
+  var GUIDE_FROM = { age: 'Member', dob: 'Member', joined: 'Joined DBD', product: 'Product' };
+  function guideCtx() { return { age: currentAge(), dob: state.dob, product: state.product, joined: state.joined, today: P.today(), q: state.q.trim() ? engine.correctQuery(state.q).text : '' }; }
+  function guideRun(g) { return GUIDES.run(g, state.ga[g.id], guideCtx()); }
+  function guideFor(q) { return q.trim() ? GUIDES.match(engine.correctQuery(q).text) : null; }
+  function guideSub(g) {
+    var r = guideRun(g);
+    return r.result ? plain(r.result.head) : 'Asks ' + (r.steps.length ? 'one more thing' : 'a question or two') + ', then answers: ' + r.pending.step.q;
+  }
+  function guideShown(s, v) {
+    if (v == null || v === '') return '';
+    if (s.kind === 'money') return (+v).toLocaleString('en-AU');
+    if (s.kind === 'date' || s.kind === 'dob') return dmy(CompanionDates.parse(v));
+    return String(v);
+  }
+  var GUIDE_HINT = { age: '67 or 14/5/1959', dob: '14/5/1959', date: '3/3/1996', money: '500000 or 500k', number: '45' };
+  function guideStep(row, now) {
+    var s = row.step, ctl;
+    if (s.kind === 'choice') {
+      ctl = '<span class="chips">' + s.options.map(function (o) {
+        return '<button type="button" class="chip" role="radio" data-guide-pick="' + esc(s.key) + '" data-v="' + esc(o.v) + '" aria-checked="' + (row.value === o.v) + '">' + esc(o.label) + '</button>';
+      }).join('') + '</span>';
+    } else {
+      ctl = '<input class="g-input" type="text" inputmode="' + (s.kind === 'money' || s.kind === 'number' ? 'decimal' : 'text') + '" autocomplete="off" data-guide-input="' + esc(s.key) + '" data-kind="' + s.kind + '" value="' + esc(guideShown(s, row.value)) + '" placeholder="' + esc(GUIDE_HINT[s.kind] || '') + '" aria-label="' + esc(s.q) + '"><span class="echo g-echo"></span>';
+    }
+    var from = row.from === 'search' ? '<span class="g-from">from the question</span>' : row.from && row.from !== 'typed' ? '<span class="g-from">from the ' + GUIDE_FROM[row.from] + ' box</span>' : '';
+    return '<li class="g-step' + (now ? ' now' : '') + (row.value != null ? ' done' : '') + '"><span class="g-q">' + esc(s.q) + from + '</span><span class="g-a">' + ctl + '</span></li>';
+  }
+  function guideCard(g) {
+    var r = guideRun(g), typed = Object.keys(state.ga[g.id] || {}).length;
+    var html = '<article class="card guide" data-guide="' + esc(g.id) + '">' +
+      head('Quick answer', badge(r.result ? 'Answered' : 'Question ' + (r.steps.length + 1), r.result ? 'positive' : '')) +
+      '<h3 class="card-title">' + esc(g.title) + '</h3>' +
+      '<ol class="g-steps">' + r.steps.map(function (row) { return guideStep(row, false); }).join('') + (r.pending ? guideStep(r.pending, true) : '') + '</ol>';
+    if (r.result) {
+      var a = r.result, cards = (a.cards || []).filter(function (id) { return RULES[id]; });
+      html += '<div class="g-answer' + (a.tone ? ' ' + a.tone : '') + '"><span class="label">Answer</span><p class="answer">' + rich(a.head) + '</p>' +
+        (a.lines && a.lines.length ? '<ul class="g-lines">' + a.lines.map(function (l) { return '<li>' + rich(l) + '</li>'; }).join('') + '</ul>' : '') +
+        (r.later.length ? '<ol class="g-steps g-later"><span class="label">For an exact figure</span>' + r.later.map(function (row) { return guideStep(row, false); }).join('') + '</ol>' : '') +
+        '<div class="actions">' + cards.map(function (id) { return '<button class="btn sm ghost" data-open-rule="' + esc(id) + '">Rule: ' + esc(RULES[id].q) + '</button>'; }).join('') +
+        (a.calc && CALC_BY_ID[a.calc] ? calcLink('btn sm', a.calc) : '') +
+        '<button class="btn sm" data-guide-copy data-main-copy>Copy answer</button>' + (typed ? '<button class="btn sm ghost" data-guide-reset>Start again</button>' : '') + '</div></div>';
+      var srcs = [], ato = [], seen = {};
+      cards.forEach(function (id) {
+        (RULES[id].sources || []).forEach(function (s) { var k = s.doc + '|' + s.quote; if (!seen[k]) { seen[k] = 1; srcs.push(s); } });
+        (RULES[id].ato || []).forEach(function (s) { var k = (s.url || s.doc) + '|' + s.quote; if (!seen[k]) { seen[k] = 1; ato.push(s); } });
+      });
+      html += sourcesHtml(srcs, ato);
+    } else if (typed) html += '<div class="actions"><button class="btn sm ghost" data-guide-reset>Start again</button></div>';
+    html += '<p class="meta g-note">' + (r.result ? 'Worked out from the rule cards above for the details given. ' : 'The Member, Joined DBD and Product boxes answer what they can. ') + 'Nothing typed here is saved or sent.</p>';
+    return html + '</article>';
+  }
+  function guideText(g) {
+    var r = guideRun(g);
+    if (!r.result) return g.title;
+    return g.title + '\n' + r.steps.map(function (row) {
+      var s = row.step, v = s.kind === 'choice' ? s.options.filter(function (o) { return o.v === row.value; })[0].label : guideShown(s, row.value);
+      return s.q + ' ' + v;
+    }).join('\n') + '\nAnswer: ' + plain(r.result.head) + (r.result.lines || []).map(function (l) { return '\n- ' + plain(l); }).join('');
+  }
+  // A typed answer: ages and dates of birth go to the Member box, join dates to Joined DBD, so the rest of the
+  // companion uses them too; amounts stay with the question.
+  var guideTimer = null;
+  function guideInput(el) {
+    var id = el.closest('[data-guide]').getAttribute('data-guide'), k = el.getAttribute('data-guide-input'), kind = el.getAttribute('data-kind'), t = el.value.trim();
+    var echo = el.nextElementSibling, ok = false, apply;
+    if (!t) { ok = true; apply = function () { if (kind === 'age' || kind === 'dob') setMember('', 'guide'); else if (kind === 'date') setJoined('', 'guide'); else if (state.ga[id]) delete state.ga[id][k]; }; }
+    else if (kind === 'age' || kind === 'dob') {
+      var r = P.parseAgeOrDate(t);
+      ok = r && (kind === 'dob' ? !!r.dob : (r.age != null || r.dob));
+      if (ok) apply = function () { setMember(t, 'guide'); };
+    } else if (kind === 'date') {
+      var d = P.parseDate(t, 'past');
+      ok = d && d < P.today() && d.getFullYear() >= 1950;
+      if (ok) apply = function () { setJoined(t, 'guide'); };
+    } else {
+      var n = kind === 'money' ? P.parseMoney(t) : /^\d{1,3}$/.test(t) ? +t : null;
+      ok = n != null;
+      if (ok) apply = function () { (state.ga[id] = state.ga[id] || {})[k] = String(n); };
+    }
+    if (echo) { echo.textContent = ok ? '' : kind === 'money' ? 'Try 500000, $500,000 or 500k' : kind === 'number' ? 'A whole number' : 'Try ' + GUIDE_HINT[kind]; echo.classList.toggle('bad', !ok); }
+    clearTimeout(guideTimer);
+    if (!ok) return;
+    guideTimer = setTimeout(function () {
+      apply();
+      renderWorkspace(true);
+      var again = ws && ws.detail.querySelector('[data-guide-input="' + k + '"]');
+      if (again) { again.focus(); var L = again.value.length; try { again.setSelectionRange(L, L); } catch (e) { /* not a text input */ } }
+    }, 350);
+  }
+
   var TYPE_TAB = { procedure: 'proc', rule: 'rule', form: 'form', timeframe: 'timeframe', explainer: 'explainer' };
   function itemOf(type, id) {
-    return type === 'procedure' ? PROCS[id] : type === 'rule' ? RULES[id] : type === 'form' ? FORMS[id] : type === 'timeframe' ? TIMEFRAMES[id] : type === 'explainer' ? EXPLAINERS[id] : null;
+    return type === 'guide' ? GUIDES.byId[id] || null : type === 'procedure' ? PROCS[id] : type === 'rule' ? RULES[id] : type === 'form' ? FORMS[id] : type === 'timeframe' ? TIMEFRAMES[id] : type === 'explainer' ? EXPLAINERS[id] : null;
   }
   function titleOf(type, x) {
     return type === 'rule' ? x.q : type === 'timeframe' ? x.task : x.title;
@@ -670,6 +764,7 @@
   // The one line under a result: enough to answer from the list without opening it.
   function subOf(type, x) {
     if (type === 'rule') return plain(x.a);
+    if (type === 'guide') return guideSub(x);
     if (type === 'timeframe') { var due = dueDate(x); return x.timeframe + (due ? ' · from today: ' + shortDate(due) : ''); }
     if (type === 'form') return x.summary || '';
     if (type === 'procedure') return x.steps.length + ' steps · ' + x.when;
@@ -707,7 +802,10 @@
       res.results.forEach(function (r) { counts[r.type] = (counts[r.type] || 0) + 1; });
       var list = res.results.filter(function (r) { return !tab.types || tab.types.indexOf(r.type) >= 0; })
         .map(function (r) { return { type: r.type, id: r.item.id, item: r.item }; });
-      return { search: true, res: res, counts: counts, total: res.results.length, list: list, groups: null };
+      // A question with a figure for an answer gets one guided result, first in the list.
+      var g = state.tab === 'all' ? guideFor(state.q) : null;
+      if (g) list.unshift({ type: 'guide', id: g.id, item: g });
+      return { search: true, res: res, counts: counts, total: res.results.length + (g ? 1 : 0), list: list, groups: null };
     }
     var type = tab.types && tab.types[0];
     var source = { procedure: DATA.procedures, rule: DATA.rules.filter(function (r) { return !state.product || !r.products.length || r.products.indexOf(state.product) >= 0; }),
@@ -769,6 +867,7 @@
       DATA.procedures.forEach(function (p) { if (p.steps.some(function (s) { return s.rule === x.id; })) add('procedure', p.id); });
     }
     if (type === 'procedure') x.steps.forEach(function (s) { if (s.form) add('form', s.form); if (s.rule) add('rule', s.rule); });
+    if (type === 'guide') { var gr = guideRun(x); ((gr.result && gr.result.cards) || []).forEach(function (id) { add('rule', id); }); }
     if (type === 'form') DATA.procedures.forEach(function (p) { if (p.steps.some(function (s) { return s.form === x.id; })) add('procedure', p.id); });
     if (type === 'explainer') (x.links || []).forEach(function (l) {
       if (l.proc) add('procedure', l.proc); if (l.rule) add('rule', l.rule); if (l.form) add('form', l.form); if (l.timeframe) add('timeframe', l.timeframe); if (l.explainer) add('explainer', l.explainer);
@@ -1021,6 +1120,13 @@
     var n = P.parseMoney(text);
     setEcho(id, n != null ? money(n) : 'Not an amount. Try 500000, $500,000 or 500k', n == null);
   }
+  // The header shows just the age for a date of birth (the box already shows a typed age); the calculator says more.
+  function memberEchoShort() {
+    if (!state.memberText.trim()) return '';
+    if (state.dob) return 'age ' + currentAge();
+    if (state.age != null) return '';
+    return state.memberError || 'Type an age (67) or a date of birth (14/5/1959)';
+  }
   function memberEcho() {
     var t = state.memberText;
     if (!t.trim()) return '';
@@ -1038,7 +1144,7 @@
     var bad = text.trim() && state.dob == null && state.age == null;
     if (from !== 'member') $('member').value = text;
     if (from !== 'dd-member' && $('dd-member')) $('dd-member').value = text;
-    setEcho('member', memberEcho(), bad);
+    setEcho('member', memberEchoShort(), bad);
     setEcho('dd-member', memberEcho(), bad);
   }
 
@@ -1068,7 +1174,7 @@
     if (from !== 'joined') $('joined').value = t;
     var bad = !!t.trim() && !state.joined;
     setEcho('joined', bad ? 'Not a past date I recognise. Try 3/3/1996 or 3 Mar 1996' : state.joined ? joinedFacts(state.joined) : '', bad);
-    $('joined-timeline').innerHTML = state.joined ? joinTimelineSvg(state.joined, true) : '';
+    $('joined-timeline').innerHTML = state.joined ? joinTimelineSvg(state.joined, 'mini') : '';
     // In the DBD calculators, values filled automatically (and not changed since) give way to the new date's.
     if (state.joined !== was) Object.keys(state.joinFill).filter(function (id) { return JOIN_FILL[id]; }).forEach(function (id) {
       var v = state.cf[id] || {}, filled = state.joinFill[id];
@@ -1090,7 +1196,8 @@
   function joinApplies(mk, j) { return mk.on === 'before' ? j < mk.d : j >= mk.d; }
   // An SVG timeline of the marks, with the join date (and the Accumulation 2 window while it's open) when known.
   function joinTimelineSvg(j, compact) {
-    var W = compact ? 440 : 560, H = compact ? 50 : 58, pad = 16, yA = compact ? 26 : 32;
+    // 'mini' is the header's one-line version: no year labels or join label (hover a mark for what it means).
+    var mini = compact === 'mini', W = mini ? 200 : compact ? 440 : 560, H = mini ? 22 : compact ? 50 : 58, pad = mini ? 6 : 16, yA = mini ? 11 : compact ? 26 : 32;
     var now = P.today(), t = function (iso) { return CompanionDates.parse(iso).getTime(); };
     var y0 = Math.min(1985, j ? +j.slice(0, 4) - 1 : 1985), t0 = new Date(y0, 0, 1).getTime(), t1 = new Date(now.getFullYear() + 1, 6, 1).getTime();
     var x = function (ms) { return Math.round((pad + (ms - t0) / (t1 - t0) * (W - 2 * pad)) * 10) / 10; };
@@ -1103,13 +1210,14 @@
     JOIN_MARKS.forEach(function (mk) {
       var cls = j ? (joinApplies(mk, j) ? ' jt-on' : ' jt-off') : '', mx = x(t(mk.d));
       out += '<g class="jt-mark' + cls + '"><title>' + esc(mk.what) + '</title><line x1="' + mx + '" y1="' + (yA - 6) + '" x2="' + mx + '" y2="' + (yA + 6) + '"/><circle cx="' + mx + '" cy="' + yA + '" r="4"/>' +
-        '<text x="' + mx + '" y="' + (yA + 19) + '" text-anchor="middle">' + mk.y + '</text></g>';
+        (mini ? '' : '<text x="' + mx + '" y="' + (yA + 19) + '" text-anchor="middle">' + mk.y + '</text>') + '</g>';
     });
     var tx = x(now.getTime());
     out += '<g class="jt-today"><line x1="' + tx + '" y1="' + (yA - 8) + '" x2="' + tx + '" y2="' + (yA + 8) + '"/></g>';
     if (j) {
       var jx = x(t(j)), label = 'Joined ' + P.fmt(CompanionDates.parse(j)), anchor = jx > W - 120 ? 'end' : jx < 120 ? 'start' : 'middle';
-      out += '<g class="jt-me"><line x1="' + jx + '" y1="' + (yA - 12) + '" x2="' + jx + '" y2="' + (yA + 6) + '"/><path d="M' + (jx - 4) + ' ' + (yA - 14) + 'h8l-4 5z"/>' +
+      out += mini ? '<g class="jt-me"><title>' + esc(label) + '</title><line x1="' + jx + '" y1="' + (yA - 9) + '" x2="' + jx + '" y2="' + (yA + 9) + '"/></g>'
+        : '<g class="jt-me"><line x1="' + jx + '" y1="' + (yA - 12) + '" x2="' + jx + '" y2="' + (yA + 6) + '"/><path d="M' + (jx - 4) + ' ' + (yA - 14) + 'h8l-4 5z"/>' +
         '<text x="' + jx + '" y="' + (yA - 17) + '" text-anchor="' + anchor + '">' + esc(label) + '</text></g>';
     }
     return out + '</svg>';
@@ -2453,7 +2561,7 @@
 
   function renderProducts() {
     $('product').innerHTML = PRODUCTS.map(function (p) {
-      return '<option value="' + p.id + '"' + (state.product === p.id ? ' selected' : '') + '>' + esc(p.label) + '</option>';
+      return '<option value="' + p.id + '"' + (state.product === p.id ? ' selected' : '') + ' title="' + esc(p.label) + '">' + esc(p.short || p.label) + '</option>';
     }).join('');
     $('product').classList.toggle('set', !!state.product);
   }
@@ -2486,7 +2594,7 @@
     state.q = ''; qEl.value = ''; state.tab = 'all'; state.sel = null; state.pinned = false; state.recent = []; state.ticks = {}; state.showHidden = false; state.callTicks = {}; state.callStartHidden = false; state.missOpen = false; state.calc = 'drawdown'; state.cf = {};
     state.product = '';
     resetCalc(); state.dt = { from: '', n: '5', unit: 'business_days' }; state.calcPreset = null; state.memberError = null;
-    state.joinFill = {}; setMember('', 'clear'); setJoined('', 'clear');
+    state.joinFill = {}; state.ga = {}; setMember('', 'clear'); setJoined('', 'clear');
     renderProducts(); render(); window.scrollTo(0, 0); qEl.focus();
     toast('Ready for the next call');
   });
@@ -2507,8 +2615,10 @@
   $('joined').addEventListener('input', function () {
     setJoined(this.value, 'joined');
     if (state.tab === 'calc') { if (SIMPLE[state.calc]) renderCalculators(); }
+    else if (state.sel && state.sel.type === 'guide' && ws) renderWorkspace(true);
     else if (state.sel && TIMELINE_FOR[state.sel.id]) renderDetail();
   });
+  main.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-guide-input')) guideInput(e.target); });
 
   // Enter moves to the next field in a calculator, like Tab.
   main.addEventListener('keydown', function (e) {
@@ -2602,6 +2712,17 @@
     }
     if (t.hasAttribute('data-copy-proc')) { copy(procNote(PROCS[t.closest('[data-proc]').getAttribute('data-proc')])); return; }
     if (t.hasAttribute('data-reset-proc')) { var rp = t.closest('[data-proc]').getAttribute('data-proc'); state.ticks[rp] = {}; renderDetail(); return; }
+    if (t.hasAttribute('data-guide-pick')) {
+      var gid = t.closest('[data-guide]').getAttribute('data-guide');
+      (state.ga[gid] = state.ga[gid] || {})[t.getAttribute('data-guide-pick')] = t.getAttribute('data-v');
+      renderWorkspace(true);
+      // Straight on to the next question when it needs typing.
+      var nextIn = ws && ws.detail.querySelector('.g-step.now .g-input');
+      if (nextIn) nextIn.focus();
+      return;
+    }
+    if (t.hasAttribute('data-guide-reset')) { delete state.ga[t.closest('[data-guide]').getAttribute('data-guide')]; renderWorkspace(true); return; }
+    if (t.hasAttribute('data-guide-copy')) { copy(guideText(GUIDES.byId[t.closest('[data-guide]').getAttribute('data-guide')])); return; }
     if (t.hasAttribute('data-open-form')) { openItem('form', t.getAttribute('data-open-form')); return; }
     if (t.hasAttribute('data-open-timeframe')) { openItem('timeframe', t.getAttribute('data-open-timeframe')); return; }
     if (t.hasAttribute('data-open-rule')) { openItem('rule', t.getAttribute('data-open-rule')); return; }
@@ -2708,7 +2829,7 @@
   updateFoot();
 
   // The tests render every card through these (see test/companion.test.mjs); unused in the page.
-  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, setJoined: setJoined, simpleValues: simpleValues, timelineSlot: timelineSlot, joinTimelineSvg: joinTimelineSvg, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml };
+  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, railModel: railModel, subOf: subOf, itemOf: itemOf, guideRun: guideRun, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, setJoined: setJoined, simpleValues: simpleValues, timelineSlot: timelineSlot, joinTimelineSvg: joinTimelineSvg, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml };
 
   if (!TABS.some(function (t) { return t.id === state.tab; })) state.tab = 'all';
   renderProducts();
