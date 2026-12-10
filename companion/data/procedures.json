@@ -351,7 +351,7 @@
             "doc": "ins",
             "quote": "haven’t requested to defer the defined benefit component of your DBD membership"
           },
-          "calc": "dbdefer"
+          "calc": "dbdfuture"
         },
         {
           "do": "Explain moving to Accumulation 1: transitioned cover is automatic if eligible, with premiums from the account.",

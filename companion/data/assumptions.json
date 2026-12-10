@@ -296,6 +296,13 @@
       "check": "For Accumulation 2, the online account has an estimate calculator. For Accumulation 1, the welcome letter confirms the cover."
     },
     {
+      "id": "dbd-future",
+      "title": "Future defined benefit",
+      "assumed": "Both Benefit Salaries grow at the rate entered every year until leaving, the Service Fraction entered applies to every year from now, and the Average Contribution Factor stays as entered. The 3.5% starting figure is the long-term salary growth the DBD's actuaries assume. Ages are whole years from now.",
+      "pds": "The DBD and Accumulation 2 PDS gives the formula; Benefit Salary is worked out from actual salaries over the last five years (three for service before 2015) when the benefit is calculated.",
+      "check": "For a quote, use the member's benefit statement or online account, or ask UniSuper; projections are estimates only."
+    },
+    {
       "id": "dbd-defer-cpi",
       "title": "CPI in the deferral estimate",
       "assumed": "CPI is the same every year and applies to both Benefit Salaries in full. The 2.5% starting figure is the long-term assumption the DBD's actuaries use.",

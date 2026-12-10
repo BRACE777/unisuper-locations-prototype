@@ -458,37 +458,64 @@ var CompanionCalcs = (function () {
     return out;
   }
 
-  // Deferred defined benefit (DBD PDS p21; Trust Deed 35.2): salary follows CPI, service keeps counting at a zero Service
-  // Fraction, the Lump Sum Factor follows age and the contribution factor holds.
-  // in: as dbd(), with acf (blank 100%), years (deferred), cpi (fraction)
-  function dbdDefer(input, rates) {
-    var N = num(input.service), age = num(input.age), asf = input.asf == null || input.asf === '' ? 1 : num(input.asf), T = num(input.years), cpi = num(input.cpi), acf = input.acf == null || input.acf === '' ? 1 : num(input.acf);
-    var at = function (t) {
-      var k = Math.pow(1 + cpi, t), n = N + t;
-      return dbd({ salary: num(input.salary) * k, salary3: num(input.salary3) * k, preYears: input.preYears, service: n, age: age + t, asf: n > 0 ? asf * N / n : 0, acf: acf, pre2002: input.pre2002, asf03: input.asf03 == null || input.asf03 === '' ? asf : input.asf03 }, rates);
+  // Future defined benefit (DBD PDS; Trust Deed 32.3 and 35.2; salary reductions fact sheet). Three stages:
+  // 1. Working to the leaving age: both Benefit Salaries grow at the salary growth rate, service builds at the
+  //    Service Fraction entered (Benefit Service counts years; the fraction moves the Average Service Fraction),
+  //    and the contribution factor holds.
+  // 2. A salary cut in the last years before leaving, counted one of three ways: keep contributing on the old
+  //    salary, a lower Service Fraction, or nothing (the cut comes into the five- and three-year averages).
+  // 3. Deferred from leaving to the age the benefit is taken: salaries follow CPI, service counts at a zero
+  //    Service Fraction and the Lump Sum Factor follows age.
+  // in: as dbd() (salary, salary3, preYears, pre2002, asf03, service, age, asf, acf; fractions), leaveAge, sf (Service
+  //     Fraction from now; blank = 100%), growth, cpi (fractions a year), reduced (full-time salary in today's dollars for
+  //     the last reducedYears before leaving; blank = no cut), takeAge (blank = leaveAge)
+  function dbdFuture(input, rates) {
+    var r = R(rates), one = function (x) { return x == null || x === '' ? 1 : num(x); };
+    var S = num(input.salary), S3in = num(input.salary3), N = num(input.service), age = num(input.age), asf = one(input.asf), acf = one(input.acf);
+    var leave = Math.max(age, input.leaveAge == null || input.leaveAge === '' ? age : num(input.leaveAge));
+    var take = Math.max(leave, input.takeAge == null || input.takeAge === '' ? leave : num(input.takeAge));
+    var sf = one(input.sf), g = num(input.growth), cpi = num(input.cpi), asf03 = input.asf03 == null || input.asf03 === '' ? asf : num(input.asf03);
+    var run = function (s5, s3, n, a, f) { return dbd({ salary: s5, salary3: s3, preYears: input.preYears, service: n, age: a, asf: f, acf: acf, pre2002: input.pre2002, asf03: asf03 }, rates); };
+    // Working to age a: salary, service and Average Service Fraction then.
+    var work = function (a) {
+      var t = a - age, k = Math.pow(1 + g, t), n = N + t;
+      return { s5: S * k, s3: (S3in || S) * k, n: n, asf: n > 0 ? Math.round((asf * N + sf * t) / n * 10000) / 10000 : asf };
     };
-    var a = at(0), b = at(T), out = { years: T, cpi: cpi, age: age, now: a.db, later: b.db, nowR: a, laterR: b, real: Math.round(b.db / Math.pow(1 + cpi, T)), assumed: ['dbd-defer-cpi'] };
-    out.growth = T > 0 && a.db > 0 ? Math.pow(b.db / a.db, 1 / T) - 1 : null;
-    out.byYear = [];
-    for (var y = 0; y <= Math.max(10, Math.ceil(T)); y++) out.byYear.push({ year: y, db: at(y).db });
-    return out;
-  }
-
-  // Lower salary before leaving the DBD: the three ways it can count (Trust Deed 32.3; salary reductions fact sheet).
-  // in: salary (five-year Benefit Salary without the cut), salary3, preYears, service, age (all at leaving), asf (without the cut),
-  //     acf, reduced (new full-time salary), reducedYears (years on it, just before leaving)
-  function dbdCut(input, rates) {
-    var r = R(rates), S = num(input.salary), S3 = num(input.salary3) || S, N = num(input.service), asf = input.asf == null || input.asf === '' ? 1 : num(input.asf);
-    var share = S > 0 ? Math.min(1, num(input.reduced) / S) : 1, y = Math.min(N, num(input.reducedYears));
-    var run = function (s5, s3, f) { return dbd({ salary: s5, salary3: s3, preYears: input.preYears, service: N, age: input.age, asf: f, acf: input.acf == null || input.acf === '' ? 1 : input.acf }, rates); };
+    var out = { age: age, leaveAge: leave, takeAge: take, sf: sf, growth: g, cpi: cpi, window: r.dbd_salary_years, assumed: ['dbd-future'] };
+    out.nowR = run(S, S3in, N, age, asf); out.now = out.nowR.db;
+    var w = work(leave);
+    out.serviceAtLeave = w.n; out.asfAtLeave = w.asf; out.salaryAtLeave = w.s5;
+    // The salary cut, as a share of today's salary, just before leaving.
+    var share = S > 0 && input.reduced != null && input.reduced !== '' ? Math.min(1, num(input.reduced) / S) : 1, y = share < 1 ? Math.min(w.n, num(input.reducedYears)) : 0;
     var mix = function (base, n) { var m = Math.min(y, n) / n; return base * (share * m + 1 - m); };
-    var out = { salary: S, reduced: S * share, share: share, years: y, window: r.dbd_salary_years, asf: asf, assumed: ['dbd-cut'] };
-    // The same four-decimal rounding UniSuper uses for service fractions.
-    out.asfCut = N > 0 ? Math.round(asf * ((N - y) + y * share) / N * 10000) / 10000 : asf;
-    out.salary5Cut = mix(S, r.dbd_salary_years); out.salary3Cut = mix(S3, r.dbd_salary3_years);
-    out.keep = run(S, S3, asf).db;
-    out.fraction = run(S, S3, out.asfCut).db;
-    out.nothing = run(out.salary5Cut, out.salary3Cut, asf).db;
+    out.cut = y > 0; out.share = share; out.reducedYears = y; out.reduced = S * share;
+    if (out.cut) out.assumed.push('dbd-cut');
+    var asfCut = w.n > 0 ? Math.round(w.asf * ((w.n - y) + y * share) / w.n * 10000) / 10000 : w.asf;
+    var ways = { keep: [w.s5, w.s3, w.asf], fraction: [w.s5, w.s3, asfCut], nothing: [mix(w.s5, r.dbd_salary_years), mix(w.s3, r.dbd_salary3_years), w.asf] };
+    out.asfCut = asfCut;
+    // Deferral: d years at CPI and a zero Service Fraction.
+    var d = take - leave, c = Math.pow(1 + cpi, d);
+    out.deferred = d; if (d > 0) out.assumed.push('dbd-defer-cpi');
+    var at = function (x) {
+      var atLeave = run(x[0], x[1], w.n, leave, x[2]);
+      var later = d > 0 ? run(x[0] * c, x[1] * c, w.n + d, take, w.n + d > 0 ? Math.round(x[2] * w.n / (w.n + d) * 10000) / 10000 : 0) : atLeave;
+      return { leave: atLeave, take: later };
+    };
+    out.options = {};
+    Object.keys(ways).forEach(function (k) { var o = at(ways[k]); out.options[k] = { leave: o.leave.db, take: o.take.db }; });
+    var chosen = ways[out.cut ? 'nothing' : 'keep'], main = at(chosen);
+    out.leaveR = main.leave; out.takeR = main.take; out.atLeave = main.leave.db; out.db = main.take.db;
+    out.real = Math.round(out.db / Math.pow(1 + cpi, take - age));
+    out.multiple = out.takeR.salary > 0 ? out.db / out.takeR.salary : 0;
+    // By age, from now to the age it's taken: leaving at each earlier age (before any cut), then at the leaving age
+    // and deferred as in the headline. Today's dollars too.
+    out.byAge = [];
+    for (var a2 = Math.floor(age); a2 <= Math.ceil(take); a2++) {
+      var a = Math.min(take, Math.max(age, a2)), v;
+      if (a < leave) { var ww = work(a); v = run(ww.s5, ww.s3, ww.n, a, ww.asf).db; }
+      else { var e = a - leave, cc = Math.pow(1 + cpi, e); v = run(chosen[0] * cc, chosen[1] * cc, w.n + e, a, w.n + e > 0 ? Math.round(chosen[2] * w.n / (w.n + e) * 10000) / 10000 : 0).db; }
+      out.byAge.push({ age: a, db: v, real: Math.round(v / Math.pow(1 + cpi, a - age)) });
+    }
     return out;
   }
 
@@ -626,5 +653,5 @@ var CompanionCalcs = (function () {
 
   return { caps: caps, topups: topups, spouseOffset: spouseOffset, div293: div293, cover: cover, ipCover: ipCover,
     carryForward: carryForward, bringForward: bringForward, deathTax: deathTax,
-    dbd: dbd, dbdLsf: dbdLsf, dbdCf: dbdCf, dbdReduce: dbdReduce, dbIndexed: dbIndexed, dbSurvivor: dbSurvivor, dbdDefer: dbdDefer, dbdCut: dbdCut, dbdAdded: dbdAdded, transitioned: transitioned, dbdVs: dbdVs, ntcEstimate: ntcEstimate, ntc: ntc, dbPension: dbPension };
+    dbd: dbd, dbdLsf: dbdLsf, dbdCf: dbdCf, dbdReduce: dbdReduce, dbIndexed: dbIndexed, dbSurvivor: dbSurvivor, dbdFuture: dbdFuture, dbdAdded: dbdAdded, transitioned: transitioned, dbdVs: dbdVs, ntcEstimate: ntcEstimate, ntc: ntc, dbPension: dbPension };
 })();

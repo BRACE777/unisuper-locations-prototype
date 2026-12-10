@@ -681,11 +681,24 @@ test('calculators: transitioned cover, deferral, salary cuts, indexed pension an
   assert.ok(big.death <= 1200000 && big.capped); assert.equal(big.tpd, 500000, 'total TPD no more than $3 million'); assert.equal(big.ipUnits, 34);
   assert.equal(C.transitioned({ salary: 90000, age: 67 }, r).ipUnits, 0);
   // Deferral: UniSuper's Bob (Your super when you leave your job, pp. 14-15): 61, 15 years, one year at 2% CPI.
-  const bob = C.dbdDefer({ salary: 95000, salary3: 98000, service: 15, preYears: 6.5, age: 61, years: 1, cpi: 0.02 }, r);
-  assert.deepEqual([bob.now, bob.later, bob.laterR.asf], [320679, 329761, 0.9375]);
+  const bob = C.dbdFuture({ salary: 95000, salary3: 98000, service: 15, preYears: 6.5, age: 61, takeAge: 62, cpi: 0.02 }, r);
+  assert.deepEqual([bob.now, bob.db, bob.takeR.asf, bob.deferred], [320679, 329761, 0.9375, 1]);
   // Salary cut: $120,000 to $70,000 for the last five of 20 years, leaving at 60.
-  const cut = C.dbdCut({ salary: 120000, salary3: 123000, reduced: 70000, reducedYears: 5, service: 20, preYears: 8.5, age: 60 }, r);
-  assert.deepEqual([cut.keep, cut.asfCut, cut.fraction], [533610, 0.8958, 478008]); assert.ok(Math.abs(cut.nothing - 311272.5) <= 1);
+  const cut = C.dbdFuture({ salary: 120000, salary3: 123000, reduced: 70000, reducedYears: 5, service: 20, preYears: 8.5, age: 60, leaveAge: 60 }, r);
+  assert.deepEqual([cut.options.keep.take, cut.asfCut, cut.options.fraction.take], [533610, 0.8958, 478008]); assert.ok(Math.abs(cut.options.nothing.take - 311272.5) <= 1);
+  assert.equal(cut.db, cut.options.nothing.take, 'with a cut, the headline is doing nothing');
+  // Working on: $100,000 now, 10 years at 50, leaving at 55 with 3% salary growth: $100,000 × 1.03^5 × 15 × 21%.
+  const grow = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, growth: 0.03, cpi: 0.025 }, r);
+  assert.equal(grow.db, Math.round(100000 * 1.03 ** 5 * 15 * 0.21)); assert.equal(grow.real, Math.round(grow.db / 1.025 ** 5));
+  assert.deepEqual([grow.byAge[0].db, grow.byAge.length], [grow.now, 6], 'the chart starts at leaving now');
+  // Half time from now: Benefit Service counts years, the Average Service Fraction falls.
+  const halfTime = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, sf: 0.5 }, r);
+  assert.deepEqual([halfTime.serviceAtLeave, halfTime.asfAtLeave], [15, 0.8333]);
+  // Leave at 55, take at 60: the deferred stretch follows CPI, and the chart runs to 60.
+  const later = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, takeAge: 60, cpi: 0.025 }, r);
+  assert.ok(later.db > later.atLeave && later.byAge.length === 11 && later.deferred === 5);
+  const cutLater = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, takeAge: 60, cpi: 0.025, growth: 0.03, reduced: 60000, reducedYears: 3 }, r);
+  assert.equal(cutLater.byAge[cutLater.byAge.length - 1].db, cutLater.db, 'the chart ends at the headline');
   // Trust Deed B.7 and B.14: 15% on service before 2002 and 4% a year before December 2000.
   const old = { salary: 100000, salary3: 100000, service: 25, preYears: 15, pre2002: 4, age: 60 }, o = C.dbd(old, r);
   assert.deepEqual([o.improve, o.supp, o.db], [13200, 11660, 550000 + 13200 + 11660]); assert.equal(C.dbd({ ...old, pre2002: '' }, r).db, 550000);
@@ -729,8 +742,7 @@ test('calculators: every calculator renders its result with sample values', () =
     dbip: { joined: 'a', salary3: '75000', salary5: '72000', pre: '30', post: '5', pre2000: '15.92', asf: '100', asf03: '', acf: '100', start: '60', take: '50' },
     dbpension: { payment: '5753.42', days: '14', abp: '300000' },
     tcover: { to: '1', salary: '90000', pay: '', age: '50', asf: '100', sex: 'm', occ: 'pro', style: 'unit', tpd: '' },
-    dbdefer: { salary: '95000', salary3: '98000', service: '15', preYears: '6.5', pre2002: '', age: '61', asf: '100', acf: '100', years: '1', cpi: '2' },
-    dbdcut: { salary: '120000', salary3: '123000', reduced: '70000', reducedYears: '5', service: '20', preYears: '8.5', leaveAge: '60', asf: '100', acf: '100' },
+    dbdfuture: { salary: '95000', salary3: '98000', service: '15', preYears: '6.5', pre2002: '2', age: '55', asf: '100', acf: '100', leaveAge: '60', sf: '80', growth: '3.5', reduced: '70000', reducedYears: '3', takeAge: '63', cpi: '2.5' },
     dbdvs: { salary: '100000', joinAge: '35', years: '20', growth: '3.5', ret: '6', asf: '100' },
     dbdadded: { account: '60000', years: '2', salary: '100000', age: '60', asf: '100' },
     dbsurvive: { division: 'a', full: '25000', paid: '5000', spouse: 'yes', kids: '2', disabled: '1' },

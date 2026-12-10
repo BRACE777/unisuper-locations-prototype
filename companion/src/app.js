@@ -1181,8 +1181,7 @@
     { id: 'dbdreduce', group: 'DBD', title: 'Reduction factor: disablement lump sum, split or hardship' },
     { id: 'ntc', group: 'DBD', title: 'Notional taxed contributions and the cap' },
     { id: 'tcover', group: 'DBD', title: 'Transitioned cover on leaving the DBD' },
-    { id: 'dbdefer', group: 'DBD', title: 'Deferred defined benefit' },
-    { id: 'dbdcut', group: 'DBD', title: 'Salary cut before leaving the DBD' },
+    { id: 'dbdfuture', group: 'DBD', title: 'Future defined benefit: salary growth, part time, a salary cut or deferring' },
     { id: 'dbdvs', group: 'DBD', title: 'DBD and Accumulation 2: break-even return' },
     { id: 'dbdadded', group: 'DBD', title: 'Additional service bought before July 1998' },
     { id: 'dbip', group: 'DBD', title: 'Defined Benefit Indexed Pension by start age' },
@@ -1199,11 +1198,11 @@
       'unit-value': 'cover', 'cover-types': 'cover', 'fixed-cover': 'cover', 'default-cover': 'cover', 'ip-cover': 'ip',
       'death-tax-lump': 'deathtax', 'death-tax-pension': 'deathtax', 'dependant-tax': 'deathtax',
       'dbd-formula': 'dbd', 'dbd-lsf': 'dbd', 'dbd-reduce-effects': 'dbd', 'dbd-member-contributions': 'dbd', 'dbd-inbuilt': 'dbd', 'dbd-ti': 'dbd',
-      'dbd-disablement': 'dbdreduce', 'dbd-disablement-lump': 'dbdreduce', 'dbd-partial-withdrawal': 'dbdreduce', 'dbd-pre-2015': 'dbd', 'dbd-continued': 'dbd', 'dbd-indexed-pension': 'dbip', 'dbd-death': 'dbd', 'dbd-salary-changes': 'dbdcut', 'dbd-salary-options': 'dbdcut', 'dbd-defer': 'dbdefer', 'dbd-defer-growth': 'dbdefer', 'dbd-change-employer': 'dbdefer', 'dbd-pre-2002': 'dbd', 'dbd-additional-service': 'dbdadded', 'dbd-suits': 'dbdvs', 'dbd-switch-acc2': 'dbdvs', 'dbd-cap-options': 'ntc', 'dbd-wehi': 'ntc',
+      'dbd-disablement': 'dbdreduce', 'dbd-disablement-lump': 'dbdreduce', 'dbd-partial-withdrawal': 'dbdreduce', 'dbd-pre-2015': 'dbd', 'dbd-continued': 'dbd', 'dbd-indexed-pension': 'dbip', 'dbd-death': 'dbd', 'dbd-salary-changes': 'dbdfuture', 'dbd-salary-options': 'dbdfuture', 'dbd-defer': 'dbdfuture', 'dbd-defer-growth': 'dbdfuture', 'dbd-change-employer': 'dbdfuture', 'dbd-pre-2002': 'dbd', 'dbd-additional-service': 'dbdadded', 'dbd-suits': 'dbdvs', 'dbd-switch-acc2': 'dbdvs', 'dbd-cap-options': 'ntc', 'dbd-wehi': 'ntc',
       'dbd-transitioned-cover': 'tcover', 'tc-acc1': 'tcover', 'tc-acc2': 'tcover', 'tc-amount': 'tcover', 'tc-cost': 'tcover', 'tc-exclusion': 'tcover', 'tc-vs-inbuilt': 'tcover',
       'dbip-what': 'dbip', 'dbip-part': 'dbip', 'dbip-division': 'dbip', 'dbip-start-date': 'dbip', 'dbip-spouse': 'dbsurvive', 'dbip-child': 'dbsurvive', 'dbip-tax': 'dbpension', 'dbd-ntc': 'ntc', 'dbd-excess': 'ntc', 'dbd-div293': 'div293', 'dbd-lifetime-pension': 'dbpension' },
     explainer: { 'carry-forward': 'carry', 'bring-forward': 'bringfwd', 'concessional-vs-non': 'caps', 'unitised-cover': 'cover', 'tax-components': 'deathtax',
-      'defined-benefit': 'dbd', 'inbuilt-benefits': 'dbd', 'notional-taxed': 'ntc', 'transitioned-cover': 'tcover', 'indexed-pension': 'dbip', 'deferred-benefit': 'dbdefer' }
+      'defined-benefit': 'dbd', 'inbuilt-benefits': 'dbd', 'notional-taxed': 'ntc', 'transitioned-cover': 'tcover', 'indexed-pension': 'dbip', 'deferred-benefit': 'dbdfuture' }
   };
   function calcFor(type, id) { return (CALC_FOR[type] || {})[id] || null; }
   function calcLink(cls, id) { return '<button class="' + cls + '" data-goto-calc="' + id + '">Calculator: ' + esc(CALC_BY_ID[id].title) + ' →</button>'; }
@@ -1563,7 +1562,8 @@
           '<div class="actions"><button class="btn sm ghost" data-goto-calc="dbdreduce">Disablement lump sum and its reduction factor →</button></div>' +
           '<p class="meta">After 60 working days off within 12 consecutive months (pro-rated if part time) and all paid sick leave used. A 3-year pre-existing condition exclusion applies.</p></div>' +
           '<div class="calc-block"><span class="label">By leaving age, to ' + r.disableAge + '</span><div class="ch-host" id="ch-dbd-age"></div>' +
-          '<p class="meta">{{dbd-projection:The same Benefit Salary, Average Service Fraction and contribution level carry on}}, in today’s dollars. Solid: leaving benefit. Dashed: death benefit.</p></div>';
+          '<p class="meta">{{dbd-projection:The same Benefit Salary, Average Service Fraction and contribution level carry on}}, in today’s dollars. Solid: leaving benefit. Dashed: death benefit.</p>' +
+          '<div class="actions"><button class="btn sm ghost" data-goto-calc="dbdfuture">Future benefit with salary growth, part time or deferring →</button></div></div>';
       },
       charts: function (v, r) {
         CompanionCharts.meter($('ch-dbd'), { fmt: money, label: 'Defined benefit against full member contributions', max: r.dbFull,
@@ -1727,63 +1727,60 @@
         return 'Transitioned cover on moving to Accumulation ' + r.to + ', if eligible: ' + (r.death ? 'Death ' + money(r.death) + ', TPD ' + money(r.tpd) : 'no Death or TPD') + (r.ipUnits ? ', Income Protection ' + r.ipUnits + ' units (' + money(r.ipWeekly) + ' a week, 90-day wait, two years)' : ', no Income Protection') + '. About ' + cents(r.cost) + ' a month. ' + (r.to === '1' ? 'Automatic on transfer; not if deferring.' : 'Must be applied for on the transfer form.') + ' Estimate only.';
       }
     },
-    dbdefer: {
-      intro: 'After leaving DBD eligible employment, a deferred defined benefit keeps changing: Benefit Salary moves with CPI, Benefit Service keeps counting at a zero Service Fraction (so the average falls), and the Lump Sum Factor rises to 65. The same applies while the member is deciding.',
-      fields: [{ k: 'salary', label: 'Benefit Salary (five-year)', ph: 'at leaving, e.g. 95000' }, { k: 'service', label: 'Benefit Service (years)', kind: 'dec', ph: 'at leaving, e.g. 15' },
-        { k: 'preYears', label: 'Years of that before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary', ph: 'only if they joined before 2015' }, { k: 'pre2002', label: 'Years of that before 1 January 2002', kind: 'dec', ph: 'blank: joined since' },
-        { k: 'age', label: 'Age at leaving', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' },
-        { k: 'years', label: 'Years deferred', kind: 'dec', dflt: '5' }, { k: 'cpi', label: 'CPI (% a year)', kind: 'dec', dflt: '2.5' }],
-      prefill: function (m, ctx) { var b = SIMPLE.dbd.prefill(m, ctx); return b.salary ? { salary: b.salary, salary3: b.salary3, service: b.service, preYears: b.preYears, pre2002: b.pre2002, asf: b.asf } : {}; },
-      compute: function (v) {
-        var o = {}, pc = function (x) { return x === '' || x == null ? '' : x / 100; };
-        Object.keys(v).forEach(function (k) { o[k] = v[k]; }); o.asf = pc(v.asf); o.acf = pc(v.acf); o.cpi = pc(v.cpi);
-        return CompanionCalcs.dbdDefer(o, DATA.rates);
-      },
-      sources: ['dbd_defer_grows', 'dbd_defer_cpi', 'dbd_defer_zero', 'dbd_lsf', 'actu_cpi', 'dbd_pre2015', 'dbd_improve_pct', 'dbd_supp_deed'],
-      out: function (v, r) {
-        var line = function (x) { return (x.pre ? '(' + money(x.salary3) + ' × ' + (Math.round(x.pre * 100) / 100) + ' + ' + money(x.salary5) + ' × ' + (Math.round((x.service - x.pre) * 100) / 100) + ')' : money(x.salary) + ' × ' + (Math.round(x.service * 100) / 100)) + ' × ' + pct2(x.lsf) + ' × ' + pct2(x.asf) + ' × ' + pct2(x.acf) + (x.extras ? ' + ' + money(x.extras) : ''); };
-        return '<div class="calc-block"><span class="label">After ' + r.years + (r.years === 1 ? ' year' : ' years') + ' deferred</span><div class="headline">' + tw('dfLater', r.later) + '<span>from ' + money(r.now) + ' at leaving' + (r.growth == null ? '' : ': ' + (r.growth * 100).toFixed(1) + '% a year') + '</span></div><div class="ch-host" id="ch-df"></div>' +
-          row('At leaving: ' + line(r.nowR), money(r.now)) + row('Later: ' + line(r.laterR), money(r.later)) + row('In dollars at leaving', money(r.real)) +
-          '<p class="meta">{{dbd-defer-cpi:Salary grows with the CPI entered}}. A fall in CPI can lower the benefit. Plus the accumulation component.</p></div>' +
-          '<div class="calc-block"><span class="label">Deferring also means</span><p class="detail">No inbuilt benefits and no transitioned cover later. Death and TPD cover already held can continue. The member stays in the DBD, keeps any NTC grandfathering and (joined before July 1998) the Defined Benefit Indexed Pension. They can move to Accumulation 1 at any time until they start another DBD eligible role.</p></div>';
-      },
-      charts: function (v, r) {
-        var pts = r.byYear, last = pts[pts.length - 1].year;
-        CompanionCharts.line($('ch-df'), { points: pts.map(function (p) { return [p.year, p.db]; }), fx: function (x) { return x === 0 ? 'Leaving' : 'Year ' + x; }, fy: money, label: 'Deferred defined benefit by year', xTicks: [0, Math.round(last / 2), last], marker: { x: Math.min(last, Math.round(r.years)), y: pts[Math.min(last, Math.round(r.years))].db } });
-      },
-      summary: function (v, r) { return 'Deferred defined benefit: about ' + money(r.now) + ' at leaving and ' + money(r.later) + ' after ' + r.years + ' years at ' + pct2(r.cpi) + ' CPI. No inbuilt benefits while deferred, and no transitioned cover later. Estimate only.'; }
-    },
-    dbdcut: {
-      intro: 'A lower salary in the last years before leaving can lower the whole defined benefit. Three ways it can count: keep contributing on the old salary (the employer and UniSuper must agree), have it counted as a lower Service Fraction when the benefit is paid (UniSuper must agree), or do nothing.',
-      fields: [{ k: 'salary', label: 'Five-year Benefit Salary without the cut', ph: 'e.g. 120000' }, { k: 'reduced', label: 'Reduced full-time salary', ph: 'e.g. 70000' }, { k: 'reducedYears', label: 'Years on it before leaving', kind: 'dec', dflt: '5' },
-        { k: 'service', label: 'Benefit Service at leaving (years)', kind: 'dec', ph: 'e.g. 20' }, { k: 'leaveAge', label: 'Age at leaving', kind: 'number', dflt: '60' },
-        { k: 'preYears', label: 'Years of that before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary without the cut', ph: 'only if they joined before 2015' },
-        { k: 'asf', label: 'Average Service Fraction without the cut (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' }],
+    dbdfuture: {
+      intro: 'An estimate of the defined benefit at a later age. Working on: Benefit Salary grows with salary, Benefit Service keeps building at the Service Fraction entered, and the Lump Sum Factor rises with age to 65. A salary cut in the last years before leaving can count three ways. Deferred after leaving: Benefit Salary moves with CPI and service counts at a zero Service Fraction. The member’s benefit statement and online account have UniSuper’s own figures.',
+      fields: [{ k: 'salary', label: 'Benefit Salary now (five-year)', ph: 'e.g. 95000' }, { k: 'service', label: 'Benefit Service now (years)', kind: 'dec', ph: 'e.g. 15' },
+        { k: 'preYears', label: 'Years of that before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary now', ph: 'only if they joined before 2015' }, { k: 'pre2002', label: 'Years of that before 1 January 2002', kind: 'dec', ph: 'blank: joined since' },
+        { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction now (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' },
+        { k: 'leaveAge', label: 'Age at leaving', kind: 'number', ph: 'blank: now' }, { k: 'sf', label: 'Service Fraction until then (%)', kind: 'dec', dflt: '100', ph: '100 = full time' },
+        { k: 'growth', label: 'Salary growth (% a year)', kind: 'dec', dflt: '3.5' },
+        { k: 'reduced', label: 'Salary cut to (full time, today’s dollars)', ph: 'blank: no cut' }, { k: 'reducedYears', label: 'Years on it before leaving', kind: 'dec', dflt: '5' },
+        { k: 'takeAge', label: 'Age the benefit is taken (deferred until then)', kind: 'number', ph: 'blank: at leaving' }, { k: 'cpi', label: 'CPI (% a year)', kind: 'dec', dflt: '2.5' }],
       prefill: function (m, ctx) {
         var b = SIMPLE.dbd.prefill(m, ctx);
-        return b.salary ? { salary: b.salary, salary3: b.salary3, service: b.service, preYears: b.preYears, asf: b.asf, leaveAge: m.dob ? Math.max(55, Math.floor(yearsFrom(m.dob))) : null } : {};
+        return b.salary ? { salary: b.salary, salary3: b.salary3, service: b.service, preYears: b.preYears, pre2002: b.pre2002, asf: b.asf, leaveAge: m.dob ? Math.max(60, Math.ceil(yearsFrom(m.dob))) : null } : {};
       },
       compute: function (v) {
         var o = {}, pc = function (x) { return x === '' || x == null ? '' : x / 100; };
-        Object.keys(v).forEach(function (k) { o[k] = v[k]; }); o.age = v.leaveAge; o.asf = pc(v.asf); o.acf = pc(v.acf);
-        return CompanionCalcs.dbdCut(o, DATA.rates);
+        Object.keys(v).forEach(function (k) { o[k] = v[k]; });
+        ['asf', 'acf', 'sf', 'growth', 'cpi'].forEach(function (k) { o[k] = pc(v[k]); });
+        return CompanionCalcs.dbdFuture(o, DATA.rates);
       },
-      sources: ['dbd_cut_keep', 'dbd_cut_fraction', 'dbd_salary_years', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_lsf'],
+      sources: ['dbd_lsf', 'dbd_salary_years', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_pre2015', 'actu_salary', 'actu_cpi', 'dbd_cut_keep', 'dbd_cut_fraction', 'dbd_defer_grows', 'dbd_defer_cpi', 'dbd_defer_zero', 'dbd_defer_75', 'dbd_improve_pct', 'dbd_supp_deed'],
       out: function (v, r) {
-        if (!v.reduced) return '<p class="meta">Add the reduced salary.</p>';
-        var opt = function (id, name, val, why) { return '<div class="calc-block"><span class="label">' + name + '</span><div class="headline">' + tw(id, val) + '<span>' + (val < r.keep ? money(r.keep - val) + ' less than with no cut' : 'as if there were no cut') + '</span></div><div class="ch-host" id="ch-' + id + '"></div><p class="detail">' + why + '</p></div>'; };
-        return opt('cutKeep', '1. Keep contributing on the old salary', r.keep, 'The employer keeps contributing on the old salary, or the member pays the difference. Arranged when the salary changes.') +
-          opt('cutFrac', '2. Count it as a lower Service Fraction', r.fraction, 'Average Service Fraction ' + pct2(r.asf) + ' → ' + pct2(r.asfCut) + ': ' + r.years + ' years at ' + pct2(r.share) + '. The member asks when the benefit becomes payable.') +
-          opt('cutNone', '3. Do nothing', r.nothing, 'Five-year Benefit Salary ' + money(r.salary) + ' → ' + money(r.salary5Cut) + '.') +
-          '<p class="meta">{{dbd-cut:The cut comes just before leaving}}. A cut that ended more than ' + r.window + ' years before leaving is out of the five-year average. UniSuper suggests financial advice before choosing.</p>';
+        var yrs = function (n) { n = Math.round(n * 100) / 100; return n + (n === 1 ? ' year' : ' years'); };
+        var line = function (x) { return (x.pre ? '(' + money(x.salary3) + ' × ' + yrs(x.pre) + ' + ' + money(x.salary5) + ' × ' + yrs(x.service - x.pre) + ')' : money(x.salary) + ' × ' + yrs(x.service)) + ' × ' + pct2(x.lsf) + ' × ' + pct2(x.asf) + ' × ' + pct2(x.acf) + (x.extras ? ' + ' + money(x.extras) : ''); };
+        var when = r.deferred > 0 ? 'taken at ' + r.takeAge + ', deferred from ' + r.leaveAge : 'leaving at ' + r.leaveAge;
+        var html = '<div class="calc-block"><span class="label">Defined benefit ' + when + '</span><div class="headline">' + tw('fuDb', r.db) + '<span>about ' + money(r.real) + ' in today’s dollars</span></div><div class="ch-host" id="ch-fu"></div>' +
+          row('Leaving now, at ' + r.age + ': ' + line(r.nowR), money(r.now)) +
+          (r.leaveAge > r.age ? row('At leaving, ' + r.leaveAge + ': ' + line(r.leaveR), money(r.atLeave)) : '') +
+          (r.deferred > 0 ? row('Taken at ' + r.takeAge + ' after ' + yrs(r.deferred) + ' deferred: ' + line(r.takeR), money(r.db)) : '') +
+          row('In today’s dollars (CPI ' + pct2(r.cpi) + ')', money(r.real)) +
+          '<p class="meta">{{dbd-future:Salary grows at ' + pct2(r.growth) + ' a year' + (r.sf < 1 ? ' and they work ' + pct2(r.sf) + ' of full time' : '') + ' until leaving}}' + (r.deferred > 0 ? '; {{dbd-defer-cpi:then CPI at ' + pct2(r.cpi) + '}}' : '') + '. Solid: the benefit at each age. Dashed: in today’s dollars. Plus the accumulation component.</p></div>';
+        if (r.cut) {
+          var o = r.options, opt = function (name, x, why) { return row(name, money(x.take)) + '<p class="meta">' + why + '</p>'; };
+          html += '<div class="calc-block"><span class="label">Salary cut to ' + money(r.reduced) + ' for the last ' + yrs(r.reducedYears) + '</span>' +
+            opt('1. Keep contributing on the old salary', o.keep, 'The employer keeps contributing on the old salary, or the member pays the difference. Arranged when the salary changes.') +
+            opt('2. Count it as a lower Service Fraction', o.fraction, 'Average Service Fraction at leaving ' + pct2(r.asfAtLeave) + ' → ' + pct2(r.asfCut) + '. The member asks when the benefit becomes payable.') +
+            opt('3. Do nothing (in the estimate above)', o.nothing, 'The lower salary comes into the five-year (and three-year) Benefit Salary.') +
+            '<p class="meta">{{dbd-cut:The cut comes just before leaving}}. A cut that ended more than ' + r.window + ' years before leaving is out of the five-year average. UniSuper suggests financial advice before choosing.</p></div>';
+        }
+        if (r.deferred > 0) html += '<div class="calc-block"><span class="label">Deferring also means</span><p class="detail">No inbuilt benefits and no transitioned cover later. Death and TPD cover already held can continue. The member stays in the DBD, keeps any NTC grandfathering and (joined before July 1998) the Defined Benefit Indexed Pension. They can move to Accumulation 1 at any time until they start another DBD eligible role. At 75 the defined benefit is deferred if it hasn’t been already.</p></div>';
+        return html + '<div class="actions"><button class="btn sm ghost" data-goto-calc="dbd">Inbuilt benefits now →</button><button class="btn sm ghost" data-goto-calc="dbip">As an indexed pension →</button></div>';
       },
       charts: function (v, r) {
-        if (!v.reduced) return;
-        [['cutKeep', r.keep], ['cutFrac', r.fraction], ['cutNone', r.nothing]].forEach(function (x) {
-          CompanionCharts.meter($('ch-' + x[0]), { fmt: money, label: 'Defined benefit against no salary cut', max: r.keep, parts: [{ value: x[1], label: 'Defined benefit', cls: 'ch-p1' }, { value: Math.max(0, r.keep - x[1]), label: 'Less from the cut', cls: 'ch-p3' }] });
-        });
+        var host = $('ch-fu'), pts = r.byAge;
+        if (pts.length < 2) { host.innerHTML = ''; host._chart = null; return; }
+        var first = pts[0].age, last = pts[pts.length - 1].age;
+        CompanionCharts.line(host, { points: pts.map(function (p) { return [p.age, p.db]; }), points2: pts.map(function (p) { return [p.age, p.real]; }), names: ['Benefit', 'Today’s $'],
+          fx: function (x) { return 'Age ' + x; }, fy: money, label: 'Defined benefit by age, to ' + last,
+          xTicks: [first].concat(r.leaveAge > first && r.leaveAge < last ? [r.leaveAge] : [], [last]),
+          marker: { x: last, y: pts[pts.length - 1].db }, band: r.deferred > 0 ? [r.leaveAge, last, 'Deferred'] : null });
       },
-      summary: function (v, r) { return 'Salary cut to ' + money(r.reduced) + ' for ' + r.years + ' years before leaving the DBD. Defined benefit: about ' + money(r.keep) + ' if contributions stay on the old salary, ' + money(r.fraction) + ' if counted as a lower Service Fraction, ' + money(r.nothing) + ' if nothing is done. The first two need approval. Estimate only.'; }
+      summary: function (v, r) {
+        return 'Estimated defined benefit ' + (r.deferred > 0 ? 'taken at ' + r.takeAge + ' (deferred from ' + r.leaveAge + ')' : 'leaving at ' + r.leaveAge) + ': about ' + money(r.db) + ' (' + money(r.real) + ' in today’s dollars), against ' + money(r.now) + ' if leaving now. ' +
+          'Salary growth ' + pct2(r.growth) + (r.sf < 1 ? ', ' + pct2(r.sf) + ' of full time' : '') + (r.cut ? ', salary cut to ' + money(r.reduced) + ' for the last ' + r.reducedYears + ' years (keep contributing on the old salary: ' + money(r.options.keep.take) + '; lower Service Fraction: ' + money(r.options.fraction.take) + ')' : '') + (r.deferred > 0 ? ', CPI ' + pct2(r.cpi) : '') + '. Plus the accumulation component. Estimate only: the benefit statement and online account show UniSuper’s figures.';
+      }
     },
     dbdvs: {
       intro: 'The return after fees and tax that the same contributions would need in Accumulation 2 to match the defined benefit, from joining the DBD to leaving. It’s arithmetic on the figures entered, not a recommendation: which account suits a member is for financial advice.',
@@ -2050,10 +2047,11 @@
     'ntc.sacrifice': function () { return { min: 0, max: 40000, step: 500, snaps: [rv('cc_cap')] }; },
     'ntc.personal': function () { return { min: 0, max: 40000, step: 500, snaps: [rv('cc_cap')] }; },
     'tcover.salary': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
-    'dbdefer.years': function () { return { min: 0, max: 20, step: 1, snaps: [1, 5, 10] , ticksOnly: true }; },
-    'dbdefer.cpi': function () { return { min: 0, max: 8, step: 0.1, snaps: [2.5] }; },
-    'dbdcut.reduced': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
-    'dbdcut.reducedYears': function () { return { min: 0, max: 10, step: 1, snaps: [3, 5], ticksOnly: true }; },
+    'dbdfuture.growth': function () { return { min: 0, max: 8, step: 0.1, snaps: [rv('actu_salary') * 100] }; },
+    'dbdfuture.cpi': function () { return { min: 0, max: 8, step: 0.1, snaps: [rv('actu_cpi') * 100] }; },
+    'dbdfuture.sf': function () { return { min: 0, max: 100, step: 5, snaps: [50, 60, 80, 100] }; },
+    'dbdfuture.reduced': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
+    'dbdfuture.reducedYears': function () { return { min: 0, max: 10, step: 1, snaps: [3, 5], ticksOnly: true }; },
     'dbdvs.years': function () { return { min: 1, max: 40, step: 1, snaps: [10, 20, 30], ticksOnly: true }; },
     'dbdvs.growth': function () { return { min: 0, max: 8, step: 0.1, snaps: [3.5] }; },
     'dbip.start': function () { return { min: 55, max: 75, step: 1, snaps: [60, 65, 70], ticksOnly: true }; },
