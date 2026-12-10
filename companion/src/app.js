@@ -1086,9 +1086,8 @@
     if (j >= '2021-11-01') f.push('can’t rejoin after moving to an accumulation account');
     return f.join(' · ');
   }
-  function showJoined() {
-    $('joined-wrap').hidden = !(state.product === 'dbd' || String(state.joinedText).trim() || dbdAccount(state.member));
-  }
+  // Always shown next to Member, so it's there whenever a DBD member calls.
+  function showJoined() { $('joined-wrap').hidden = false; }
   function setJoined(text, from) {
     var was = state.joined, t = String(text || ''), d = t.trim() ? P.parseDate(t, 'past') : null;
     state.joinedText = t;
@@ -1161,7 +1160,7 @@
       if (w > P.today()) rows.push('<li><span class="jt-yes">✓</span><span>First 24 months: can switch to Accumulation 2 until ' + esc(P.fmt(w)) + '.</span>' + (id !== 'dbd-switch-acc2' ? '<button class="link" type="button" data-sel="rule:dbd-switch-acc2">Open</button>' : '<span></span>') + '</li>');
     }
     return '<div class="jt jt-full"><span class="label">Dates that decide the rules</span>' + joinTimelineSvg(j, false) +
-      (j ? '' : '<p class="meta">Enter the date they joined in <b>Joined DBD</b> at the top (choose the DBD product to show it) to mark which apply.</p>') +
+      (j ? '' : '<p class="meta">Enter the date they joined in <b>Joined DBD</b> at the top to mark which apply.</p>') +
       '<ul class="jt-list">' + rows.join('') + '</ul></div>';
   }
   function dbdYears(j) { return { service: yearsFrom(j), preYears: j < '2015-01-01' ? yearsFrom(j, '2015-01-01') : null, pre2002: j < '2002-01-01' ? yearsFrom(j, '2002-01-01') : null }; }

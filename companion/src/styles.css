@@ -369,6 +369,7 @@ details.pages > summary::-webkit-details-marker { display: none; }
 .context .jt-compact { width: min(400px, calc(100vw - 48px)); }
 .context .joined { max-width: 100%; min-width: 0; }
 .context .joined .echo { flex-basis: 100%; }
+.context .joined .echo:empty, .context .jt-compact:empty { display: none; }
 .jt-axis { stroke: var(--line-2); stroke-width: 2; }
 .jt text { font: 11px var(--mono); fill: var(--ink-3); }
 .jt-mark line { stroke: var(--ink-4); stroke-width: 1.5; }

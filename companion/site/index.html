@@ -376,6 +376,7 @@ details.pages > summary::-webkit-details-marker { display: none; }
 .context .jt-compact { width: min(400px, calc(100vw - 48px)); }
 .context .joined { max-width: 100%; min-width: 0; }
 .context .joined .echo { flex-basis: 100%; }
+.context .joined .echo:empty, .context .jt-compact:empty { display: none; }
 .jt-axis { stroke: var(--line-2); stroke-width: 2; }
 .jt text { font: 11px var(--mono); fill: var(--ink-3); }
 .jt-mark line { stroke: var(--ink-4); stroke-width: 1.5; }
@@ -750,7 +751,7 @@ details.pages > summary::-webkit-details-marker { display: none; }
       <label class="field"><span class="label">Member</span><input id="member" type="text" autocomplete="off" placeholder="no., age or DOB" title="Type a test member number (101 to 113), an age (67) or a date of birth in any format: 14/5/1959, 14.05.59, 14 May 1959"></label>
       <span class="echo" id="member-echo"></span>
       <button class="chip" id="member-pick" type="button" aria-expanded="false">Test members</button>
-      <span class="joined" id="joined-wrap" hidden><label class="field"><span class="label">Joined DBD</span><input id="joined" type="text" autocomplete="off" placeholder="date" title="The date they joined the DBD, in any format: 3/3/1996, 3 Mar 1996. Fills the DBD calculators: Benefit Service (taken as continuous since joining), service before 2015 and 2002, and the NTC and indexed pension categories."></label>
+      <span class="joined" id="joined-wrap"><label class="field"><span class="label">Joined DBD</span><input id="joined" type="text" autocomplete="off" placeholder="if DBD" title="The date they joined the DBD, in any format: 3/3/1996, 3 Mar 1996. Fills the DBD calculators: Benefit Service (taken as continuous since joining), service before 2015 and 2002, and the NTC and indexed pension categories."></label>
       <span class="jt jt-compact" id="joined-timeline"></span><span class="echo" id="joined-echo"></span></span>
       <label class="field"><span class="label">Product</span><select id="product" aria-label="Product filter"></select></label>
       <button class="link" id="clear-context" type="button">Clear</button>
@@ -4101,9 +4102,8 @@ var CompanionCharts = (function () {
     if (j >= '2021-11-01') f.push('can’t rejoin after moving to an accumulation account');
     return f.join(' · ');
   }
-  function showJoined() {
-    $('joined-wrap').hidden = !(state.product === 'dbd' || String(state.joinedText).trim() || dbdAccount(state.member));
-  }
+  // Always shown next to Member, so it's there whenever a DBD member calls.
+  function showJoined() { $('joined-wrap').hidden = false; }
   function setJoined(text, from) {
     var was = state.joined, t = String(text || ''), d = t.trim() ? P.parseDate(t, 'past') : null;
     state.joinedText = t;
@@ -4176,7 +4176,7 @@ var CompanionCharts = (function () {
       if (w > P.today()) rows.push('<li><span class="jt-yes">✓</span><span>First 24 months: can switch to Accumulation 2 until ' + esc(P.fmt(w)) + '.</span>' + (id !== 'dbd-switch-acc2' ? '<button class="link" type="button" data-sel="rule:dbd-switch-acc2">Open</button>' : '<span></span>') + '</li>');
     }
     return '<div class="jt jt-full"><span class="label">Dates that decide the rules</span>' + joinTimelineSvg(j, false) +
-      (j ? '' : '<p class="meta">Enter the date they joined in <b>Joined DBD</b> at the top (choose the DBD product to show it) to mark which apply.</p>') +
+      (j ? '' : '<p class="meta">Enter the date they joined in <b>Joined DBD</b> at the top to mark which apply.</p>') +
       '<ul class="jt-list">' + rows.join('') + '</ul></div>';
   }
   function dbdYears(j) { return { service: yearsFrom(j), preYears: j < '2015-01-01' ? yearsFrom(j, '2015-01-01') : null, pre2002: j < '2002-01-01' ? yearsFrom(j, '2002-01-01') : null }; }
