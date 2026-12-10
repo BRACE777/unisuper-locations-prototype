@@ -757,6 +757,33 @@ test('calculators: every calculator renders its result with sample values', () =
   }
 });
 
+test('DBD join date: fills the DBD calculators, a typed date wins over the test member, and a new date refills', () => {
+  const app = loadApp();
+  const run = (js) => vm.runInContext(js, app, { timeout: 2000 });
+  run("api.setMember('108', 'member')");
+  assert.equal(run('api.state.joined'), '1998-02-09', 'from the test member’s DBD account');
+  assert.equal(run("api.simpleValues('ntc').joined"), 'b');
+  run("api.state.joinedTyped = true; api.setJoined('1/7/2010', 'joined')");
+  const dbd = run("api.simpleValues('dbd')");
+  assert.ok(+dbd.preYears > 4 && +dbd.preYears < 5 && !dbd.pre2002, 'service before 2015 and 2002 from the typed date');
+  assert.equal(run("api.simpleValues('ntc').joined"), 'd', 'joined from 12 May 2009');
+  assert.ok(!run("api.simpleValues('dbip').pre"), 'no indexed pension years after June 1998');
+  run("api.setJoined('15/3/1988', 'joined')");
+  assert.equal(run("api.simpleValues('dbip').joined"), 'a', 'before 1990: Division A or B');
+  assert.equal(run("api.simpleValues('ntc').joined"), 'a');
+  run("api.state.cf.dbd.service = '20'; api.setJoined('1/1/2000', 'joined')");
+  assert.equal(run("api.simpleValues('dbd').service"), '20', 'a typed value stays');
+  // Timeline: 1 January 2000 is after the indexed pension dates and before the rest.
+  const slot = run("api.timelineSlot('dbd-pre-2015')");
+  assert.equal((slot.match(/jt-yes/g) || []).length, 3, 'three dated rules apply (2002, 2009, 2015)');
+  assert.equal((slot.match(/class="jt-mark jt-on"/g) || []).length, 3);
+  assert.match(slot, /Joined 1 Jan 2000/);
+  assert.match(run("api.joinTimelineSvg('2025-03-01', true)"), /jt-band/, 'the Accumulation 2 window shows while it is open');
+  run("api.setJoined('', 'clear')");
+  assert.match(run("api.timelineSlot('dbd-ntc')"), /Enter the date they joined/);
+  assert.equal(run("api.timelineSlot('dbd-death')"), '', 'only on the cards that turn on the date');
+});
+
 test('sliders: round steps, and latching onto caps and thresholds', () => {
   const app = loadApp();
   const latch = (key, v) => vm.runInContext(`api.latch(api.SLIDE[${JSON.stringify(key)}](), ${v})`, app);

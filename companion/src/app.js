@@ -36,7 +36,8 @@
 
   // Every launch starts on the quiet start screen; 'recent' is what was opened during this call.
   var state = { member: null, stripOpen: false, ticks: {}, q: '', product: '', tab: 'all', memberText: '', age: null, dob: null, showHidden: false, calcPreset: null,
-    sel: null, pinned: false, recent: [], railList: [], callTicks: {}, callStartHidden: false, missOpen: false, calc: 'drawdown', cf: {} };
+    sel: null, pinned: false, recent: [], railList: [], callTicks: {}, callStartHidden: false, missOpen: false, calc: 'drawdown', cf: {},
+    joined: null, joinedText: '', joinedTyped: false, joinFill: {} };
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -340,7 +341,7 @@
     return '<article class="card" data-id="' + esc(c.id) + '">' + head(c.topic, products) +
       '<h3 class="card-title">' + esc(c.q) + '</h3>' +
       '<p class="answer">' + annotate(esc(c.a), seen) + '</p>' +
-      (c.detail ? '<p class="detail">' + annotate(esc(c.detail), seen) + '</p>' : '') + figureSlot(c.id) + ageTableHtml(c) +
+      (c.detail ? '<p class="detail">' + annotate(esc(c.detail), seen) + '</p>' : '') + figureSlot(c.id) + timelineSlot(c.id) + ageTableHtml(c) +
       explainChips(explainersIn(c.q + ' ' + c.a + ' ' + (c.detail || ''))) +
       internalHtml('rule', c) + sourcesHtml(c.sources, c.ato) +
       '<div class="actions"><button class="btn" data-main-copy data-copy="' + esc(copy) + '">Copy answer and source</button>' +
@@ -488,7 +489,7 @@
   }
   function explainerCard(e) {
     return '<article class="card explainer" data-id="' + esc(e.id) + '">' + head(e.topic + ' · explainer', '') +
-      '<h3 class="card-title">' + esc(e.title) + '</h3>' + figureSlot(e.id) + versionsHtml('data-version') +
+      '<h3 class="card-title">' + esc(e.title) + '</h3>' + figureSlot(e.id) + timelineSlot(e.id) + versionsHtml('data-version') +
       chainsHtml(e) + linksHtml(e) +
       '<div class="general"><span class="label">Stay general</span><p>' + esc(e.general) + '</p></div>' + internalHtml('explainer', e) + sourcesHtml([].concat(e.source), e.also) +
       '<div class="actions"><button class="btn" data-main-copy data-copy-script>Copy this version</button></div></article>';
@@ -1053,6 +1054,10 @@
     if (from !== 'dd-member' && $('dd-member')) $('dd-member').value = text;
     setEcho('member', memberEcho(), bad);
     setEcho('dd-member', memberEcho(), bad);
+    if (m !== was && !state.joinedTyped) {
+      var da = dbdAccount(m);
+      setJoined(da && da.opened ? dmy(CompanionDates.parse(da.opened)) : '', 'member');
+    }
     if (m !== was) {
       if (m) {
         state.product = CompanionMembers.primaryProduct(m);
@@ -1062,6 +1067,115 @@
       renderMemberStrip();
     }
   }
+
+  // ----- DBD join date -----
+  // Many DBD rules turn on the date the member joined: the indexed pension (before July 1998; Division A before 1990),
+  // the extra for service before 2002, NTC grandfathering (before 12 May 2009), the two-part formula (before 2015),
+  // the switch to Accumulation 2 (first 24 months) and rejoining (from 1 November 2021). The date fills the DBD
+  // calculators' blanks; a test member's DBD account supplies it unless one has been typed.
+  function dbdAccount(m) { return m ? m.accounts.filter(function (a) { return a.type === 'DBD'; })[0] || null : null; }
+  function joinedFacts(j) {
+    var f = [], n = Math.floor(yearsFrom(j)), d = CompanionDates.parse(j);
+    f.push(n + (n === 1 ? ' year' : ' years') + ' since joining');
+    if (j < '1990-01-01') f.push('indexed pension: Division A or B'); else if (j < '1998-07-01') f.push('indexed pension (Division B)');
+    if (j < '2002-01-01') f.push('extra for service before 2002');
+    if (j < '2009-05-12') f.push('NTCs can be grandfathered');
+    if (j < '2015-01-01') f.push('two salaries (before and from 2015)');
+    var w = new Date(d.getFullYear(), d.getMonth() + 24, d.getDate());
+    if (w > P.today()) f.push('can switch to Accumulation 2 until ' + P.fmt(w));
+    if (j >= '2021-11-01') f.push('can’t rejoin after moving to an accumulation account');
+    return f.join(' · ');
+  }
+  function showJoined() {
+    $('joined-wrap').hidden = !(state.product === 'dbd' || String(state.joinedText).trim() || dbdAccount(state.member));
+  }
+  function setJoined(text, from) {
+    var was = state.joined, t = String(text || ''), d = t.trim() ? P.parseDate(t, 'past') : null;
+    state.joinedText = t;
+    state.joined = d && d < P.today() && d.getFullYear() >= 1950 ? P.iso(d) : null;
+    if (from !== 'joined') $('joined').value = t;
+    var bad = !!t.trim() && !state.joined;
+    setEcho('joined', bad ? 'Not a past date I recognise. Try 3/3/1996 or 3 Mar 1996' : state.joined ? joinedFacts(state.joined) : '', bad);
+    $('joined-timeline').innerHTML = state.joined ? joinTimelineSvg(state.joined, true) : '';
+    // In the DBD calculators, values filled automatically (and not changed since) give way to the new date's.
+    if (state.joined !== was) Object.keys(state.joinFill).filter(function (id) { return JOIN_FILL[id]; }).forEach(function (id) {
+      var v = state.cf[id] || {}, filled = state.joinFill[id];
+      Object.keys(filled).forEach(function (k) { if (v[k] === filled[k]) delete v[k]; });
+      state.joinFill[id] = {};
+    });
+    showJoined();
+  }
+  // The dates that decide DBD rules, for the join-date timeline. 'before': applies to members who joined before
+  // the date; 'from': to those who joined on or after it.
+  var JOIN_MARKS = [
+    { d: '1990-01-01', y: '1990', on: 'before', what: 'Before 1 January 1990: a Division A or B indexed pension.', card: 'dbip-division' },
+    { d: '1998-07-01', y: '1998', on: 'before', what: 'Before 1 July 1998, and stayed: the Defined Benefit Indexed Pension.', card: 'dbip-what' },
+    { d: '2002-01-01', y: '2002', on: 'before', what: 'Before 1 January 2002: an extra amount for service before then.', card: 'dbd-pre-2002' },
+    { d: '2009-05-12', y: '2009', on: 'before', what: 'Before 12 May 2009: notional taxed contributions can be grandfathered.', card: 'dbd-ntc' },
+    { d: '2015-01-01', y: '2015', on: 'before', what: 'Before 1 January 2015: service before then uses the three-year Benefit Salary.', card: 'dbd-pre-2015' },
+    { d: '2021-11-01', y: '2021', on: 'from', what: 'From 1 November 2021: can’t rejoin in a new DBD eligible role after moving to an accumulation account.', card: 'dbd-eligibility' }
+  ];
+  function joinApplies(mk, j) { return mk.on === 'before' ? j < mk.d : j >= mk.d; }
+  // An SVG timeline of the marks, with the join date (and the Accumulation 2 window while it's open) when known.
+  function joinTimelineSvg(j, compact) {
+    var W = compact ? 440 : 560, H = compact ? 50 : 58, pad = 16, yA = compact ? 26 : 32;
+    var now = P.today(), t = function (iso) { return CompanionDates.parse(iso).getTime(); };
+    var y0 = Math.min(1985, j ? +j.slice(0, 4) - 1 : 1985), t0 = new Date(y0, 0, 1).getTime(), t1 = new Date(now.getFullYear() + 1, 6, 1).getTime();
+    var x = function (ms) { return Math.round((pad + (ms - t0) / (t1 - t0) * (W - 2 * pad)) * 10) / 10; };
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(joinTimelineLabel(j)) + '">';
+    out += '<line class="jt-axis" x1="' + pad + '" y1="' + yA + '" x2="' + (W - pad) + '" y2="' + yA + '"/>';
+    if (j) {
+      var d = CompanionDates.parse(j), w = new Date(d.getFullYear(), d.getMonth() + 24, d.getDate());
+      if (w > now) out += '<rect class="jt-band" x="' + x(d.getTime()) + '" y="' + (yA - 4) + '" width="' + Math.max(2, x(w.getTime()) - x(d.getTime())) + '" height="8" rx="4"><title>Accumulation 2 switch open until ' + esc(P.fmt(w)) + '</title></rect>';
+    }
+    JOIN_MARKS.forEach(function (mk) {
+      var cls = j ? (joinApplies(mk, j) ? ' jt-on' : ' jt-off') : '', mx = x(t(mk.d));
+      out += '<g class="jt-mark' + cls + '"><title>' + esc(mk.what) + '</title><line x1="' + mx + '" y1="' + (yA - 6) + '" x2="' + mx + '" y2="' + (yA + 6) + '"/><circle cx="' + mx + '" cy="' + yA + '" r="4"/>' +
+        '<text x="' + mx + '" y="' + (yA + 19) + '" text-anchor="middle">' + mk.y + '</text></g>';
+    });
+    var tx = x(now.getTime());
+    out += '<g class="jt-today"><line x1="' + tx + '" y1="' + (yA - 8) + '" x2="' + tx + '" y2="' + (yA + 8) + '"/></g>';
+    if (j) {
+      var jx = x(t(j)), label = 'Joined ' + P.fmt(CompanionDates.parse(j)), anchor = jx > W - 120 ? 'end' : jx < 120 ? 'start' : 'middle';
+      out += '<g class="jt-me"><line x1="' + jx + '" y1="' + (yA - 12) + '" x2="' + jx + '" y2="' + (yA + 6) + '"/><path d="M' + (jx - 4) + ' ' + (yA - 14) + 'h8l-4 5z"/>' +
+        '<text x="' + jx + '" y="' + (yA - 17) + '" text-anchor="' + anchor + '">' + esc(label) + '</text></g>';
+    }
+    return out + '</svg>';
+  }
+  function joinTimelineLabel(j) {
+    if (!j) return 'DBD dates that decide which rules apply: ' + JOIN_MARKS.map(function (mk) { return mk.what; }).join(' ');
+    return 'Joined the DBD ' + P.fmt(CompanionDates.parse(j)) + '. Applies: ' + (JOIN_MARKS.filter(function (mk) { return joinApplies(mk, j); }).map(function (mk) { return mk.what; }).join(' ') || 'none of the dated rules.');
+  }
+  // The full timeline on DBD rule cards and explainers that depend on the join date, with what applies.
+  var TIMELINE_FOR = { 'dbd-pre-2015': 1, 'dbd-pre-2002': 1, 'dbd-ntc': 1, 'dbip-what': 1, 'dbip-division': 1, 'dbd-indexed-pension': 1, 'dbd-switch-acc2': 1, 'dbd-eligibility': 1, 'defined-benefit': 1, 'indexed-pension': 1 };
+  function timelineSlot(id) {
+    if (!TIMELINE_FOR[id]) return '';
+    var j = state.joined;
+    var rows = JOIN_MARKS.map(function (mk) {
+      var yes = j && joinApplies(mk, j);
+      return '<li class="' + (j && !yes ? 'jt-dim' : '') + '"><span class="' + (yes ? 'jt-yes' : 'jt-no') + '">' + (j ? (yes ? '✓' : '–') : '') + '</span><span>' + esc(mk.what) + '</span>' +
+        (mk.card !== id && RULES[mk.card] ? '<button class="link" type="button" data-sel="rule:' + mk.card + '">Open</button>' : '<span></span>') + '</li>';
+    });
+    if (j) {
+      var d = CompanionDates.parse(j), w = new Date(d.getFullYear(), d.getMonth() + 24, d.getDate());
+      if (w > P.today()) rows.push('<li><span class="jt-yes">✓</span><span>First 24 months: can switch to Accumulation 2 until ' + esc(P.fmt(w)) + '.</span>' + (id !== 'dbd-switch-acc2' ? '<button class="link" type="button" data-sel="rule:dbd-switch-acc2">Open</button>' : '<span></span>') + '</li>');
+    }
+    return '<div class="jt jt-full"><span class="label">Dates that decide the rules</span>' + joinTimelineSvg(j, false) +
+      (j ? '' : '<p class="meta">Enter the date they joined in <b>Joined DBD</b> at the top (choose the DBD product to show it) to mark which apply.</p>') +
+      '<ul class="jt-list">' + rows.join('') + '</ul></div>';
+  }
+  function dbdYears(j) { return { service: yearsFrom(j), preYears: j < '2015-01-01' ? yearsFrom(j, '2015-01-01') : null, pre2002: j < '2002-01-01' ? yearsFrom(j, '2002-01-01') : null }; }
+  var JOIN_FILL = {
+    dbd: dbdYears, dbdfuture: dbdYears,
+    dbdreduce: function (j) { return { service: yearsFrom(j) }; },
+    ntc: function (j) { return { joined: j < '1990-01-01' ? 'a' : j < '1998-07-01' ? 'b' : j < '2009-05-12' ? 'c' : 'd' }; },
+    dbip: function (j) {
+      if (j >= '1998-07-01') return { joined: null, pre: null, post: null, pre2000: null };
+      var age = currentAge();
+      return { joined: j < '1990-01-01' ? 'a' : 'b', pre: yearsFrom(j, '2015-01-01'), pre2000: j < '2000-12-01' ? yearsFrom(j, '2000-12-01') : null, post: age != null ? yearsFrom('2015-01-01') + Math.max(0, 65 - age) : null };
+    },
+    dbdvs: function (j) { var age = currentAge(); return age != null ? { joinAge: Math.max(15, Math.round(age - yearsFrom(j))) } : {}; }
+  };
 
   // Fills the drawdown calculator from a test member's pension (or planned pension).
   // Picking a member from the list fills everything. Typing a member number only fills what the
@@ -1932,6 +2046,13 @@
       }
     }
   };
+  // The indexed pension is only for members who joined before 1 July 1998: say so when the join date is later.
+  (function (o) {
+    SIMPLE.dbip.out = function (v, r) {
+      var late = state.joined && state.joined >= '1998-07-01';
+      return (late ? '<p class="warn-line">Joined the DBD on ' + P.fmt(CompanionDates.parse(state.joined)) + ': the indexed pension is only for members who joined before 1 July 1998 and have stayed in the DBD.</p>' : '') + o(v, r);
+    };
+  })(SIMPLE.dbip.out);
   // Years between two dates (to today with no second date), never below 0.
   function yearsFrom(from, to) { return Math.max(0, ((to ? Date.parse(to) : Date.now()) - Date.parse(from)) / (365.25 * 864e5)); }
   // A percentage to two decimal places at most (the DBD factors are quoted that way).
@@ -1943,17 +2064,28 @@
     var def = SIMPLE[id], v = state.cf[id] = state.cf[id] || {};
     // Fill blanks from the age box and a loaded test member, without overwriting anything typed.
     def.fields.forEach(function (f) { if (f.kind === 'age' && (v[f.k] == null || v[f.k] === '') && currentAge() != null) v[f.k] = String(currentAge()); });
+    // The DBD join date comes before the test member's figures, so a typed date wins.
+    var got = state.joinFill[id] = state.joinFill[id] || {}, jf = state.joined && JOIN_FILL[id] ? JOIN_FILL[id](state.joined) : {};
+    if (state.joined && JOIN_FILL[id]) {
+      Object.keys(jf).forEach(function (k) {
+        var f = def.fields.filter(function (x) { return x.k === k; })[0];
+        if (!f || jf[k] == null || jf[k] === '' || (v[k] != null && v[k] !== '')) return;
+        v[k] = got[k] = typeof jf[k] === 'string' ? jf[k] : f.kind === 'dec' ? String(Math.round(jf[k] * 100) / 100) : String(Math.round(jf[k]));
+      });
+    }
     if (state.member) {
       var pre = def.prefill(state.member, CompanionMembers.context(state.member, DATA.rates, new Date())) || {};
       Object.keys(pre).forEach(function (k) {
+        // What the join date decides (even "not applicable") isn't taken from the test member.
+        if (k in jf) return;
         if ((v[k] == null || v[k] === '') && pre[k] != null && pre[k] !== 0 && !(typeof pre[k] === 'number' && isNaN(pre[k]))) {
           var f = def.fields.filter(function (x) { return x.k === k; })[0];
-          v[k] = typeof pre[k] === 'string' ? pre[k] : f && f.kind === 'dec' ? String(Math.round(pre[k] * 100) / 100) : String(Math.round(pre[k]));
+          v[k] = got[k] = typeof pre[k] === 'string' ? pre[k] : f && f.kind === 'dec' ? String(Math.round(pre[k] * 100) / 100) : String(Math.round(pre[k]));
         }
       });
     }
     if (id === 'caps' && !v.employerRate) v.employerRate = String(DATA.rates.tables.employer_rates.rows[0]);
-    def.fields.forEach(function (f) { if (f.dflt != null && (v[f.k] == null || v[f.k] === '')) v[f.k] = f.dflt; });
+    def.fields.forEach(function (f) { if (f.dflt != null && (v[f.k] == null || v[f.k] === '')) { v[f.k] = f.dflt; if (f.k in jf) got[f.k] = f.dflt; } });
     return v;
   }
   function parsedValues(id) {
@@ -2455,7 +2587,7 @@
     $('product').classList.toggle('set', !!state.product);
   }
   $('product').addEventListener('change', function () {
-    state.product = this.value; if (!state.pinned) state.sel = null; renderProducts(); render();
+    state.product = this.value; if (!state.pinned) state.sel = null; renderProducts(); showJoined(); render();
   });
 
   // ----- events -----
@@ -2483,7 +2615,7 @@
     state.q = ''; qEl.value = ''; state.tab = 'all'; state.sel = null; state.pinned = false; state.recent = []; state.ticks = {}; state.showHidden = false; state.callTicks = {}; state.callStartHidden = false; state.missOpen = false; state.calc = 'drawdown'; state.cf = {};
     state.product = '';
     resetCalc(); state.dt = { from: '', n: '5', unit: 'business_days' }; state.calcPreset = null; state.stripOpen = false; state.memberError = null;
-    setMember('', 'clear');
+    state.joinedTyped = false; state.joinFill = {}; setMember('', 'clear'); setJoined('', 'clear');
     $('member-panel').hidden = true; $('member-pick').setAttribute('aria-expanded', 'false');
     renderProducts(); render(); window.scrollTo(0, 0); qEl.focus();
     toast('Ready for the next call');
@@ -2522,7 +2654,13 @@
     reader.readAsText(file);
     this.value = '';
   });
-  $('clear-context').addEventListener('click', function () { setMember('', 'clear'); state.product = ''; renderProducts(); render(); });
+  $('clear-context').addEventListener('click', function () { state.joinedTyped = false; setMember('', 'clear'); setJoined('', 'clear'); state.product = ''; renderProducts(); showJoined(); render(); });
+  $('joined').addEventListener('input', function () {
+    state.joinedTyped = !!this.value.trim();
+    setJoined(this.value, 'joined');
+    if (state.tab === 'calc') { if (SIMPLE[state.calc]) renderCalculators(); }
+    else if (state.sel && TIMELINE_FOR[state.sel.id]) renderDetail();
+  });
 
   // Enter moves to the next field in a calculator, like Tab.
   main.addEventListener('keydown', function (e) {
@@ -2743,7 +2881,7 @@
   updateFoot();
 
   // The tests render every card through these (see test/companion.test.mjs); unused in the page.
-  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml };
+  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, setJoined: setJoined, simpleValues: simpleValues, timelineSlot: timelineSlot, joinTimelineSvg: joinTimelineSvg, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml };
 
   if (!TABS.some(function (t) { return t.id === state.tab; })) state.tab = 'all';
   renderProducts();

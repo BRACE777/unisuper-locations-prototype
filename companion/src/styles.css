@@ -360,6 +360,34 @@ details.pages > summary::-webkit-details-marker { display: none; }
 .echo { display: block; font-size: 12px; color: var(--positive); min-height: 1em; margin-top: 3px; }
 .echo.bad, .meta.bad { color: var(--caution); }
 .context .echo { display: inline; margin: 0; font-size: 12px; }
+.context .joined { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; box-sizing: border-box; }
+.context .joined[hidden] { display: none; }
+#joined { width: 8.5em; }
+/* DBD join-date timeline */
+.jt { display: block; }
+.jt svg { display: block; width: 100%; height: auto; overflow: visible; }
+.context .jt-compact { width: min(400px, calc(100vw - 48px)); }
+.context .joined { max-width: 100%; min-width: 0; }
+.context .joined .echo { flex-basis: 100%; }
+.jt-axis { stroke: var(--line-2); stroke-width: 2; }
+.jt text { font: 11px var(--mono); fill: var(--ink-3); }
+.jt-mark line { stroke: var(--ink-4); stroke-width: 1.5; }
+.jt-mark circle { fill: var(--paper); stroke: var(--ink-4); stroke-width: 2; }
+.jt-mark.jt-on line, .jt-mark.jt-on circle { stroke: var(--positive); }
+.jt-mark.jt-on circle { fill: var(--positive); }
+.jt-mark.jt-on text { fill: var(--positive); }
+.jt-mark.jt-off text { fill: var(--ink-4); }
+.jt-me line { stroke: var(--ink-1); stroke-width: 2; }
+.jt-me path { fill: var(--ink-1); }
+.jt-me text { fill: var(--ink-1); font-weight: 600; }
+.jt-today line { stroke: var(--ink-4); stroke-dasharray: 3 3; }
+.jt-band { fill: var(--caution-wash); stroke: var(--caution); }
+.jt-full { margin: 12px 0 4px; }
+.jt-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 13px; }
+.jt-list li { display: grid; grid-template-columns: 1.5em 1fr auto; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--line); }
+.jt-list .jt-yes { color: var(--positive); font-weight: 600; }
+.jt-list .jt-no { color: var(--ink-4); }
+.jt-list li.jt-dim { color: var(--ink-3); }
 .presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .quick { margin: 12px 0 6px; }
 .quick .label, .quick label { display: block; font: 500 9.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 5px; }
