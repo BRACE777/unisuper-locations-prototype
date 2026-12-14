@@ -847,7 +847,8 @@
       }
       if (res.glossary.length) html += '<div class="gloss">' + res.glossary.map(function (g) { return '<span><b>' + esc(g.term) + '</b>' + esc(g.means) + '</span>'; }).join('') + '</div>';
       if (res.hidden) html += '<div class="notice">' + res.hidden + ' hidden by the product filter. <button class="link" data-show-hidden>Show</button></div>';
-      if (!m.list.length) html += '<div class="empty"><p>Nothing matches “' + esc(state.q) + '”' + (state.tab !== 'all' ? ' here. <button class="link" data-tab="all">Search everything</button>' : '.') + '</p></div>';
+      if (!m.list.length && !(state.tab === 'all' && calcHits(state.q).length)) html += '<div class="empty"><p>Nothing matches “' + esc(state.q) + '”' + (state.tab !== 'all' ? ' here. <button class="link" data-tab="all">Search everything</button>' : '.') + '</p></div>';
+      if (state.tab === 'all') html += calcHitsHtml(calcHits(state.q));
       html += '<div class="hits">' + m.list.map(function (r) { return hitHtml(r.type, r.item, state.sel && key(r.type, r.id) === key(state.sel.type, state.sel.id)); }).join('') + '</div>';
       html += pagesHtml(state.q, !m.list.length);
     } else {
@@ -1325,27 +1326,27 @@
   // ----- calculators section -----
   // Drawdown and dates are the original two; the rest are worked from rates.json by calcs.js.
   var CALCS = [
-    { id: 'drawdown', group: 'Pension', title: 'Minimum and maximum pension payments' },
-    { id: 'caps', group: 'Contributions', title: 'Contribution caps' },
-    { id: 'carry', group: 'Contributions', title: 'Carry-forward: unused concessional cap' },
-    { id: 'bringfwd', group: 'Contributions', title: 'Bring-forward: after-tax cap over three years' },
-    { id: 'topups', group: 'Contributions', title: 'Co-contribution and LISTO' },
-    { id: 'spouse', group: 'Contributions', title: 'Spouse contribution tax offset' },
-    { id: 'div293', group: 'Contributions', title: 'Division 293 tax' },
-    { id: 'cover', group: 'Insurance', title: 'Death and TPD cover by age' },
-    { id: 'ip', group: 'Insurance', title: 'Income Protection cover by age' },
-    { id: 'deathtax', group: 'Death benefits', title: 'Death benefit tax by beneficiary' },
-    { id: 'dbd', group: 'DBD', title: 'DBD defined benefit and inbuilt benefits' },
-    { id: 'dbdreduce', group: 'DBD', title: 'Reduction factor: disablement lump sum, split or hardship' },
-    { id: 'ntc', group: 'DBD', title: 'Notional taxed contributions and the cap' },
-    { id: 'tcover', group: 'DBD', title: 'Transitioned cover on leaving the DBD' },
-    { id: 'dbdfuture', group: 'DBD', title: 'Future defined benefit: keep working, defer, or work differently' },
-    { id: 'dbdvs', group: 'DBD', title: 'DBD and Accumulation 2: break-even return' },
-    { id: 'dbdadded', group: 'DBD', title: 'Additional service bought before July 1998' },
-    { id: 'dbip', group: 'DBD', title: 'Defined Benefit Indexed Pension by start age' },
-    { id: 'dbsurvive', group: 'DBD', title: 'Indexed pension after death: spouse and children' },
-    { id: 'dbpension', group: 'DBD', title: 'Lifetime pension and the transfer balance cap' },
-    { id: 'dates', group: 'Dates', title: 'When is it due? Dates and business days' }
+    { id: 'drawdown', group: 'Pension', title: 'Minimum and maximum pension payments', words: 'minimum maximum pension payment payments drawdown flexi ttr bis retirement phase income annual' },
+    { id: 'caps', group: 'Contributions', title: 'Contribution caps', words: 'concessional non-concessional contribution contributions cap caps salary sacrifice sg super guarantee excess' },
+    { id: 'carry', group: 'Contributions', title: 'Carry-forward: unused concessional cap', words: 'carry forward unused concessional cap catch up' },
+    { id: 'bringfwd', group: 'Contributions', title: 'Bring-forward: after-tax cap over three years', words: 'bring forward non-concessional after-tax cap three years tsb total super balance' },
+    { id: 'topups', group: 'Contributions', title: 'Co-contribution and LISTO', words: 'co-contribution government listo low income' },
+    { id: 'spouse', group: 'Contributions', title: 'Spouse contribution tax offset', words: 'spouse contribution tax offset' },
+    { id: 'div293', group: 'Contributions', title: 'Division 293 tax', words: 'division div 293 high income tax' },
+    { id: 'cover', group: 'Insurance', title: 'Death and TPD cover by age', words: 'death tpd total permanent disablement insurance cover units age premium' },
+    { id: 'ip', group: 'Insurance', title: 'Income Protection cover by age', words: 'income protection insurance cover' },
+    { id: 'deathtax', group: 'Death benefits', title: 'Death benefit tax by beneficiary', words: 'death benefit tax beneficiary dependant non-dependant taxable component' },
+    { id: 'dbd', group: 'DBD', title: 'DBD defined benefit and inbuilt benefits', words: 'dbd defined benefit formula lump sum factor lsf benefit salary benefit service asf acf average service fraction contribution factor inbuilt death disablement resignation' },
+    { id: 'dbdreduce', group: 'DBD', title: 'Reduction factor: disablement lump sum, split or hardship', words: 'dbd reduction factor disablement lump sum partial withdrawal split family law hardship' },
+    { id: 'ntc', group: 'DBD', title: 'Notional taxed contributions and the cap', words: 'dbd notional taxed contributions ntc concessional cap excess' },
+    { id: 'tcover', group: 'DBD', title: 'Transitioned cover on leaving the DBD', words: 'dbd transitioned cover leaving inbuilt' },
+    { id: 'dbdfuture', group: 'DBD', title: 'Future defined benefit: keep working, defer, or work differently', words: 'dbd fbe future benefit estimate projection keep working defer deferral deferred part time salary cut reduce change employer' },
+    { id: 'dbdvs', group: 'DBD', title: 'DBD and Accumulation 2: break-even return', words: 'dbd accumulation acc2 switch transfer break even return compare' },
+    { id: 'dbdadded', group: 'DBD', title: 'Additional service bought before July 1998', words: 'dbd additional service bought purchase 1998' },
+    { id: 'dbip', group: 'DBD', title: 'Defined Benefit Indexed Pension by start age', words: 'dbd dbip defined benefit indexed pension lifetime start age' },
+    { id: 'dbsurvive', group: 'DBD', title: 'Indexed pension after death: spouse and children', words: 'dbd dbip indexed pension death spouse reversionary children' },
+    { id: 'dbpension', group: 'DBD', title: 'Lifetime pension and the transfer balance cap', words: 'dbd dbip lifetime pension transfer balance cap tbc special value' },
+    { id: 'dates', group: 'Dates', title: 'When is it due? Dates and business days', words: 'date dates business days due when deadline timeframe' }
   ];
   var CALC_BY_ID = {};
   CALCS.forEach(function (c) { CALC_BY_ID[c.id] = c; });
@@ -1362,6 +1363,36 @@
     explainer: { 'carry-forward': 'carry', 'bring-forward': 'bringfwd', 'concessional-vs-non': 'caps', 'unitised-cover': 'cover', 'tax-components': 'deathtax',
       'defined-benefit': 'dbd', 'inbuilt-benefits': 'dbd', 'notional-taxed': 'ntc', 'transitioned-cover': 'tcover', 'indexed-pension': 'dbip', 'deferred-benefit': 'dbdfuture' }
   };
+  // Calculators a search matches. They aren't cards, so they're listed above the results rather than in them.
+  // "calculator", "calc" or "work out" in the question lists more of them; otherwise every other word has to match.
+  var CALC_INTENT = /^(calculators?|calcs?|calculate|calculation|calculations|calculating|calculater|calcualtor|tool|tools|estimate|work|figure)$/;
+  var CALC_SKIP = /^(the|a|an|of|for|and|to|my|i|me|what|whats|is|how|much|can|do|does|will|on|in|with|by|out|it|be|would|get|their|his|her)$/;
+  function calcWords(t) { return String(t).toLowerCase().replace(/[’']s\b/g, '').match(/[a-z0-9]+/g) || []; }
+  function calcHits(q) {
+    var raw = calcWords(q), fixed = calcWords(engine.correctQuery(q).text);
+    var intent = raw.some(function (w) { return CALC_INTENT.test(w); }) || fixed.some(function (w) { return CALC_INTENT.test(w); });
+    var hay = CALCS.map(function (c) { return { c: c, title: calcWords(c.title), all: calcWords(c.title + ' ' + c.group + ' ' + (c.words || '')) }; });
+    function hit(list, w) { return list.some(function (h) { return h === w || (w.length >= 3 && h.indexOf(w) === 0) || (h.length >= 4 && w.indexOf(h) === 0); }); }
+    // A typed word that matches some calculator is kept as typed; otherwise its spelling-corrected form is used.
+    var words = raw.map(function (w, i) {
+      if (CALC_INTENT.test(w) || CALC_SKIP.test(w) || hay.some(function (h) { return hit(h.all, w); }) || raw.length !== fixed.length) return w;
+      return fixed[i];
+    }).filter(function (w) { return !CALC_INTENT.test(w) && !CALC_SKIP.test(w); });
+    if (!words.length) return intent ? CALCS.slice(0, 6) : [];
+    return hay.map(function (h, i) {
+      var all = words.every(function (w) { return hit(h.all, w); });
+      // A word in the title counts for more, unless it's only the group's name (every DBD calculator says DBD).
+      var g = h.c.group.toLowerCase();
+      return { c: h.c, ok: all, score: words.filter(function (w) { return w !== g && hit(h.title, w); }).length * 10 - i / 100 };
+    }).filter(function (x) { return x.ok; }).sort(function (a, b) { return b.score - a.score; })
+      .slice(0, intent ? 8 : 3).map(function (x) { return x.c; });
+  }
+  function calcHitsHtml(list) {
+    if (!list.length) return '';
+    return '<div class="calc-hits"><span class="label">Calculators</span>' + list.map(function (c) {
+      return '<button class="hit calc-hit" data-goto-calc="' + esc(c.id) + '"><span class="hit-type t-calc">' + esc(c.group) + '</span><span class="hit-title">' + esc(c.title) + ' →</span></button>';
+    }).join('') + '<button class="link calc-all" data-tab="calc">All calculators</button></div>';
+  }
   function calcFor(type, id) { return (CALC_FOR[type] || {})[id] || null; }
   function calcLink(cls, id) { return '<button class="' + cls + '" data-goto-calc="' + id + '">Calculator: ' + esc(CALC_BY_ID[id].title) + ' →</button>'; }
 
@@ -1684,9 +1715,9 @@
     dbd: {
       intro: 'The DBD defined benefit if the member left now, the inbuilt benefits, and both by leaving age. The formula is written out above its assumptions: change any assumption, or select a term to go to it. The accumulation component is paid as well.',
       boxLabel: 'Assumptions behind each term',
-      fields: [{ kind: 'head', term: 'salary', n: '1', label: 'Benefit Salary', note: 'Average full-time salary over the last five years. Joined before 2015: service before then uses a three-year average.' },
-        { k: 'salary', label: 'Five-year average salary', ph: 'e.g. 80000' }, { k: 'preYears', label: 'Years of service before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year average salary', ph: 'only if they joined before 2015' },
-        { kind: 'head', term: 'service', n: '2', label: 'Benefit Service', note: 'Years as a contributing DBD member, less any reduction factor.' },
+      fields: [{ kind: 'head', term: 'salary', n: '1', label: 'Benefit Salary', note: 'Average full-time salary over the last five years. A member before 1 January 2015 has two parts: service from then on the five-year Benefit Salary, service before then on the three-year one.' },
+        { k: 'salary', label: 'Five-year average salary', ph: 'e.g. 80000' }, { k: 'preYears', label: 'Years of service before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary', ph: 'only if they joined before 2015' },
+        { kind: 'head', term: 'service', n: '2', label: 'Benefit Service', note: 'All years as a contributing DBD member, less any reduction factor. The years before 1 January 2015 go in 1.' },
         { k: 'service', label: 'Benefit Service (years)', kind: 'dec', ph: 'e.g. 11' },
         { kind: 'head', term: 'lsf', n: '3', label: 'Lump Sum Factor (LSF)', note: lsfNote() },
         { k: 'age', label: 'Age', kind: 'age' },
@@ -1703,22 +1734,25 @@
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         return CompanionCalcs.dbd({ salary: v.salary, salary3: v.salary3, preYears: v.preYears, service: v.service, age: v.age, asf: pc(v.asf), employer: v.employer, level: pc(v.level), reducedYears: v.reducedYears, acf: pc(v.acf), pre2002: v.pre2002, asf03: pc(v.asf03) }, DATA.rates);
       },
-      sources: ['dbd_lsf', 'dbd_cf', 'dbd_salary_years', 'dbd_income_pct', 'dbd_ti_years', 'dbd_disable_age', 'dbd_disable_lump', 'dbd_death_greater', 'dbd_death_pct', 'dbd_death_gf', 'dbd_death_age', 'dbd_death_a_17', 'dbd_death_a_14', 'dbd_waiting', 'dbd_sick_leave', 'dbd_pec_years', 'dbd_continued_days', 'dbd_continued_amount', 'dbd_reduce_income_pct', 'dbd_pre2015', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_apportioned', 'dbd_pre2002', 'dbd_improve_pct', 'dbd_supp_deed'],
+      sources: ['dbd_lsf', 'dbd_cf', 'dbd_salary_years', 'dbd_income_pct', 'dbd_ti_years', 'dbd_disable_age', 'dbd_disable_lump', 'dbd_death_greater', 'dbd_death_pct', 'dbd_death_gf', 'dbd_death_age', 'dbd_death_a_17', 'dbd_death_a_14', 'dbd_waiting', 'dbd_sick_leave', 'dbd_pec_years', 'dbd_continued_days', 'dbd_continued_amount', 'dbd_reduce_income_pct', 'dbd_pre2015', 'dbd_sum_of_parts', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_apportioned', 'dbd_pre2002', 'dbd_improve_pct', 'dbd_supp_deed'],
       out: function (v, r) {
         var d = r.death, yrs = function (n) { n = Math.round(n * 100) / 100; return n + (n === 1 ? ' year' : ' years'); };
         var death = r.age >= r.deathAge
           ? row('From ' + r.deathAge, 'the defined benefit, ' + money(d.paid))
           : row('(a) ' + money(r.salary) + ' × (' + yrs(r.service) + ' + ' + yrs(d.to60) + ' to ' + r.deathAge + ') × ' + pct2(r.deathPct) + ' × ASF', r.aAllowed ? money(d.a) : 'Not available: member contributions under ' + pct2(r.aNeeds)) +
             row('(b) defined benefit ' + money(d.db) + ' + ' + money(r.salary) + ' × ' + yrs(d.to60) + ' × ' + pct2(r.deathPct) + ' × {{dbd-service-fraction:the greater of SF and ASF}}', money(d.b));
-        return '<div class="calc-block"><span class="label">Defined benefit if leaving now</span><div class="headline">' + tw('dbdDb', r.db) + '<span>' + (r.salary ? r.multiple.toFixed(2) + ' × Benefit Salary' : 'add the Benefit Salary') + '</span></div>' +
+        return '<div class="calc-block"><span class="label">Defined benefit if leaving now</span><div class="headline">' + tw('dbdDb', r.db) + '<span>' + (!r.salary ? 'add the Benefit Salary' : r.pre ? 'the part from 2015 plus the part before' + (r.extras ? ', and the extras for before 2002' : '') : r.multiple.toFixed(2) + ' × Benefit Salary') + '</span></div>' +
           '<div class="ch-host" id="ch-dbd"></div>' +
-          (r.pre ? row('{{dbd-three-year:Apportioned Benefit Salary}}: (' + money(r.salary3) + ' × ' + yrs(r.pre) + ' + ' + money(r.salary5) + ' × ' + yrs(r.service - r.pre) + ') ÷ ' + yrs(r.service), money(r.salary)) : '') +
+          // Before 2015: the two parts the defined benefit is the sum of, as in the strip above.
+          (r.pre ? row('Service from 2015: ' + money(r.salary5) + (r.capped ? ' (capped at the 3-year)' : '') + ' × ' + yrs(r.post) + ' × LSF × ASF × ACF', money(r.part5)) +
+            row('{{dbd-three-year:Service before 2015}}: ' + money(r.salary3) + ' × ' + yrs(r.pre) + ' × LSF × ASF × ACF', money(r.part3)) : '') +
           row('{{dbd-whole-age:Lump Sum Factor at ' + r.age + '}}', pct2(r.lsf)) +
           row('Average Contribution Factor', pct2(r.acf) + (r.acfGiven ? ' (as entered)' : r.reducedYears ? ' (' + yrs(r.reducedYears) + ' at ' + pct2(r.cf) + ')' : '')) +
           (r.dbFull > r.db ? '<p class="meta">' + money(r.dbFull - r.db) + ' less than with full member contributions throughout.</p>' : '') +
           (r.pre2002 ? row('{{dbd-pre-2002:Extra for ' + yrs(r.pre2002) + ' before 2002}}: ' + money(r.salary3) + ' × 15% × LSF × ASF at 2003', money(r.improve)) + (r.supp ? row('Supplementary for ' + yrs(r.pre2000) + ' before December 2000: ' + money(r.salary3) + ' × 4% × ASF at 2003', money(r.supp)) : '') : '') +
           (r.pre > 13 && !r.pre2002 ? '<p class="warn-line">Joined before 2002? Add those years: there’s an extra amount for them.</p>' : '') +
           '<p class="meta">Plus the accumulation component. The member’s own figures are on their benefit statement and online account.</p></div>' +
+          (r.pre ? '<div class="calc-block"><span class="label">Inbuilt benefits use one salary</span>' + row('{{dbd-three-year:Apportioned Benefit Salary}}: (' + money(r.salary3) + ' × ' + yrs(r.pre) + ' + ' + money(r.salary5) + ' × ' + yrs(r.post) + ') ÷ ' + yrs(r.service), money(r.salary)) + '</div>' : '') +
           '<div class="calc-block"><span class="label">Death or terminal medical condition</span><div class="headline">' + tw('dbdDeath', d.paid) + '<span>' + (r.age >= r.deathAge ? 'the defined benefit' : 'the greater of (a) and (b)') + '</span></div>' +
           death + (r.continued ? row('Event within 90 days of leaving (continued benefit)', money(r.continued)) : '') + '<p class="meta">Plus the accumulation component and any Death cover.</p></div>' +
           '<div class="calc-block"><span class="label">Temporary incapacity and disablement</span><div class="headline">' + tw('dbdMonthly', r.monthly) + '<span>a month: ' + money(r.salary) + ' × ' + pct2(r.asf) + ' × 60% ÷ 12</span></div>' +
@@ -2538,12 +2572,29 @@
     };
     var op = function (o) { return '<span class="fx-op" aria-hidden="true">' + o + '</span>'; };
     var age = Math.round(x.age * 10) / 10;
+    var lsf = term(pct2(x.lsf), ['LSF', 'Lump Sum Factor'], 'at age ' + age, 'age'), asfT = term(pct2(x.asf), ['ASF', 'Average Service Fraction'], '', 'asf'),
+      acfT = term(pct2(x.acf), ['ACF', 'Average Contribution Factor'], focus && x.acfGiven ? 'as entered' : x.reducedYears ? yrs(x.reducedYears) + ' at ' + pct2(x.cf) : '', focus && x.acfGiven ? 'acf' : 'level');
+    var factors = op('×') + lsf + op('×') + asfT + op('×') + acfT;
+    // Service before 1 January 2015: two calculations added together, as the adviser fact sheet draws it (Diagram 2),
+    // with the extras for service before 2002 under them (Diagram 3).
+    if (x.pre > 0) {
+      var lead = function (o) { return '<span class="fx-op fx-lead" aria-hidden="true">' + o + '</span>'; };
+      var part = function (v) { return op('=') + '<span class="fx-term fx-part"><b>' + money(v) + '</b><span>This part</span></span>'; };
+      return '<div class="fx-stack" role="group" aria-label="Defined benefit formula, in two parts">' +
+        '<div class="fx">' + lead('') + term(money(x.salary5), ['5-year Benefit Salary', 'Five-year Benefit Salary'], x.capped ? 'capped at the 3-year' : '', 'salary') + op('×') +
+          term(yrs(x.post), ['Service from 2015', 'Benefit Service from 1 January 2015'], yrs(x.service) + ' less ' + yrs(x.pre), 'service') + factors + part(x.part5) + '</div>' +
+        '<div class="fx">' + lead('+') + term(money(x.salary3), ['3-year Benefit Salary', 'Three-year Benefit Salary'], '', 'salary3') + op('×') +
+          term(yrs(x.pre), ['Service before 2015', 'Benefit Service before 1 January 2015'], '', 'preYears') + factors + part(x.part3) + '</div>' +
+        (x.extras ? '<div class="fx">' + lead('+') +
+          (x.improve ? term(money(x.improve), ['Benefit improvement', 'Benefit improvement: 15% × 3-year Benefit Salary × service before 2002 × LSF × ASF at 31 Dec 2003'], '15% × 3-year salary × ' + yrs(x.pre2002) + ' × LSF × ' + pct2(x.asf03), 'pre2002') : '') +
+          (x.improve && x.supp ? op('+') : '') +
+          (x.supp ? term(money(x.supp), ['Supplementary benefit', 'Supplementary benefit: 3-year Benefit Salary × service before 1 Dec 2000 × 4% × ASF at 31 Dec 2003'], '3-year salary × ' + yrs(x.pre2000) + ' × 4% × ' + pct2(x.asf03), 'pre2002') : '') + '</div>' : '') +
+        '<div class="fx fx-sum">' + lead('=') + '<span class="fx-term fx-total"><b>' + money(x.db) + '</b><span>Defined benefit</span></span></div></div>';
+    }
     return '<div class="fx" role="group" aria-label="Defined benefit formula">' +
-      term(money(x.salary), ['Benefit Salary', 'Benefit Salary'], x.pre ? 'three- and five-year, by years' : 'five-year average', 'salary') + op('×') +
-      term(yrs(x.service), ['Benefit Service', 'Benefit Service'], x.pre ? yrs(x.pre) + ' before 2015' : '', 'service') + op('×') +
-      term(pct2(x.lsf), ['LSF', 'Lump Sum Factor'], 'at age ' + age, 'age') + op('×') +
-      term(pct2(x.asf), ['ASF', 'Average Service Fraction'], '', 'asf') + op('×') +
-      term(pct2(x.acf), ['ACF', 'Average Contribution Factor'], focus && x.acfGiven ? 'as entered' : x.reducedYears ? yrs(x.reducedYears) + ' at ' + pct2(x.cf) : '', focus && x.acfGiven ? 'acf' : 'level') +
+      term(money(x.salary), ['Benefit Salary', 'Benefit Salary'], 'five-year average', 'salary') + op('×') +
+      term(yrs(x.service), ['Benefit Service', 'Benefit Service'], '', 'service') + op('×') +
+      lsf + op('×') + asfT + op('×') + acfT +
       (x.extras ? op('+') + term(money(x.extras), ['Before 2002', 'Extra for service before 2002'], '', 'pre2002') : '') +
       op('=') + '<span class="fx-term fx-total"><b>' + money(x.db) + '</b><span>Defined benefit</span></span></div>';
   }
@@ -2930,7 +2981,7 @@
   updateFoot();
 
   // The tests render every card through these (see test/companion.test.mjs); unused in the page.
-  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, railModel: railModel, subOf: subOf, itemOf: itemOf, guideRun: guideRun, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, setJoined: setJoined, simpleValues: simpleValues, timelineSlot: timelineSlot, joinTimelineSvg: joinTimelineSvg, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml };
+  if (window.__companionTest) window.__companionTest.api = { RENDER: RENDER, railModel: railModel, subOf: subOf, itemOf: itemOf, guideRun: guideRun, procedureView: procedureView, datesToolHtml: datesToolHtml, startHtml: startHtml, sideHtml: sideHtml, state: state, setMember: setMember, setJoined: setJoined, simpleValues: simpleValues, timelineSlot: timelineSlot, joinTimelineSvg: joinTimelineSvg, scrub: scrub, internalHtml: internalHtml, SIMPLE: SIMPLE, marks: marks, latch: latch, SLIDE: SLIDE, toPos: toPos, toValue: toValue, sliderHtml: sliderHtml, dtMatchesHtml: dtMatchesHtml, calcHits: calcHits };
 
   if (!TABS.some(function (t) { return t.id === state.tab; })) state.tab = 'all';
   renderProducts();

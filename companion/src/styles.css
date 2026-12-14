@@ -558,6 +558,12 @@ details.pages > summary::-webkit-details-marker { display: none; }
 .t-timeframe { color: var(--caution); }
 .t-explainer { color: var(--data); }
 .t-form { color: var(--info); }
+.t-calc { color: var(--caution); }
+/* Calculators a search matches, above the cards */
+.calc-hits { margin: 2px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.calc-hits > .label { display: block; padding: 6px 12px 2px; }
+.calc-hit { padding-top: 6px; padding-bottom: 6px; }
+.calc-all { margin: 2px 12px 0; font-size: 12.5px; }
 .rail .pages { margin-top: 14px; }
 
 /* Alongside: related items, timeframes first, with the timeframe itself visible without opening it */
@@ -767,8 +773,14 @@ button.fx-term:hover, button.fx-term:focus-visible { background: var(--paper); b
 .results .fx { margin: 4px 0 10px; }
 .results .fx-term { padding: 7px 6px; }
 .results .fx-term b { font-size: 13.5px; }
+.fx-stack { margin-top: 8px; }
+.fx-stack .fx { margin: 0 0 4px; }
+.fx-lead { width: 12px; text-align: center; }
+.fx-part { flex-grow: 1.15; background: var(--surface-3); }
+.fx-sum { justify-content: flex-end; }
+.fx-sum .fx-total { flex: 0 0 calc((100% - 16px) / 7.3); min-width: 120px; }
 /* Too narrow for one row: two or three terms to a row. */
-@container (max-width: 520px) { .fx { flex-wrap: wrap; } .fx-term { flex: 1 1 26%; } }
+@container (max-width: 520px) { .fx { flex-wrap: wrap; } .fx-term { flex: 1 1 26%; } .fx-lead:empty { display: none; } }
 .assume-box { margin-top: 4px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 12px; }
 .assume-box > .form-grid { margin-top: 2px; }
 .fg-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line-2); }

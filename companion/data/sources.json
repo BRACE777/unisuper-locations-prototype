@@ -93,6 +93,17 @@
       "issued_fixed": true
     },
     {
+      "id": "dbdf",
+      "title": "DBD: Formula explained (adviser fact sheet, April 2026)",
+      "issued": "2026-04-30",
+      "url": "https://www.unisuper.com.au/-/media/files/fact-sheets/adviser/adviser-dbd-formula-explained-factsheet.pdf",
+      "kind": "pds",
+      "issued_fixed": true,
+      "bytes": 334929,
+      "sha256": "e2b4dd991165750684d01e9b5925c7b725f681c1afa8b1e04b2c12426fa88cdb",
+      "fetched": "2026-12-14"
+    },
+    {
       "id": "dbip",
       "title": "Defined Benefit Indexed Pension PDS (with SPDS, July 2026)",
       "issued": "2026-07-01",

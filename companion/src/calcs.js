@@ -303,6 +303,13 @@ var CompanionCalcs = (function () {
     if (q02 > 0) out.assumed.push('dbd-pre-2002');
     var dbAt = function (a, n, red) { return Math.round(appAt(n) * n * dbdLsf(a, rates) * asf * acfAt(n, red)) + supp + impAt(a); };
     out.db = dbAt(age, N, reduced);
+    // The two parts the DBD formula is the sum of (adviser fact sheet, Diagram 2): service from 1 January 2015 on the
+    // five-year Benefit Salary, service before then on the three-year one; the same three factors on each.
+    var f = out.lsf * asf * out.acf;
+    out.post = Math.max(0, N - pre);
+    out.capped = pre > 0 && S > S3;
+    out.part5 = Math.round(S5 * out.post * f);
+    out.part3 = out.db - out.extras - out.part5;
     out.dbFull = Math.round(out.salary * N * out.lsf * asf) + out.extras;
     out.multiple = out.salary > 0 ? out.db / out.salary : 0;
     // Temporary incapacity and disablement: 60% of Benefit Salary a year, times the ASF, paid monthly.

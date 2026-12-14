@@ -717,7 +717,12 @@ test('calculators: every calculator renders its result with sample values', () =
       d.fields.forEach((f) => { if (f.kind === 'head') return; const x = raw[f.k]; v[f.k] = f.kind === 'choice' ? x : f.kind === 'rate' ? +x : (f.kind === 'age' || f.kind === 'number') ? (x === '' ? '' : parseInt(x, 10)) : f.kind === 'dec' ? (x === '' ? '' : parseFloat(x)) : (x === '' ? null : +x); });
       const r = d.compute(v); return (d.top ? api.marks(d.top(raw, r)) : '') + api.marks(d.out(raw, r)) + d.summary(raw, r); })()`, app, { timeout: 2000 });
     if (id === 'dbd' || id === 'dbdfuture') assert.match(html, /class="fx"[\s\S]*fx-total/, `${id}: the formula written across`);
-    if (id === 'dbd') assert.equal((html.match(/data-focus="cf-/g) || []).length, 6, 'dbd: each term goes to its box');
+    // A member before 2015: two rows (five factors each) and the two before-2002 amounts, as in the adviser fact sheet.
+    if (id === 'dbd') {
+      assert.match(html, /fx-stack/);
+      assert.equal((html.match(/data-focus="cf-/g) || []).length, 12, 'dbd: each term goes to its box');
+      for (const k of ['salary', 'salary3', 'service', 'preYears', 'age', 'asf', 'level', 'pre2002']) assert.match(html, new RegExp(`data-focus="cf-${k}"`), k);
+    }
     assert.ok(html.length > 100, `${id} rendered nothing`);
     assert.doesNotMatch(html, /\{\{[a-z0-9-]+:|NaN|undefined/, `${id} shows a raw marker, NaN or undefined`);
   }
@@ -955,4 +960,40 @@ test('forms: every UniSuper form is linked, says where the website lists it, and
   assert.ok(top('lifetime income application').includes('pension-apply-lifetime-income'));
   assert.ok(top('term allocated pension withdrawal').includes('pension-term-allocated-pension-withdrawal'));
   assert.ok(top('employer refund contribution error').some((id) => /^employer-/.test(id)));
+});
+
+test('search: calculators come up by name, with "calculator" or without', () => {
+  const app = loadApp();
+  const ids = (q) => { app.cq = q; return vm.runInContext('api.calcHits(cq).map((c) => c.id)', app, { timeout: 2000 }); };
+  assert.equal(ids('dbd calculator')[0], 'dbd');
+  assert.ok(ids('dbd calculator').length >= 6, 'the other DBD calculators too');
+  assert.equal(ids('dbd calc')[0], 'dbd', '"calc" is not read as "call"');
+  assert.equal(ids('fbe')[0], 'dbdfuture');
+  assert.equal(ids('future benefit estimate calculator')[0], 'dbdfuture');
+  assert.equal(ids('defined benefit calculator')[0], 'dbd');
+  assert.equal(ids('drawdown calculater')[0], 'drawdown');
+  assert.equal(ids('carry forward')[0], 'carry');
+  assert.equal(ids('div 293')[0], 'div293');
+  assert.equal(ids('death benefit tax')[0], 'deathtax');
+  assert.equal(ids('indexed pension calculator')[0], 'dbip');
+  assert.ok(ids('calculator').length > 0);
+  // Words a calculator doesn't cover bring none up.
+  for (const q of ['change my bank', 'split with my wife', 'perservation age', 'noi deadline']) assert.equal(ids(q).length, 0, q);
+});
+
+test('calculators: before 2015, the defined benefit is the five-year part plus the three-year part (adviser fact sheet, Diagram 2)', () => {
+  const x = C.dbd({ salary: 95000, salary3: 100000, preYears: 7, service: 11, age: 50, asf: 1, employer: '17' }, rates);
+  const f = x.lsf * x.asf * x.acf;
+  assert.equal(x.post, 4);
+  assert.equal(x.part5, Math.round(95000 * 4 * f));
+  assert.ok(Math.abs(x.part3 - 100000 * 7 * f) <= 1, `${x.part3}`);
+  assert.equal(x.part5 + x.part3 + x.extras, x.db);
+  // The five-year Benefit Salary can't be more than the three-year one.
+  const capped = C.dbd({ salary: 120000, salary3: 100000, preYears: 7, service: 11, age: 50 }, rates);
+  assert.ok(capped.capped);
+  assert.equal(capped.part5, Math.round(100000 * 4 * capped.lsf * capped.asf * capped.acf));
+  // Joined since 2015: one part.
+  const one = C.dbd({ salary: 95000, service: 11, age: 50 }, rates);
+  assert.equal(one.part3, 0);
+  assert.equal(one.part5, one.db);
 });
