@@ -637,25 +637,32 @@ test('calculators: transitioned cover, deferral, salary cuts, indexed pension an
   const big = C.transitioned({ salary: 300000, age: 35, sex: 'f', tpd: 2500000 }, r);
   assert.ok(big.death <= 1200000 && big.capped); assert.equal(big.tpd, 500000, 'total TPD no more than $3 million'); assert.equal(big.ipUnits, 34);
   assert.equal(C.transitioned({ salary: 90000, age: 67 }, r).ipUnits, 0);
-  // Deferral: UniSuper's Bob (Your super when you leave your job, pp. 14-15): 61, 15 years, one year at 2% CPI.
-  const bob = C.dbdFuture({ salary: 95000, salary3: 98000, service: 15, preYears: 6.5, age: 61, takeAge: 62, cpi: 0.02 }, r);
-  assert.deepEqual([bob.now, bob.db, bob.takeR.asf, bob.deferred], [320679, 329761, 0.9375, 1]);
-  // Salary cut: $120,000 to $70,000 for the last five of 20 years, leaving at 60.
-  const cut = C.dbdFuture({ salary: 120000, salary3: 123000, reduced: 70000, reducedYears: 5, service: 20, preYears: 8.5, age: 60, leaveAge: 60 }, r);
-  assert.deepEqual([cut.options.keep.take, cut.asfCut, cut.options.fraction.take], [533610, 0.8958, 478008]); assert.ok(Math.abs(cut.options.nothing.take - 311272.5) <= 1);
-  assert.equal(cut.db, cut.options.nothing.take, 'with a cut, the headline is doing nothing');
-  // Working on: $100,000 now, 10 years at 50, leaving at 55 with 3% salary growth: $100,000 × 1.03^5 × 15 × 21%.
-  const grow = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, growth: 0.03, cpi: 0.025 }, r);
+  // Deferral: UniSuper's Bob (Your super when you leave your job, pp. 14-15): 61, 15 years, leaving now and deferred a year at 2% CPI.
+  const bob = C.dbdFuture({ salary: 95000, salary3: 98000, service: 15, preYears: 6.5, age: 61, scenario: 'defer', deferYears: 1, cpi: 0.02 }, r);
+  assert.deepEqual([bob.now, bob.db, bob.x.asf, bob.deferred, bob.takeAge], [320679, 329761, 0.9375, 1, 62]);
+  // Keep working: $100,000 now, 10 years at 50, taken at 55 with 3% salary growth: $100,000 × 1.03^5 × 15 × 21%.
+  const grow = C.dbdFuture({ salary: 100000, service: 10, age: 50, takeAge: 55, growth: 0.03, cpi: 0.025 }, r);
   assert.equal(grow.db, Math.round(100000 * 1.03 ** 5 * 15 * 0.21)); assert.equal(grow.real, Math.round(grow.db / 1.025 ** 5));
   assert.deepEqual([grow.byAge[0].db, grow.byAge.length], [grow.now, 6], 'the chart starts at leaving now');
-  // Half time from now: Benefit Service counts years, the Average Service Fraction falls.
-  const halfTime = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, sf: 0.5 }, r);
-  assert.deepEqual([halfTime.serviceAtLeave, halfTime.asfAtLeave], [15, 0.8333]);
-  // Leave at 55, take at 60: the deferred stretch follows CPI, and the chart runs to 60.
-  const later = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, takeAge: 60, cpi: 0.025 }, r);
-  assert.ok(later.db > later.atLeave && later.byAge.length === 11 && later.deferred === 5);
-  const cutLater = C.dbdFuture({ salary: 100000, service: 10, age: 50, leaveAge: 55, takeAge: 60, cpi: 0.025, growth: 0.03, reduced: 60000, reducedYears: 3 }, r);
-  assert.equal(cutLater.byAge[cutLater.byAge.length - 1].db, cutLater.db, 'the chart ends at the headline');
+  assert.equal(C.dbdFuture({ salary: 100000, service: 10, age: 50 }, r).takeAge, 65, 'blank: taken at 65, where the Lump Sum Factor stops rising');
+  // Every path is worked out to the same age: leave at 55 and defer to 60 against working on to 60.
+  const later = C.dbdFuture({ salary: 100000, service: 10, age: 50, takeAge: 60, leaveAge: 55, cpi: 0.025 }, r);
+  assert.equal(later.paths.continue.db, 100000 * 20 * 0.22);
+  assert.ok(later.paths.defer.db < later.paths.continue.db && later.paths.defer.byAge.length === 11);
+  assert.equal(later.paths.defer.byAge[5].db, 100000 * 15 * 0.21, 'the defer path at 55 is leaving then');
+  // Work differently: half time from now. Benefit Service counts years, the Average Service Fraction falls.
+  const halfTime = C.dbdFuture({ salary: 100000, service: 10, age: 50, takeAge: 55, scenario: 'change', sf: 0.5 }, r);
+  assert.deepEqual([halfTime.x.service, halfTime.x.asf, halfTime.changed], [15, 0.8333, true]);
+  assert.ok(halfTime.db < halfTime.paths.continue.db);
+  // Reduced member contributions from 60: five years at 3% (contribution factor 80.2% at 17%) of 30.
+  const lowCf = C.dbdFuture({ salary: 100000, service: 25, age: 60, takeAge: 65, scenario: 'change', newLevel: 0.03 }, r);
+  assert.equal(lowCf.x.acf, Math.round((25 + 5 * C.dbdCf(0.03, '17', r)) / 30 * 10000) / 10000);
+  // Salary cut from 57 to $70,000 (of $120,000), taken at 60: three of the five years in the average, three ways.
+  const cut = C.dbdFuture({ salary: 120000, service: 20, age: 55, takeAge: 60, scenario: 'change', fromAge: 57, newSalary: 70000 }, r);
+  assert.deepEqual([cut.options.nothing.take, cut.options.keep.take, cut.options.fraction.take, cut.options.fraction.asf], [90000 * 25 * 0.22, 120000 * 25 * 0.22, 627000, 0.95]);
+  assert.equal(cut.db, cut.options.nothing.take, 'the lower salary unless another way is picked');
+  assert.equal(C.dbdFuture({ salary: 120000, service: 20, age: 55, takeAge: 60, scenario: 'change', fromAge: 57, newSalary: 70000, cutWay: 'keep' }, r).db, cut.options.keep.take);
+  assert.ok(!C.dbdFuture({ salary: 120000, service: 20, age: 55, takeAge: 60 }, r).changed, 'nothing set: no Work differently row');
   // Trust Deed B.7 and B.14: 15% on service before 2002 and 4% a year before December 2000.
   const old = { salary: 100000, salary3: 100000, service: 25, preYears: 15, pre2002: 4, age: 60 }, o = C.dbd(old, r);
   assert.deepEqual([o.improve, o.supp, o.db], [13200, 11660, 550000 + 13200 + 11660]); assert.equal(C.dbd({ ...old, pre2002: '' }, r).db, 550000);
@@ -693,13 +700,13 @@ test('calculators: every calculator renders its result with sample values', () =
     carry: { tsb: '350000', cy0: '12000', cy1: '', cy2: '20000', cy3: '45000', cy4: '18000', now: '60000' },
     bringfwd: { tsb: '900000', age: '58', n0: '', n1: '200000', tsbBefore: '', now: '100000' },
     deathtax: { balance: '400000', taxFree: '60000', untaxed: '20000', age: '55', benage: '' },
-    dbd: { salary: '95000', salary3: '100000', preYears: '7', service: '11', age: '50', asf: '100', employer: '17', level: '3', reducedYears: '3', pre2002: '2', asf03: '' },
+    dbd: { salary: '95000', salary3: '100000', preYears: '7', service: '11', age: '50', asf: '100', employer: '17', level: '3', reducedYears: '3', acf: '', pre2002: '2', asf03: '' },
     dbdreduce: { kind: 'disable', amount: '', salary: '100000', service: '10', age: '50', asf: '100', acf: '100', already: '', laterAge: '60', laterSalary: '128000' },
     ntc: { ntc: '', salary: '100000', share: '100', joined: 'c', employer: '17', paid: 'before', level: '', accEmployer: '', sacrifice: '5000', personal: '' },
     dbip: { joined: 'a', salary3: '75000', salary5: '72000', pre: '30', post: '5', pre2000: '15.92', asf: '100', asf03: '', acf: '100', start: '60', take: '50' },
     dbpension: { payment: '5753.42', days: '14', abp: '300000' },
     tcover: { to: '1', salary: '90000', pay: '', age: '50', asf: '100', sex: 'm', occ: 'pro', style: 'unit', tpd: '' },
-    dbdfuture: { salary: '95000', salary3: '98000', service: '15', preYears: '6.5', pre2002: '2', age: '55', asf: '100', acf: '100', leaveAge: '60', sf: '80', growth: '3.5', reduced: '70000', reducedYears: '3', takeAge: '63', cpi: '2.5' },
+    dbdfuture: { salary: '95000', salary3: '98000', service: '15', preYears: '6.5', pre2002: '2', age: '55', asf: '100', acf: '100', sfNow: '100', employer: '17', level: '', scenario: 'change', takeAge: '63', leaveAge: '58', deferYears: '5', fromAge: '60', sf: '80', newSalary: '70000', newLevel: '3', cutWay: 'fraction', growth: '3.5', cpi: '2.5' },
     dbdvs: { salary: '100000', joinAge: '35', years: '20', growth: '3.5', ret: '6', asf: '100' },
     dbdadded: { account: '60000', years: '2', salary: '100000', age: '60', asf: '100' },
     dbsurvive: { division: 'a', full: '25000', paid: '5000', spouse: 'yes', kids: '2', disabled: '1' },
@@ -707,8 +714,10 @@ test('calculators: every calculator renders its result with sample values', () =
   for (const [id, raw] of Object.entries(samples)) {
     app.raw = raw; app.id = id;
     const html = vm.runInContext(`(() => { const d = api.SIMPLE[id], v = {};
-      d.fields.forEach((f) => { const x = raw[f.k]; v[f.k] = f.kind === 'choice' ? x : f.kind === 'rate' ? +x : (f.kind === 'age' || f.kind === 'number') ? (x === '' ? '' : parseInt(x, 10)) : f.kind === 'dec' ? (x === '' ? '' : parseFloat(x)) : (x === '' ? null : +x); });
-      const r = d.compute(v); return api.marks(d.out(raw, r)) + d.summary(raw, r); })()`, app, { timeout: 2000 });
+      d.fields.forEach((f) => { if (f.kind === 'head') return; const x = raw[f.k]; v[f.k] = f.kind === 'choice' ? x : f.kind === 'rate' ? +x : (f.kind === 'age' || f.kind === 'number') ? (x === '' ? '' : parseInt(x, 10)) : f.kind === 'dec' ? (x === '' ? '' : parseFloat(x)) : (x === '' ? null : +x); });
+      const r = d.compute(v); return (d.top ? api.marks(d.top(raw, r)) : '') + api.marks(d.out(raw, r)) + d.summary(raw, r); })()`, app, { timeout: 2000 });
+    if (id === 'dbd' || id === 'dbdfuture') assert.match(html, /class="fx"[\s\S]*fx-total/, `${id}: the formula written across`);
+    if (id === 'dbd') assert.equal((html.match(/data-focus="cf-/g) || []).length, 6, 'dbd: each term goes to its box');
     assert.ok(html.length > 100, `${id} rendered nothing`);
     assert.doesNotMatch(html, /\{\{[a-z0-9-]+:|NaN|undefined/, `${id} shows a raw marker, NaN or undefined`);
   }
@@ -923,4 +932,27 @@ test('guides: offered as one search result, first, and answered from the boxes i
   run("api.state.tab = 'all'; api.state.q = 'change my bank'");
   assert.ok(!run('api.railModel().list.some((r) => r.type === "guide")'));
   for (const g of G.list) { app.gid = g.id; assert.doesNotMatch(run('api.RENDER.guide(api.itemOf("guide", gid))'), /undefined|NaN/, g.id); }
+});
+
+test('forms: every UniSuper form is linked, says where the website lists it, and cites a source', () => {
+  const forms = data.forms;
+  for (const f of forms.filter((x) => x.group !== 'ATO')) {
+    assert.ok(f.pdf || f.online || f.phone, `${f.id}: no link`);
+    assert.match(f.listed ?? '', /^https:\/\/www\.unisuper\.com\.au\//, `${f.id}: no listing page`);
+    assert.ok(f.pds || (f.form_quotes ?? []).length, `${f.id}: no source`);
+  }
+  const by = Object.fromEntries(forms.map((f) => [f.id, f]));
+  // DBD forms: both on the forms page, and the indexed pension application printed in its PDS.
+  for (const id of ['super-opt-into-the-defined-benefit-division', 'super-transfer-from-dbd-to-accumulation-2', 'pension-apply-dbip']) assert.ok(by[id], id);
+  assert.deepEqual(by['pension-apply-dbip'].pdf_pages, [23, 27]);
+  assert.deepEqual(by['pension-apply-lifetime-income'].pdf_pages, [17, 24]);
+  // The employer tab, which has no topics.
+  assert.equal(forms.filter((f) => f.group === 'Employer').length, 5);
+  assert.ok(!by['insurance-apply-for-the-new-professional-classification'], 'forms no longer on the site are gone');
+  const top = (q) => engine.search(q).results.filter((r) => r.type === 'form').slice(0, 3).map((r) => r.id);
+  assert.ok(top('dbip application').includes('pension-apply-dbip'), top('dbip application').join());
+  assert.ok(top('indexed pension form').includes('pension-apply-dbip'));
+  assert.ok(top('lifetime income application').includes('pension-apply-lifetime-income'));
+  assert.ok(top('term allocated pension withdrawal').includes('pension-term-allocated-pension-withdrawal'));
+  assert.ok(top('employer refund contribution error').some((id) => /^employer-/.test(id)));
 });

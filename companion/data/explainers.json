@@ -2402,6 +2402,9 @@
         },
         {
           "rule": "dbip-tax"
+        },
+        {
+          "form": "pension-apply-dbip"
         }
       ],
       "allow_numbers": [

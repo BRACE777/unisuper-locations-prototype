@@ -293,7 +293,7 @@ var CompanionCalcs = (function () {
     var pre = Math.min(N, num(input.preYears)), S3 = pre > 0 && num(input.salary3) > 0 ? num(input.salary3) : S, S5 = Math.min(S, S3);
     var appAt = function (n) { return n > 0 ? (S3 * Math.min(pre, n) + S5 * Math.max(0, n - pre)) / n : S5; };
     var out = { salary: appAt(N), salary3: S3, salary5: S5, pre: pre, service: N, age: age, asf: asf, cf: cf, reducedYears: reduced, assumed: [] };
-    out.acf = acfAt(N, reduced);
+    out.acf = acfAt(N, reduced); out.acfGiven = given != null;
     out.lsf = dbdLsf(age, rates);
     // Joined before 2002 (Trust Deed B.7 and B.14): 15% extra on service before 2002, and 4% of salary for each
     // year before 1 December 2000. Both use the ASF at 31 December 2003 and no contribution factor.
@@ -458,64 +458,86 @@ var CompanionCalcs = (function () {
     return out;
   }
 
-  // Future defined benefit (DBD PDS; Trust Deed 32.3 and 35.2; salary reductions fact sheet). Three stages:
-  // 1. Working to the leaving age: both Benefit Salaries grow at the salary growth rate, service builds at the
-  //    Service Fraction entered (Benefit Service counts years; the fraction moves the Average Service Fraction),
-  //    and the contribution factor holds.
-  // 2. A salary cut in the last years before leaving, counted one of three ways: keep contributing on the old
-  //    salary, a lower Service Fraction, or nothing (the cut comes into the five- and three-year averages).
-  // 3. Deferred from leaving to the age the benefit is taken: salaries follow CPI, service counts at a zero
-  //    Service Fraction and the Lump Sum Factor follows age.
-  // in: as dbd() (salary, salary3, preYears, pre2002, asf03, service, age, asf, acf; fractions), leaveAge, sf (Service
-  //     Fraction from now; blank = 100%), growth, cpi (fractions a year), reduced (full-time salary in today's dollars for
-  //     the last reducedYears before leaving; blank = no cut), takeAge (blank = leaveAge)
+  // Future defined benefit (DBD PDS; Trust Deed 32.3 and 35.2; salary reductions fact sheet). Starts from the
+  // member's figures now and follows one of three paths to the age the benefit is taken:
+  // - continue: keep working as now (the Service Fraction and member contributions now), salaries growing.
+  // - defer: keep working as now to the leaving age, then deferred: both Benefit Salaries follow CPI, service
+  //   counts at a zero Service Fraction, and the Lump Sum Factor follows age.
+  // - change: as now until fromAge, then a different Service Fraction, full-time salary or contribution level.
+  //   A lower salary counts one of three ways (cutWay): nothing (it comes into the five- and three-year averages),
+  //   keep (contributions carry on at the old salary) or fraction (a lower Service Fraction instead).
+  // Every path is worked out, so they can be compared at the same age.
+  // in: as dbd() (salary, salary3, preYears, pre2002, asf03, service, age, asf, acf; fractions), sfNow (Service
+  //     Fraction now; blank 100%), employer, level (member contributions now, after tax; blank = full),
+  //     scenario ('continue', 'defer' or 'change'), takeAge (blank = the age the Lump Sum Factor stops rising, 65), leaveAge (blank = now) and
+  //     deferYears (defer: taken at leaveAge + deferYears), fromAge (blank = now), sf (blank = sfNow),
+  //     newSalary (full-time, today's dollars; blank = the same), newLevel (blank = level), cutWay,
+  //     growth, cpi (fractions a year)
   function dbdFuture(input, rates) {
-    var r = R(rates), one = function (x) { return x == null || x === '' ? 1 : num(x); };
-    var S = num(input.salary), S3in = num(input.salary3), N = num(input.service), age = num(input.age), asf = one(input.asf), acf = one(input.acf);
-    var leave = Math.max(age, input.leaveAge == null || input.leaveAge === '' ? age : num(input.leaveAge));
-    var take = Math.max(leave, input.takeAge == null || input.takeAge === '' ? leave : num(input.takeAge));
-    var sf = one(input.sf), g = num(input.growth), cpi = num(input.cpi), asf03 = input.asf03 == null || input.asf03 === '' ? asf : num(input.asf03);
-    var run = function (s5, s3, n, a, f) { return dbd({ salary: s5, salary3: s3, preYears: input.preYears, service: n, age: a, asf: f, acf: acf, pre2002: input.pre2002, asf03: asf03 }, rates); };
-    // Working to age a: salary, service and Average Service Fraction then.
-    var work = function (a) {
-      var t = a - age, k = Math.pow(1 + g, t), n = N + t;
-      return { s5: S * k, s3: (S3in || S) * k, n: n, asf: n > 0 ? Math.round((asf * N + sf * t) / n * 10000) / 10000 : asf };
+    var r = R(rates), one = function (x) { return x == null || x === '' ? 1 : num(x); }, blank = function (x) { return x == null || x === ''; };
+    var S = num(input.salary), S3 = num(input.salary3) > 0 && num(input.preYears) > 0 ? num(input.salary3) : S, N = num(input.service), age = num(input.age);
+    var asf = one(input.asf), acf = one(input.acf), sfNow = one(input.sfNow), g = num(input.growth), cpi = num(input.cpi);
+    var asf03 = blank(input.asf03) ? asf : num(input.asf03), cfNow = dbdCf(input.level, input.employer, rates);
+    var scenario = input.scenario === 'defer' || input.scenario === 'change' ? input.scenario : 'continue';
+    var lsfRows = rates.tables.dbd_lsf.rows, lsfTop = lsfRows[lsfRows.length - 1].age;
+    var clamp = function (x, lo, hi) { return Math.max(lo, Math.min(hi, x)); };
+    var leave = clamp(blank(input.leaveAge) ? age : num(input.leaveAge), age, r.dbd_defer_75);
+    var take = scenario === 'defer' ? Math.max(leave, leave + num(input.deferYears)) : Math.max(age, blank(input.takeAge) ? lsfTop : num(input.takeAge));
+    var from = clamp(blank(input.fromAge) ? age : num(input.fromAge), age, take);
+    var share = S > 0 && !blank(input.newSalary) ? num(input.newSalary) / S : 1;
+    var sfNew = blank(input.sf) ? sfNow : num(input.sf), cfNew = blank(input.newLevel) ? cfNow : dbdCf(input.newLevel, input.employer, rates);
+    var asNow = function (lo, hi) { return { from: lo, to: hi, work: true, sf: sfNow, cf: cfNow, share: 1 }; };
+    var segs = {
+      'continue': [asNow(age, Infinity)],
+      defer: [asNow(age, leave), { from: leave, to: Infinity, work: false }],
+      change: [asNow(age, from), { from: from, to: Infinity, work: true, sf: sfNew, cf: cfNew, share: share }]
     };
-    var out = { age: age, leaveAge: leave, takeAge: take, sf: sf, growth: g, cpi: cpi, window: r.dbd_salary_years, assumed: ['dbd-future'] };
-    out.nowR = run(S, S3in, N, age, asf); out.now = out.nowR.db;
-    var w = work(leave);
-    out.serviceAtLeave = w.n; out.asfAtLeave = w.asf; out.salaryAtLeave = w.s5;
-    // The salary cut, as a share of today's salary, just before leaving.
-    var share = S > 0 && input.reduced != null && input.reduced !== '' ? Math.min(1, num(input.reduced) / S) : 1, y = share < 1 ? Math.min(w.n, num(input.reducedYears)) : 0;
-    var mix = function (base, n) { var m = Math.min(y, n) / n; return base * (share * m + 1 - m); };
-    out.cut = y > 0; out.share = share; out.reducedYears = y; out.reduced = S * share;
-    if (out.cut) out.assumed.push('dbd-cut');
-    var asfCut = w.n > 0 ? Math.round(w.asf * ((w.n - y) + y * share) / w.n * 10000) / 10000 : w.asf;
-    var ways = { keep: [w.s5, w.s3, w.asf], fraction: [w.s5, w.s3, asfCut], nothing: [mix(w.s5, r.dbd_salary_years), mix(w.s3, r.dbd_salary3_years), w.asf] };
-    out.asfCut = asfCut;
-    // Deferral: d years at CPI and a zero Service Fraction.
-    var d = take - leave, c = Math.pow(1 + cpi, d);
-    out.deferred = d; if (d > 0) out.assumed.push('dbd-defer-cpi');
-    var at = function (x) {
-      var atLeave = run(x[0], x[1], w.n, leave, x[2]);
-      var later = d > 0 ? run(x[0] * c, x[1] * c, w.n + d, take, w.n + d > 0 ? Math.round(x[2] * w.n / (w.n + d) * 10000) / 10000 : 0) : atLeave;
-      return { leave: atLeave, take: later };
+    var run = function (s5, s3, n, a, f, c) { return dbd({ salary: s5, salary3: s3, preYears: input.preYears, service: n, age: a, asf: f, acf: c, pre2002: input.pre2002, asf03: asf03 }, rates); };
+    // The benefit if taken at age a on a path. Salary shares are kept by year, so the five- and three-year
+    // averages take in only the years inside them (years before now count as today's salary).
+    var at = function (path, a, way) {
+      var k = 1, n = N, sfSum = asf * N, cfSum = acf * N, cfN = N, d = 0, end = age, parts = [];
+      path.forEach(function (s) {
+        var lo = Math.max(s.from, age), hi = Math.min(s.to, a), t = hi - lo;
+        if (t <= 0) return;
+        if (!s.work) { n += t; d += t; return; }
+        var cut = s.share < 1 && way !== 'nothing';
+        k *= Math.pow(1 + g, t); n += t; end = hi;
+        sfSum += (cut && way === 'fraction' ? s.sf * s.share : s.sf) * t; cfSum += s.cf * t; cfN += t;
+        parts.push({ from: lo, to: hi, share: cut ? 1 : s.share });
+      });
+      var avg = function (w) {
+        var lo = end - w, inside = 0, sum = 0;
+        parts.forEach(function (p) { var t = Math.min(p.to, end) - Math.max(p.from, lo); if (t > 0) { inside += t; sum += p.share * t; } });
+        return (sum + (w - inside)) / w;
+      };
+      var c = Math.pow(1 + cpi, d);
+      var x = run(S * k * avg(r.dbd_salary_years) * c, S3 * k * avg(r.dbd_salary3_years) * c, n, a,
+        n > 0 ? Math.round(sfSum / n * 10000) / 10000 : asf, cfN > 0 ? Math.round(cfSum / cfN * 10000) / 10000 : acf);
+      return { db: x.db, real: Math.round(x.db / Math.pow(1 + cpi, a - age)), x: x };
     };
-    out.options = {};
-    Object.keys(ways).forEach(function (k) { var o = at(ways[k]); out.options[k] = { leave: o.leave.db, take: o.take.db }; });
-    var chosen = ways[out.cut ? 'nothing' : 'keep'], main = at(chosen);
-    out.leaveR = main.leave; out.takeR = main.take; out.atLeave = main.leave.db; out.db = main.take.db;
-    out.real = Math.round(out.db / Math.pow(1 + cpi, take - age));
-    out.multiple = out.takeR.salary > 0 ? out.db / out.takeR.salary : 0;
-    // By age, from now to the age it's taken: leaving at each earlier age (before any cut), then at the leaving age
-    // and deferred as in the headline. Today's dollars too.
-    out.byAge = [];
-    for (var a2 = Math.floor(age); a2 <= Math.ceil(take); a2++) {
-      var a = Math.min(take, Math.max(age, a2)), v;
-      if (a < leave) { var ww = work(a); v = run(ww.s5, ww.s3, ww.n, a, ww.asf).db; }
-      else { var e = a - leave, cc = Math.pow(1 + cpi, e); v = run(chosen[0] * cc, chosen[1] * cc, w.n + e, a, w.n + e > 0 ? Math.round(chosen[2] * w.n / (w.n + e) * 10000) / 10000 : 0).db; }
-      out.byAge.push({ age: a, db: v, real: Math.round(v / Math.pow(1 + cpi, a - age)) });
+    var cutWay = input.cutWay === 'keep' || input.cutWay === 'fraction' ? input.cutWay : 'nothing';
+    var out = { age: age, takeAge: take, lsfTop: lsfTop, leaveAge: leave, fromAge: from, deferred: take - leave, scenario: scenario, sfNow: sfNow, cfNow: cfNow, sf: sfNew, cfNew: cfNew,
+      share: share, newSalary: S * share, cut: share < 1, cutWay: cutWay, growth: g, cpi: cpi, window: r.dbd_salary_years, deferAt: r.dbd_defer_75, assumed: ['dbd-future'] };
+    out.nowR = run(S, S3, N, age, asf, acf); out.now = out.nowR.db;
+    out.changed = from < take && (share !== 1 || sfNew !== sfNow || cfNew !== cfNow);
+    out.paths = {};
+    Object.keys(segs).forEach(function (key) {
+      var way = key === 'change' ? cutWay : 'nothing', p = at(segs[key], take, way);
+      p.key = key;
+      // Taken at each age from now, along this path (before the leaving age, the defer path is leaving then).
+      p.byAge = [];
+      for (var a2 = Math.floor(age); a2 <= Math.ceil(take); a2++) { var a = clamp(a2, age, take), q = at(segs[key], a, way); p.byAge.push({ age: a, db: q.db, real: q.real }); }
+      out.paths[key] = p;
+    });
+    if (out.cut) {
+      out.options = {};
+      ['nothing', 'keep', 'fraction'].forEach(function (w) { var q = at(segs.change, take, w); out.options[w] = { take: q.db, asf: q.x.asf }; });
+      if (scenario === 'change') out.assumed.push('dbd-cut');
     }
+    if (scenario === 'defer' && out.deferred > 0) out.assumed.push('dbd-defer-cpi');
+    var p = out.paths[scenario];
+    out.x = p.x; out.db = p.db; out.real = p.real; out.byAge = p.byAge;
     return out;
   }
 

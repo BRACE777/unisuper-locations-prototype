@@ -284,7 +284,7 @@
     {
       "id": "dbd-future",
       "title": "Future defined benefit",
-      "assumed": "Both Benefit Salaries grow at the rate entered every year until leaving, the Service Fraction entered applies to every year from now, and the Average Contribution Factor stays as entered. The 3.5% starting figure is the long-term salary growth the DBD's actuaries assume. Ages are whole years from now.",
+      "assumed": "Both Benefit Salaries grow at the rate entered every year while working. Keep working uses the Service Fraction and member contributions now for every later year; Work differently uses its own from the age entered. Benefit Service counts years, the Service Fraction moves the Average Service Fraction, and each year's contribution factor moves the Average Contribution Factor. The 3.5% starting figure is the long-term salary growth the DBD's actuaries assume.",
       "pds": "The DBD and Accumulation 2 PDS gives the formula; Benefit Salary is worked out from actual salaries over the last five years (three for service before 2015) when the benefit is calculated.",
       "check": "For a quote, use the member's benefit statement or online account, or ask UniSuper; projections are estimates only."
     },
@@ -298,7 +298,7 @@
     {
       "id": "dbd-cut",
       "title": "Salary cut before leaving",
-      "assumed": "The lower salary runs up to the leaving date, the salary before it was steady, and the three-year Benefit Salary falls by the same share.",
+      "assumed": "The lower salary runs from the age entered until the benefit is taken, the salary before it was steady, and the three-year Benefit Salary falls by the same share. Only the years inside the five-year (and three-year) average count.",
       "pds": "Benefit Salary averages the last five years (three for service before 2015). UniSuper works out the actual average from reported salaries.",
       "check": "Ask UniSuper for figures under each option before the salary changes."
     },

@@ -748,3 +748,39 @@ details.pages > summary::-webkit-details-marker { display: none; }
   .context .ctx { flex-wrap: wrap; }
   .context .echo.bad, .context .echo.pop { position: static; width: auto; max-width: 100%; padding: 0 4px; background: none; box-shadow: none; flex-basis: 100%; }
 }
+
+/* ----- DBD formula written across, and the assumptions box under it ----- */
+.cf-top { margin: 14px 0 12px; }
+.cf-top, .results .calc-block { container-type: inline-size; }
+.fx { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin-top: 8px; }
+.fx-term { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 8px 8px; border-radius: 10px; background: var(--surface-2); border: 0; text-align: left; font: inherit; color: inherit; }
+button.fx-term { cursor: pointer; transition: background .15s var(--ease), box-shadow .15s var(--ease); }
+button.fx-term:hover, button.fx-term:focus-visible { background: var(--paper); box-shadow: var(--shadow-raised); outline: none; }
+.fx-term b { font: 500 15px/1.15 var(--sans); letter-spacing: -.02em; color: var(--ink-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fx-term span { font: 500 8px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.fx-term i { font-style: normal; font-size: 11px; line-height: 1.3; color: var(--ink-3); }
+.fx-op { flex: none; align-self: center; font: 400 14px var(--mono); color: var(--ink-3); }
+.fx-total { flex-grow: 1.15; }
+.fx-total { background: var(--ink-1); }
+.fx-total b { color: var(--paper); }
+.fx-total span { color: var(--surface-3); }
+.results .fx { margin: 4px 0 10px; }
+.results .fx-term { padding: 7px 6px; }
+.results .fx-term b { font-size: 13.5px; }
+/* Too narrow for one row: two or three terms to a row. */
+@container (max-width: 520px) { .fx { flex-wrap: wrap; } .fx-term { flex: 1 1 26%; } }
+.assume-box { margin-top: 4px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.assume-box > .form-grid { margin-top: 2px; }
+.fg-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.form-grid > .fg-head:first-child { margin-top: 4px; padding-top: 0; border-top: 0; }
+.fg-head b { font: 600 13px var(--sans); color: var(--ink-1); }
+.fg-head > span:not(.fg-n) { flex-basis: 100%; font-size: 12px; color: var(--ink-3); }
+.fg-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-2); font: 500 10px var(--mono); color: var(--ink-2); }
+.fx-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+.fx-table th, .fx-table td { padding: 7px 6px; border-bottom: 1px solid var(--line-2); text-align: right; font-variant-numeric: tabular-nums; }
+.fx-table thead th { font: 500 8.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+.fx-table th:first-child { text-align: left; font-weight: 400; color: var(--ink-2); padding-left: 0; }
+.fx-table td { font-family: var(--mono); color: var(--ink-1); }
+.fx-table tr.on th, .fx-table tr.on td { background: var(--surface-2); }
+.fx-table tr.on .link { color: var(--ink-1); font-weight: 600; text-decoration: none; }
+@media (max-width: 860px) { .fx-table td:last-child, .fx-table th:last-child { display: none; } }

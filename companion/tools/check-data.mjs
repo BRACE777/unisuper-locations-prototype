@@ -99,6 +99,13 @@ if (forms) {
   requireFields('forms.json', forms.forms, ['title', 'group']);
   for (const f of forms.forms) if (!f.pdf && !f.online && !f.phone && !f.say) problems.push(`forms.json: "${f.id}" has no way to complete it`);
   for (const f of forms.forms) if (f.account_path?.verified && !f.account_source) problems.push(`forms.json: "${f.id}" marks its account path verified without a PDS quote`);
+  // Every UniSuper form says where the public website lists it, and cites a source: its PDS, or the form itself.
+  for (const f of forms.forms) {
+    if (f.group === 'ATO') continue;
+    if (!/^https:\/\/www\.unisuper\.com\.au\//.test(f.listed ?? '')) problems.push(`forms.json: "${f.id}" doesn't say which unisuper.com.au page lists it ("listed")`);
+    if (!f.pds && !(f.form_quotes ?? []).length) problems.push(`forms.json: "${f.id}" cites no source (a PDS quote or a quote from the form)`);
+    if (f.pdf && !formDocs.has('form:' + f.id) && formDocs.size) problems.push(`forms.json: "${f.id}" has a PDF that hasn't been downloaded and read (run tools/fetch-form-pdfs.mjs --missing)`);
+  }
 }
 
 const explainers = optional('explainers.json');

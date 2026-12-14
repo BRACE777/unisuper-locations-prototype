@@ -362,13 +362,20 @@
     var steps = [];
     if (f.site_tab) {
       steps.push('Go to <span class="address">unisuper.com.au/forms</span>');
-      steps.push('Choose the <b>' + esc(f.site_tab) + '</b> tab, then <b>Find by topic</b>');
-      steps.push('Open <b>' + esc(f.topics[0]) + '</b>, then <b>' + esc(f.title) + '</b>');
+      // A tab without topics (For Employers) lists its forms straight under it.
+      if (f.topics && f.topics.length) {
+        steps.push('Choose the <b>' + esc(f.site_tab) + '</b> tab, then <b>Find by topic</b>');
+        steps.push('Open <b>' + esc(f.topics[0]) + '</b>, then <b>' + esc(f.title) + '</b>');
+      } else steps.push('Choose the <b>' + esc(f.site_tab) + '</b> tab, then <b>' + esc(f.title) + '</b>');
     } else if (f.where) {
       steps.push(esc(f.where));
     }
     return steps;
   }
+  // The PDF, at the form's first page when it's printed inside a PDS.
+  function formPdf(f) { return f.pdf ? f.pdf + (f.pdf_pages ? '#page=' + f.pdf_pages[0] : '') : ''; }
+  // The public page that lists the form, shown as an address without the https://www.
+  function listedText(u) { return u.replace(/^https:\/\/www\./, ''); }
   function formCard(f) {
     var seen = {};
     var badges = (f.online ? badge('Online', 'positive') : '') + (f.pdf ? badge('PDF' + (f.pdf_size ? ' ' + f.pdf_size : '')) : '') + (f.phone ? badge('Phone', 'info') : '');
@@ -379,7 +386,8 @@
     var reqs = f.requirements && f.requirements.length ? '<ul class="reqs">' + f.requirements.map(function (r) { return '<li>' + annotate(esc(r), seen) + '</li>'; }).join('') + '</ul>' : '';
     var directionsText = [f.title + (f.summary ? ': ' + f.summary : '')]
       .concat(f.online ? ['Online: ' + f.online] : [])
-      .concat(f.pdf ? ['PDF form: ' + f.pdf] : [])
+      .concat(f.pdf ? ['PDF form: ' + formPdf(f) + (f.pdf_pages ? ' (pages ' + f.pdf_pages[0] + '–' + f.pdf_pages[1] + ')' : '')] : [])
+      .concat(f.listed ? ['Listed on: ' + f.listed] : [])
       .concat(f.phone ? ['Phone: ' + f.phone] : [])
       .concat(steps.length ? ['On the website: ' + steps.map(function (s) { return s.replace(/<[^>]+>/g, ''); }).join(', then ')] : [])
       .concat(f.requirements || []).join('\n');
@@ -389,11 +397,12 @@
       '<h3 class="card-title">' + esc(f.title) + '</h3>' +
       (f.summary ? '<p class="detail">' + annotate(esc(f.summary), seen) + '</p>' : '') + say +
       (steps.length ? '<ol class="steps">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') +
-      account + (f.phone ? '<div class="row-line"><span class="label">Phone</span><span class="num">' + esc(f.phone) + '</span></div>' : '') + reqs +
+      account + (f.phone ? '<div class="row-line"><span class="label">Phone</span><span class="num">' + esc(f.phone) + '</span></div>' : '') +
+      (f.listed ? '<div class="row-line"><span class="label">Listed on</span><a class="address" href="' + esc(f.listed) + '" target="_blank" rel="noopener">' + esc(listedText(f.listed)) + ' ↗</a></div>' : '') + reqs +
       internalHtml('form', f) + (srcs.length || formSrcs.length ? sourcesHtml(srcs, formSrcs) : '') +
       '<div class="actions">' +
       (f.online ? '<a class="btn solid" href="' + esc(f.online) + '" target="_blank" rel="noopener">' + esc(f.online_label || 'Complete online') + ' ↗</a>' : '') +
-      (f.pdf ? '<a class="btn" href="' + esc(f.pdf) + '" target="_blank" rel="noopener">Open PDF ↗</a><button class="btn" data-copy="' + esc(f.pdf) + '">Copy PDF link</button>' : '') +
+      (f.pdf ? '<a class="btn" href="' + esc(formPdf(f)) + '" target="_blank" rel="noopener">' + (f.pdf_pages ? 'Open the PDS at page ' + f.pdf_pages[0] : 'Open PDF') + ' ↗</a><button class="btn" data-copy="' + esc(formPdf(f)) + '">Copy PDF link</button>' : '') +
       '<button class="btn" data-main-copy data-copy="' + esc(directionsText) + '">Copy directions</button></div></article>';
   }
 
@@ -1330,7 +1339,7 @@
     { id: 'dbdreduce', group: 'DBD', title: 'Reduction factor: disablement lump sum, split or hardship' },
     { id: 'ntc', group: 'DBD', title: 'Notional taxed contributions and the cap' },
     { id: 'tcover', group: 'DBD', title: 'Transitioned cover on leaving the DBD' },
-    { id: 'dbdfuture', group: 'DBD', title: 'Future defined benefit: salary growth, part time, a salary cut or deferring' },
+    { id: 'dbdfuture', group: 'DBD', title: 'Future defined benefit: keep working, defer, or work differently' },
     { id: 'dbdvs', group: 'DBD', title: 'DBD and Accumulation 2: break-even return' },
     { id: 'dbdadded', group: 'DBD', title: 'Additional service bought before July 1998' },
     { id: 'dbip', group: 'DBD', title: 'Defined Benefit Indexed Pension by start age' },
@@ -1373,6 +1382,17 @@
   function lastJune() { return '30 June ' + CC_HIST.current.slice(0, 4); }
   function nextFyLabel(fy) { var a = parseInt(fy.slice(0, 4), 10) + 1; return a + '-' + String(a + 1).slice(2); }
 
+  // Future defined benefit: the paths' names, and what the chosen one assumes, in a line.
+  function fbeNames(r) { return { 'continue': 'Keep working as now', defer: (r.leaveAge > r.age ? 'Leave at ' + r.leaveAge : 'Leave now') + ' and defer', change: 'Work differently' + (r.fromAge > r.age ? ' from ' + r.fromAge : '') }; }
+  function fbeHow(r) {
+    var sf = function (x) { return x < 1 ? pct2(x) + ' of full time' : 'full time'; }, cf = function (x) { return x < 1 ? ', contribution factor ' + pct2(x) : ''; };
+    var grow = '{{dbd-future:salary up ' + pct2(r.growth) + ' a year}}';
+    if (r.scenario === 'defer') return (r.leaveAge > r.age ? 'Working as now (' + sf(r.sfNow) + ') to ' + r.leaveAge + ', ' + grow + '; then deferred ' : 'Leaving now, deferred ') + Math.round(r.deferred * 100) / 100 + ' years: {{dbd-defer-cpi:Benefit Salary follows CPI at ' + pct2(r.cpi) + '}} and service counts at a zero Service Fraction';
+    if (r.scenario === 'change') return (r.fromAge > r.age ? 'As now to ' + r.fromAge + ', then ' : 'From now, ') + sf(r.sf) + (r.share !== 1 ? ', full-time salary ' + money(r.newSalary) + ' in today’s dollars' : '') + cf(r.cfNew) + ', ' + grow + ', to ' + r.takeAge;
+    return 'Working as now to ' + r.takeAge + ': ' + sf(r.sfNow) + cf(r.cfNow) + ', ' + grow;
+  }
+  // The Lump Sum Factor table in a sentence, from the rates.
+  function lsfNote() { var L = DATA.rates.tables.dbd_lsf.rows, a = L[0], b = L[L.length - 1]; return 'Set by age at leaving: ' + pct2(a.pct) + ' to ' + a.age + ', rising ' + pct2(L[1].pct - a.pct) + ' a year to ' + pct2(b.pct) + ' at ' + b.age + '.'; }
   // Simple calculators: fields in, a result, a chart and a copyable summary out.
   var SIMPLE = {
     caps: {
@@ -1662,16 +1682,26 @@
       }
     },
     dbd: {
-      intro: 'The DBD defined benefit if the member left now, the inbuilt benefits, and both by leaving age. Defined benefit = Benefit Salary × Benefit Service × Lump Sum Factor × Average Service Fraction × Average Contribution Factor. The accumulation component is paid as well. Members who joined before 2015 have a second salary for service before then.',
-      fields: [{ k: 'salary', label: 'Benefit Salary (five-year)', ph: 'average of the last 5 years, e.g. 80000' }, { k: 'service', label: 'Benefit Service (years)', kind: 'dec', ph: 'e.g. 11' },
-        { k: 'preYears', label: 'Years of that before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary', ph: 'only if they joined before 2015' },
-        { k: 'pre2002', label: 'Years of that before 1 January 2002', kind: 'dec', ph: 'blank: joined since' }, { k: 'asf03', label: 'Average Service Fraction at 31 December 2003 (%)', kind: 'dec', ph: 'blank: the same' },
-        { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100', ph: '100 if always full time' },
+      intro: 'The DBD defined benefit if the member left now, the inbuilt benefits, and both by leaving age. The formula is written out above its assumptions: change any assumption, or select a term to go to it. The accumulation component is paid as well.',
+      boxLabel: 'Assumptions behind each term',
+      fields: [{ kind: 'head', term: 'salary', n: '1', label: 'Benefit Salary', note: 'Average full-time salary over the last five years. Joined before 2015: service before then uses a three-year average.' },
+        { k: 'salary', label: 'Five-year average salary', ph: 'e.g. 80000' }, { k: 'preYears', label: 'Years of service before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year average salary', ph: 'only if they joined before 2015' },
+        { kind: 'head', term: 'service', n: '2', label: 'Benefit Service', note: 'Years as a contributing DBD member, less any reduction factor.' },
+        { k: 'service', label: 'Benefit Service (years)', kind: 'dec', ph: 'e.g. 11' },
+        { kind: 'head', term: 'lsf', n: '3', label: 'Lump Sum Factor (LSF)', note: lsfNote() },
+        { k: 'age', label: 'Age', kind: 'age' },
+        { kind: 'head', term: 'asf', n: '4', label: 'Average Service Fraction (ASF)', note: 'Hours against full time, averaged over Benefit Service.' },
+        { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100', ph: '100 if always full time' },
+        { kind: 'head', term: 'acf', n: '5', label: 'Average Contribution Factor (ACF)', note: 'Below 100% only for years of reduced member contributions.' },
         { k: 'employer', label: 'Employer contributions', kind: 'choice', options: [['17', '17%'], ['14', '14%']], dflt: '17' },
-        { k: 'level', label: 'Reduced member contributions (% after tax)', kind: 'dec', ph: 'blank: full contributions' }, { k: 'reducedYears', label: 'Years at the reduced level', kind: 'dec', ph: 'e.g. 3' }],
+        { k: 'level', label: 'Reduced member contributions (% after tax)', kind: 'dec', ph: 'blank: full contributions' }, { k: 'reducedYears', label: 'Years at the reduced level', kind: 'dec', ph: 'e.g. 3' },
+        { k: 'acf', label: 'Or the factor from their statement (%)', kind: 'dec', ph: 'blank: worked out' },
+        { kind: 'head', term: 'pre2002', n: '+', label: 'Service before 2002', note: 'An extra amount for service before 1 January 2002.' },
+        { k: 'pre2002', label: 'Years of service before 1 January 2002', kind: 'dec', ph: 'blank: joined since' }, { k: 'asf03', label: 'Average Service Fraction at 31 December 2003 (%)', kind: 'dec', ph: 'blank: the same' }],
+      top: function (v, r) { return '<span class="label">Defined benefit if leaving now</span>' + dbFormula(r, true); },
       compute: function (v) {
         var pc = function (x) { return x === '' || x == null ? '' : x / 100; };
-        return CompanionCalcs.dbd({ salary: v.salary, salary3: v.salary3, preYears: v.preYears, service: v.service, age: v.age, asf: pc(v.asf), employer: v.employer, level: pc(v.level), reducedYears: v.reducedYears, pre2002: v.pre2002, asf03: pc(v.asf03) }, DATA.rates);
+        return CompanionCalcs.dbd({ salary: v.salary, salary3: v.salary3, preYears: v.preYears, service: v.service, age: v.age, asf: pc(v.asf), employer: v.employer, level: pc(v.level), reducedYears: v.reducedYears, acf: pc(v.acf), pre2002: v.pre2002, asf03: pc(v.asf03) }, DATA.rates);
       },
       sources: ['dbd_lsf', 'dbd_cf', 'dbd_salary_years', 'dbd_income_pct', 'dbd_ti_years', 'dbd_disable_age', 'dbd_disable_lump', 'dbd_death_greater', 'dbd_death_pct', 'dbd_death_gf', 'dbd_death_age', 'dbd_death_a_17', 'dbd_death_a_14', 'dbd_waiting', 'dbd_sick_leave', 'dbd_pec_years', 'dbd_continued_days', 'dbd_continued_amount', 'dbd_reduce_income_pct', 'dbd_pre2015', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_apportioned', 'dbd_pre2002', 'dbd_improve_pct', 'dbd_supp_deed'],
       out: function (v, r) {
@@ -1682,10 +1712,9 @@
             row('(b) defined benefit ' + money(d.db) + ' + ' + money(r.salary) + ' × ' + yrs(d.to60) + ' × ' + pct2(r.deathPct) + ' × {{dbd-service-fraction:the greater of SF and ASF}}', money(d.b));
         return '<div class="calc-block"><span class="label">Defined benefit if leaving now</span><div class="headline">' + tw('dbdDb', r.db) + '<span>' + (r.salary ? r.multiple.toFixed(2) + ' × Benefit Salary' : 'add the Benefit Salary') + '</span></div>' +
           '<div class="ch-host" id="ch-dbd"></div>' +
-          '<p class="detail">' + (r.pre ? '(' + money(r.salary3) + ' × ' + yrs(r.pre) + ' + ' + money(r.salary5) + ' × ' + yrs(r.service - r.pre) + ')' : money(r.salary) + ' × ' + yrs(r.service)) + ' × ' + pct2(r.lsf) + ' × ' + pct2(r.asf) + ' × ' + pct2(r.acf) + '</p>' +
-          (r.pre ? row('{{dbd-three-year:Apportioned Benefit Salary}}', money(r.salary)) : '') +
+          (r.pre ? row('{{dbd-three-year:Apportioned Benefit Salary}}: (' + money(r.salary3) + ' × ' + yrs(r.pre) + ' + ' + money(r.salary5) + ' × ' + yrs(r.service - r.pre) + ') ÷ ' + yrs(r.service), money(r.salary)) : '') +
           row('{{dbd-whole-age:Lump Sum Factor at ' + r.age + '}}', pct2(r.lsf)) +
-          row('Average Contribution Factor', pct2(r.acf) + (r.reducedYears ? ' (' + yrs(r.reducedYears) + ' at ' + pct2(r.cf) + ')' : '')) +
+          row('Average Contribution Factor', pct2(r.acf) + (r.acfGiven ? ' (as entered)' : r.reducedYears ? ' (' + yrs(r.reducedYears) + ' at ' + pct2(r.cf) + ')' : '')) +
           (r.dbFull > r.db ? '<p class="meta">' + money(r.dbFull - r.db) + ' less than with full member contributions throughout.</p>' : '') +
           (r.pre2002 ? row('{{dbd-pre-2002:Extra for ' + yrs(r.pre2002) + ' before 2002}}: ' + money(r.salary3) + ' × 15% × LSF × ASF at 2003', money(r.improve)) + (r.supp ? row('Supplementary for ' + yrs(r.pre2000) + ' before December 2000: ' + money(r.salary3) + ' × 4% × ASF at 2003', money(r.supp)) : '') : '') +
           (r.pre > 13 && !r.pre2002 ? '<p class="warn-line">Joined before 2002? Add those years: there’s an extra amount for them.</p>' : '') +
@@ -1847,54 +1876,74 @@
       }
     },
     dbdfuture: {
-      intro: 'An estimate of the defined benefit at a later age. Working on: Benefit Salary grows with salary, Benefit Service keeps building at the Service Fraction entered, and the Lump Sum Factor rises with age to 65. A salary cut in the last years before leaving can count three ways. Deferred after leaving: Benefit Salary moves with CPI and service counts at a zero Service Fraction. The member’s benefit statement and online account have UniSuper’s own figures.',
-      fields: [{ k: 'salary', label: 'Benefit Salary now (five-year)', ph: 'e.g. 95000' }, { k: 'service', label: 'Benefit Service now (years)', kind: 'dec', ph: 'e.g. 15' },
-        { k: 'preYears', label: 'Years of that before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary now', ph: 'only if they joined before 2015' }, { k: 'pre2002', label: 'Years of that before 1 January 2002', kind: 'dec', ph: 'blank: joined since' },
-        { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction now (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' },
-        { k: 'leaveAge', label: 'Age at leaving', kind: 'number', ph: 'blank: now' }, { k: 'sf', label: 'Service Fraction until then (%)', kind: 'dec', dflt: '100', ph: '100 = full time' },
-        { k: 'growth', label: 'Salary growth (% a year)', kind: 'dec', dflt: '3.5' },
-        { k: 'reduced', label: 'Salary cut to (full time, today’s dollars)', ph: 'blank: no cut' }, { k: 'reducedYears', label: 'Years on it before leaving', kind: 'dec', dflt: '5' },
-        { k: 'takeAge', label: 'Age the benefit is taken (deferred until then)', kind: 'number', ph: 'blank: at leaving' }, { k: 'cpi', label: 'CPI (% a year)', kind: 'dec', dflt: '2.5' }],
+      intro: 'An estimate of the defined benefit later on. Enter the member’s figures now, then pick what happens next: keep working as now, leave and defer, or work differently (part time, another salary or other contributions). Every path is worked out to the same age, so they can be compared. The member’s benefit statement and online account have UniSuper’s own figures.',
+      fields: [{ kind: 'head', n: '1', label: 'Now', note: 'From the benefit statement or online account.' },
+        { k: 'salary', label: 'Benefit Salary (five-year)', ph: 'e.g. 95000' }, { k: 'service', label: 'Benefit Service (years)', kind: 'dec', ph: 'e.g. 15' },
+        { k: 'age', label: 'Age', kind: 'age' }, { k: 'asf', label: 'Average Service Fraction (%)', kind: 'dec', dflt: '100' }, { k: 'acf', label: 'Average Contribution Factor (%)', kind: 'dec', dflt: '100' },
+        { k: 'sfNow', label: 'Service Fraction now (%)', kind: 'dec', dflt: '100', ph: '100 = full time' },
+        { k: 'employer', label: 'Employer contributions', kind: 'choice', options: [['17', '17%'], ['14', '14%']], dflt: '17' },
+        { k: 'level', label: 'Member contributions now (% after tax)', kind: 'dec', ph: 'blank: full contributions' },
+        { k: 'preYears', label: 'Years of service before 1 January 2015', kind: 'dec', ph: 'blank: joined since' }, { k: 'salary3', label: 'Three-year Benefit Salary', ph: 'only if they joined before 2015' }, { k: 'pre2002', label: 'Years of service before 1 January 2002', kind: 'dec', ph: 'blank: joined since' },
+        { kind: 'head', n: '2', label: 'What happens next' },
+        { k: 'scenario', label: 'Path', kind: 'choice', options: [['continue', 'Keep working as now'], ['defer', 'Leave and defer'], ['change', 'Work differently']], dflt: 'continue' },
+        { k: 'takeAge', label: 'Benefit taken at age', kind: 'number', dflt: '65', show: function (v) { return v.scenario !== 'defer'; } },
+        { k: 'leaveAge', label: 'Leave at age', kind: 'number', ph: 'blank: now', show: function (v) { return v.scenario === 'defer'; } },
+        { k: 'deferYears', label: 'Defer for (years)', kind: 'dec', dflt: '5', show: function (v) { return v.scenario === 'defer'; } },
+        { k: 'fromAge', label: 'From age', kind: 'number', ph: 'blank: now', show: function (v) { return v.scenario === 'change'; } },
+        { k: 'sf', label: 'Service Fraction from then (%)', kind: 'dec', ph: 'blank: as now; 60 = three days a week', show: function (v) { return v.scenario === 'change'; } },
+        { k: 'newSalary', label: 'Full-time salary from then (today’s dollars)', ph: 'blank: the same', show: function (v) { return v.scenario === 'change'; } },
+        { k: 'newLevel', label: 'Member contributions from then (% after tax)', kind: 'dec', ph: 'blank: as now', show: function (v) { return v.scenario === 'change'; } },
+        { k: 'cutWay', label: 'A lower salary counts as', kind: 'choice', options: [['nothing', 'The lower salary'], ['keep', 'Contributions on the old salary'], ['fraction', 'A lower Service Fraction']], dflt: 'nothing', show: function (v) { return v.scenario === 'change'; } },
+        { kind: 'head', n: '3', label: 'Assumptions' },
+        { k: 'growth', label: 'Salary growth while working (% a year)', kind: 'dec', dflt: '3.5' }, { k: 'cpi', label: 'CPI (% a year)', kind: 'dec', dflt: '2.5' }],
       compute: function (v) {
         var o = {}, pc = function (x) { return x === '' || x == null ? '' : x / 100; };
         Object.keys(v).forEach(function (k) { o[k] = v[k]; });
-        ['asf', 'acf', 'sf', 'growth', 'cpi'].forEach(function (k) { o[k] = pc(v[k]); });
+        ['asf', 'acf', 'sfNow', 'sf', 'level', 'newLevel', 'growth', 'cpi'].forEach(function (k) { o[k] = pc(v[k]); });
         return CompanionCalcs.dbdFuture(o, DATA.rates);
       },
-      sources: ['dbd_lsf', 'dbd_salary_years', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_pre2015', 'actu_salary', 'actu_cpi', 'dbd_cut_keep', 'dbd_cut_fraction', 'dbd_defer_grows', 'dbd_defer_cpi', 'dbd_defer_zero', 'dbd_defer_75', 'dbd_improve_pct', 'dbd_supp_deed'],
+      sources: ['dbd_lsf', 'dbd_cf', 'dbd_salary_years', 'dbd_salary3_years', 'dbd_salary5_max', 'dbd_pre2015', 'actu_salary', 'actu_cpi', 'dbd_cut_keep', 'dbd_cut_fraction', 'dbd_defer_grows', 'dbd_defer_cpi', 'dbd_defer_zero', 'dbd_defer_75', 'dbd_improve_pct', 'dbd_supp_deed'],
       out: function (v, r) {
-        var yrs = function (n) { n = Math.round(n * 100) / 100; return n + (n === 1 ? ' year' : ' years'); };
-        var line = function (x) { return (x.pre ? '(' + money(x.salary3) + ' × ' + yrs(x.pre) + ' + ' + money(x.salary5) + ' × ' + yrs(x.service - x.pre) + ')' : money(x.salary) + ' × ' + yrs(x.service)) + ' × ' + pct2(x.lsf) + ' × ' + pct2(x.asf) + ' × ' + pct2(x.acf) + (x.extras ? ' + ' + money(x.extras) : ''); };
-        var when = r.deferred > 0 ? 'taken at ' + r.takeAge + ', deferred from ' + r.leaveAge : 'leaving at ' + r.leaveAge;
-        var html = '<div class="calc-block"><span class="label">Defined benefit ' + when + '</span><div class="headline">' + tw('fuDb', r.db) + '<span>about ' + money(r.real) + ' in today’s dollars</span></div><div class="ch-host" id="ch-fu"></div>' +
-          row('Leaving now, at ' + r.age + ': ' + line(r.nowR), money(r.now)) +
-          (r.leaveAge > r.age ? row('At leaving, ' + r.leaveAge + ': ' + line(r.leaveR), money(r.atLeave)) : '') +
-          (r.deferred > 0 ? row('Taken at ' + r.takeAge + ' after ' + yrs(r.deferred) + ' deferred: ' + line(r.takeR), money(r.db)) : '') +
-          row('In today’s dollars (CPI ' + pct2(r.cpi) + ')', money(r.real)) +
-          '<p class="meta">{{dbd-future:Salary grows at ' + pct2(r.growth) + ' a year' + (r.sf < 1 ? ' and they work ' + pct2(r.sf) + ' of full time' : '') + ' until leaving}}' + (r.deferred > 0 ? '; {{dbd-defer-cpi:then CPI at ' + pct2(r.cpi) + '}}' : '') + '. Solid: the benefit at each age. Dashed: in today’s dollars. Plus the accumulation component.</p></div>';
-        if (r.cut) {
-          var o = r.options, opt = function (name, x, why) { return row(name, money(x.take)) + '<p class="meta">' + why + '</p>'; };
-          html += '<div class="calc-block"><span class="label">Salary cut to ' + money(r.reduced) + ' for the last ' + yrs(r.reducedYears) + '</span>' +
-            opt('1. Keep contributing on the old salary', o.keep, 'The employer keeps contributing on the old salary, or the member pays the difference. Arranged when the salary changes.') +
-            opt('2. Count it as a lower Service Fraction', o.fraction, 'Average Service Fraction at leaving ' + pct2(r.asfAtLeave) + ' → ' + pct2(r.asfCut) + '. The member asks when the benefit becomes payable.') +
-            opt('3. Do nothing (in the estimate above)', o.nothing, 'The lower salary comes into the five-year (and three-year) Benefit Salary.') +
-            '<p class="meta">{{dbd-cut:The cut comes just before leaving}}. A cut that ended more than ' + r.window + ' years before leaving is out of the five-year average. UniSuper suggests financial advice before choosing.</p></div>';
+        var yrs = function (n) { n = Math.round(n * 100) / 100; return n + (n === 1 ? ' year' : ' years'); }, T = r.takeAge, P = r.paths;
+        var name = fbeNames(r), html = '<div class="calc-block"><span class="label">' + esc(name[r.scenario]) + ': taken at ' + T + '</span><div class="headline">' + tw('fuDb', r.db) + '<span>about ' + money(r.real) + ' in today’s dollars</span></div>' +
+          dbFormula(r.x, false) + '<p class="meta">' + fbeHow(r) + '</p><div class="ch-host" id="ch-fu"></div>' +
+          '<p class="meta">Solid: the benefit if taken at each age on this path. Dashed: in today’s dollars. Plus the accumulation component.</p></div>';
+        // Every path at the same age; picking one shows it.
+        var cmp = function (key) {
+          var p = P[key], diff = key === r.scenario ? '' : (p.db >= r.db ? '+' : '−') + money(Math.abs(p.db - r.db));
+          return '<tr' + (key === r.scenario ? ' class="on"' : '') + '><th scope="row"><button type="button" class="link" data-seg="cf-scenario" data-val="' + key + '">' + esc(name[key]) + '</button></th><td>' + money(p.db) + '</td><td>' + money(p.real) + '</td><td>' + diff + '</td></tr>';
+        };
+        html += '<div class="calc-block"><span class="label">Each path, taken at ' + T + '</span><table class="fx-table"><thead><tr><th>Path</th><th>Benefit</th><th>Today’s $</th><th>Against this</th></tr></thead><tbody>' +
+          '<tr><th scope="row">Leaving now, at ' + r.age + '</th><td>' + money(r.now) + '</td><td>' + money(r.now) + '</td><td>' + (r.now >= r.db ? '+' : '−') + money(Math.abs(r.now - r.db)) + '</td></tr>' +
+          ['continue', 'defer'].concat(r.changed || r.scenario === 'change' ? ['change'] : []).map(cmp).join('') + '</tbody></table>' +
+          '<p class="meta">Leave and defer: ' + (r.leaveAge > r.age ? 'working as now to ' + r.leaveAge : 'leaving now') + ', then deferred to ' + T + '.' + (r.changed && r.scenario !== 'change' ? ' Work differently: as set under that path.' : '') + '</p></div>';
+        if (r.cut && r.scenario === 'change') {
+          var o = r.options, opt = function (k, label, why) { return row(label + (r.cutWay === k ? ' (used above)' : ''), money(o[k].take)) + '<p class="meta">' + why + '</p>'; };
+          html += '<div class="calc-block"><span class="label">Salary cut to ' + money(r.newSalary) + ' from ' + r.fromAge + '</span>' +
+            opt('keep', 'Contributions on the old salary', 'The employer keeps contributing on the old salary, or the member pays the difference. Arranged when the salary changes.') +
+            opt('fraction', 'A lower Service Fraction', 'Average Service Fraction at ' + T + ': ' + pct2(o.fraction.asf) + '. The member asks when the benefit becomes payable.') +
+            opt('nothing', 'The lower salary', 'It comes into the five-year (and three-year) Benefit Salary. Only the last ' + r.window + ' years count.') +
+            '<p class="meta">{{dbd-cut:The lower salary runs from ' + r.fromAge + ' until the benefit is taken}}. UniSuper suggests financial advice before choosing.</p></div>';
         }
-        if (r.deferred > 0) html += '<div class="calc-block"><span class="label">Deferring also means</span><p class="detail">No inbuilt benefits and no transitioned cover later. Death and TPD cover already held can continue. The member stays in the DBD, keeps any NTC grandfathering and (joined before July 1998) the Defined Benefit Indexed Pension. They can move to Accumulation 1 at any time until they start another DBD eligible role. At 75 the defined benefit is deferred if it hasn’t been already.</p></div>';
-        return html + '<div class="actions"><button class="btn sm ghost" data-goto-calc="dbd">Inbuilt benefits now →</button><button class="btn sm ghost" data-goto-calc="dbip">As an indexed pension →</button></div>';
+        if (r.scenario === 'defer' && r.deferred > 0) html += '<div class="calc-block"><span class="label">Deferring also means</span><p class="detail">No inbuilt benefits and no transitioned cover later. Death and TPD cover already held can continue. The member stays in the DBD, keeps any NTC grandfathering and (joined before July 1998) the Defined Benefit Indexed Pension. They can move to Accumulation 1 at any time until they start another DBD eligible role. At ' + r.deferAt + ' the defined benefit is deferred if it hasn’t been already.</p></div>';
+        if (T > r.deferAt) html += '<p class="warn-line">At ' + r.deferAt + ' the defined benefit is deferred: this estimate keeps it building to ' + T + '.</p>';
+        return html + '<div class="actions"><button class="btn sm ghost" data-goto-calc="dbd">The formula and inbuilt benefits now →</button><button class="btn sm ghost" data-goto-calc="dbip">As an indexed pension →</button></div>';
       },
       charts: function (v, r) {
         var host = $('ch-fu'), pts = r.byAge;
         if (pts.length < 2) { host.innerHTML = ''; host._chart = null; return; }
-        var first = pts[0].age, last = pts[pts.length - 1].age;
+        var first = pts[0].age, last = pts[pts.length - 1].age, mid = r.scenario === 'defer' ? r.leaveAge : r.scenario === 'change' ? r.fromAge : null;
         CompanionCharts.line(host, { points: pts.map(function (p) { return [p.age, p.db]; }), points2: pts.map(function (p) { return [p.age, p.real]; }), names: ['Benefit', 'Today’s $'],
           fx: function (x) { return 'Age ' + x; }, fy: money, label: 'Defined benefit by age, to ' + last,
-          xTicks: [first].concat(r.leaveAge > first && r.leaveAge < last ? [r.leaveAge] : [], [last]),
-          marker: { x: last, y: pts[pts.length - 1].db }, band: r.deferred > 0 ? [r.leaveAge, last, 'Deferred'] : null });
+          xTicks: [first].concat(mid != null && mid > first + 1 && mid < last - 1 ? [mid] : [], [last]),
+          marker: { x: last, y: pts[pts.length - 1].db },
+          band: r.scenario === 'defer' && r.deferred > 0 ? [r.leaveAge, last, 'Deferred'] : r.scenario === 'change' && r.changed ? [r.fromAge, last, 'Working differently'] : null });
       },
       summary: function (v, r) {
-        return 'Estimated defined benefit ' + (r.deferred > 0 ? 'taken at ' + r.takeAge + ' (deferred from ' + r.leaveAge + ')' : 'leaving at ' + r.leaveAge) + ': about ' + money(r.db) + ' (' + money(r.real) + ' in today’s dollars), against ' + money(r.now) + ' if leaving now. ' +
-          'Salary growth ' + pct2(r.growth) + (r.sf < 1 ? ', ' + pct2(r.sf) + ' of full time' : '') + (r.cut ? ', salary cut to ' + money(r.reduced) + ' for the last ' + r.reducedYears + ' years (keep contributing on the old salary: ' + money(r.options.keep.take) + '; lower Service Fraction: ' + money(r.options.fraction.take) + ')' : '') + (r.deferred > 0 ? ', CPI ' + pct2(r.cpi) : '') + '. Plus the accumulation component. Estimate only: the benefit statement and online account show UniSuper’s figures.';
+        var name = fbeNames(r), P = r.paths;
+        return name[r.scenario] + ', taken at ' + r.takeAge + ': about ' + money(r.db) + ' (' + money(r.real) + ' in today’s dollars), against ' + money(r.now) + ' if leaving now. ' + plain(fbeHow(r)) + '. ' +
+          'At ' + r.takeAge + ': ' + ['continue', 'defer'].concat(r.changed ? ['change'] : []).filter(function (k) { return k !== r.scenario; }).map(function (k) { return name[k].toLowerCase() + ' ' + money(P[k].db); }).join('; ') + '. ' +
+          'Plus the accumulation component. Estimate only: the benefit statement and online account show UniSuper’s figures.';
       }
     },
     dbdvs: {
@@ -2070,6 +2119,7 @@
   function parsedValues(id) {
     var v = simpleValues(id), out = {};
     SIMPLE[id].fields.forEach(function (f) {
+      if (f.kind === 'head') return;
       var raw = v[f.k];
       out[f.k] = f.kind === 'choice' ? raw : f.kind === 'rate' ? +raw : f.kind === 'age' || f.kind === 'number' ? (raw === '' || raw == null ? '' : parseInt(raw, 10))
         : f.kind === 'dec' ? (raw === '' || raw == null ? '' : parseFloat(raw)) : moneyOrNull(raw);
@@ -2128,6 +2178,7 @@
     'dbd.service': function () { return { min: 0, max: 50, step: 0.5, snaps: [], ticksOnly: true }; },
     'dbd.age': function () { return { min: 18, max: 75, step: 1, snaps: [40, rv('dbd_death_age'), rv('dbd_disable_age')], ticksOnly: true }; },
     'dbd.asf': function () { return { min: 10, max: 100, step: 1, snaps: [50, 100] }; },
+    'dbd.acf': function () { return { min: 74.5, max: 100, step: 0.1, snaps: [100] }; },
     // Latches onto the member contribution levels in the PDS table for the chosen employer rate.
     'dbd.level': function () { var t = DATA.rates.tables.dbd_cf[(state.cf.dbd || {}).employer === '14' ? 'e14' : 'e17']; return { min: 0, max: 7, step: 0.05, snaps: t.map(function (x) { return Math.round(x[0] * 10000) / 100; }) }; },
     'dbd.reducedYears': function () { var n = parseFloat((state.cf.dbd || {}).service); return { min: 0, max: n > 0 ? n : 40, step: 0.5, snaps: [], ticksOnly: true }; },
@@ -2160,9 +2211,20 @@
     'tcover.salary': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
     'dbdfuture.growth': function () { return { min: 0, max: 8, step: 0.1, snaps: [rv('actu_salary') * 100] }; },
     'dbdfuture.cpi': function () { return { min: 0, max: 8, step: 0.1, snaps: [rv('actu_cpi') * 100] }; },
+    'dbdfuture.salary': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
+    'dbdfuture.service': function () { return { min: 0, max: 50, step: 0.5, snaps: [], ticksOnly: true }; },
+    'dbdfuture.age': function () { return { min: 18, max: 75, step: 1, snaps: [55, 60, 65], ticksOnly: true }; },
+    'dbdfuture.asf': function () { return { min: 10, max: 100, step: 1, snaps: [50, 100] }; },
+    'dbdfuture.acf': function () { return { min: 74.5, max: 100, step: 0.1, snaps: [100] }; },
+    'dbdfuture.sfNow': function () { return { min: 10, max: 100, step: 5, snaps: [50, 60, 80, 100] }; },
     'dbdfuture.sf': function () { return { min: 0, max: 100, step: 5, snaps: [50, 60, 80, 100] }; },
-    'dbdfuture.reduced': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
-    'dbdfuture.reducedYears': function () { return { min: 0, max: 10, step: 1, snaps: [3, 5], ticksOnly: true }; },
+    'dbdfuture.takeAge': function () { return { min: 40, max: 75, step: 1, snaps: [55, 60, 65], ticksOnly: true }; },
+    'dbdfuture.leaveAge': function () { return { min: 18, max: 75, step: 1, snaps: [55, 60, 65], ticksOnly: true }; },
+    'dbdfuture.deferYears': function () { return { min: 0, max: 20, step: 1, snaps: [5, 10], ticksOnly: true }; },
+    'dbdfuture.fromAge': function () { return { min: 18, max: 75, step: 1, snaps: [55, 60, 65], ticksOnly: true }; },
+    'dbdfuture.level': function () { var t = DATA.rates.tables.dbd_cf[(state.cf.dbdfuture || {}).employer === '14' ? 'e14' : 'e17']; return { min: 0, max: 7, step: 0.05, snaps: t.map(function (x) { return Math.round(x[0] * 10000) / 100; }) }; },
+    'dbdfuture.newLevel': function () { var t = DATA.rates.tables.dbd_cf[(state.cf.dbdfuture || {}).employer === '14' ? 'e14' : 'e17']; return { min: 0, max: 7, step: 0.05, snaps: t.map(function (x) { return Math.round(x[0] * 10000) / 100; }) }; },
+    'dbdfuture.newSalary': function () { return { min: 0, max: 400000, step: 1000, snaps: [] }; },
     'dbdvs.years': function () { return { min: 1, max: 40, step: 1, snaps: [10, 20, 30], ticksOnly: true }; },
     'dbdvs.growth': function () { return { min: 0, max: 8, step: 0.1, snaps: [3.5] }; },
     'dbip.start': function () { return { min: 55, max: 75, step: 1, snaps: [60, 65, 70], ticksOnly: true }; },
@@ -2243,20 +2305,27 @@
 
   // Field kinds typed as plain numbers: whole years, counts, and decimals (DBD service and percentages).
   var NOT_MONEY = { age: true, number: true, dec: true };
+  // A field shows unless its show(values) says not (fields for one option of a choice).
+  function fieldShown(f, v) { return !f.show || f.show(v); }
   function renderSimple(body, id) {
-    var def = SIMPLE[id], v = simpleValues(id);
-    body.innerHTML = '<div class="calc-layout"><section class="card"><span class="label">' + esc(CALC_BY_ID[id].group) + '</span><h3>' + esc(CALC_BY_ID[id].title) + '</h3>' +
-      '<p class="detail">' + esc(def.intro) + '</p><div class="form-grid">' +
-      def.fields.map(function (f) {
+    var def = SIMPLE[id], v = simpleValues(id), shown = def.fields.filter(function (f) { return fieldShown(f, v); });
+    var grid = '<div class="form-grid">' +
+      shown.map(function (f) {
+        // A heading across the form; with a term, pointing at that term in the formula above.
+        if (f.kind === 'head') return '<div class="fg-head"' + (f.term ? ' id="cf-h-' + f.term + '"' : '') + '>' + (f.n ? '<span class="fg-n">' + esc(f.n) + '</span>' : '') + '<b>' + esc(f.label) + '</b>' + (f.note ? '<span>' + esc(f.note) + '</span>' : '') + '</div>';
         if (f.kind === 'rate') return '<span class="label">' + esc(f.label) + '</span><div class="cell">' + seg('cf-' + f.k, DATA.rates.tables.employer_rates.rows.map(function (x) { return [String(x), Math.round(x * 100) + '%']; }), v[f.k]) + '</div>';
         if (f.kind === 'choice') return '<span class="label">' + esc(f.label) + '</span><div class="cell">' + seg('cf-' + f.k, f.options, v[f.k]) + '</div>';
         var isMoney = !NOT_MONEY[f.kind];
         return field('cf-' + f.k, esc(f.label), textInput('cf-' + f.k, v[f.k] || '', f.ph || (f.kind === 'age' ? 'e.g. 45' : ''), isMoney || f.kind === 'dec' ? 'decimal' : 'numeric') + sliderHtml(id + '.' + f.k, 'cf-' + f.k, v[f.k] || '', isMoney));
-      }).join('') +
-      '</div><div class="actions"><button type="button" class="btn ghost" data-clear-simple="' + id + '">Clear</button></div>' + calcSources(def.sources) + '</section>' +
+      }).join('') + '</div>';
+    // A calculator with a top strip (the DBD formula) has its fields in a box under it.
+    body.innerHTML = '<div class="calc-layout"><section class="card"><span class="label">' + esc(CALC_BY_ID[id].group) + '</span><h3>' + esc(CALC_BY_ID[id].title) + '</h3>' +
+      '<p class="detail">' + esc(def.intro) + '</p>' +
+      (def.top ? '<div id="cf-top" class="cf-top"></div><div class="assume-box"><span class="label">' + esc(def.boxLabel || 'Assumptions') + '</span>' + grid + '</div>' : grid) +
+      '<div class="actions"><button type="button" class="btn ghost" data-clear-simple="' + id + '">Clear</button></div>' + calcSources(def.sources) + '</section>' +
       '<section class="card results-card"><span class="label">Result</span><div class="results" id="cf-out"></div></section></div>';
-    def.fields.forEach(function (f) {
-      if (f.kind === 'rate' || f.kind === 'choice') return;
+    shown.forEach(function (f) {
+      if (f.kind === 'rate' || f.kind === 'choice' || f.kind === 'head') return;
       $('cf-' + f.k).addEventListener('input', function () {
         state.cf[id][f.k] = this.value;
         if (!NOT_MONEY[f.kind]) echoMoney('cf-' + f.k, this.value);
@@ -2276,10 +2345,13 @@
   }
   // A headline figure that counts towards its new value instead of jumping.
   function tw(key, v) { return '<b class="tw" data-tw="' + key + '" data-v="' + v + '">' + money(v) + '</b>'; }
-  var twShown = {}, twRaf = 0;
+  var twShown = {}, twRaf = 0, twArea = null;
   function countFigures(area) {
     var els = Array.prototype.slice.call(area.querySelectorAll('[data-tw]'));
     els.forEach(function (e) { var k = e.getAttribute('data-tw'); if (twShown[k] == null) twShown[k] = +e.getAttribute('data-v'); e.textContent = money(twShown[k]); });
+    // A redrawn calculator has a new results area: the count already running was for the old one.
+    if (twRaf && twArea !== area) { cancelAnimationFrame(twRaf); twRaf = 0; }
+    twArea = area;
     if (twRaf || typeof requestAnimationFrame === 'undefined') return;
     var last = null, reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var tick = function (now) {
@@ -2294,7 +2366,7 @@
     };
     twRaf = requestAnimationFrame(tick);
     // Background tab: land on the figures.
-    setTimeout(function () { if (twRaf) { cancelAnimationFrame(twRaf); twRaf = 0; area.querySelectorAll('[data-tw]').forEach(function (e) { twShown[e.getAttribute('data-tw')] = +e.getAttribute('data-v'); e.textContent = money(+e.getAttribute('data-v')); }); } }, 600);
+    setTimeout(function () { if (twRaf) { cancelAnimationFrame(twRaf); twRaf = 0; twArea.querySelectorAll('[data-tw]').forEach(function (e) { twShown[e.getAttribute('data-tw')] = +e.getAttribute('data-v'); e.textContent = money(+e.getAttribute('data-v')); }); } }, 600);
   }
   // Slider moves arrive faster than the screen redraws: run the calculator at most once a frame.
   var runPending = null;
@@ -2313,6 +2385,7 @@
     keepCharts($('cf-out'), function () {
       $('cf-out').innerHTML = marks(def.out(raw, r)) + '<div class="actions"><button class="btn" data-main-copy data-copy="' + esc(CALC_BY_ID[id].title + ': ' + plain(def.summary(raw, r))) + '">Copy summary</button></div>';
     });
+    if (def.top && $('cf-top')) $('cf-top').innerHTML = marks(def.top(raw, r));
     def.charts(raw, r);
     countFigures($('cf-out'));
   }
@@ -2454,6 +2527,26 @@
   }
 
   function row(label, value) { return '<div class="row"><span>' + rich(label) + '</span><b>' + value + '</b></div>'; }
+  // The DBD formula written across, from a CompanionCalcs.dbd() result: each term with its value, name and how
+  // it was found. With focus, a term is a button that goes to the box that sets it.
+  function dbFormula(x, focus) {
+    var yrs = function (n) { n = Math.round(n * 100) / 100; return n + (n === 1 ? ' year' : ' years'); };
+    // name: [short label, full name]; the full name shows on pointing.
+    var term = function (val, name, sub, k) {
+      var tag = focus && k ? 'button' : 'span';
+      return '<' + tag + (tag === 'button' ? ' type="button" data-focus="cf-' + k + '" title="Change the ' + esc(name[1]) + '"' : ' title="' + esc(name[1]) + '"') + ' class="fx-term"><b>' + val + '</b><span>' + esc(name[0]) + '</span>' + (sub ? '<i>' + rich(sub) + '</i>' : '') + '</' + tag + '>';
+    };
+    var op = function (o) { return '<span class="fx-op" aria-hidden="true">' + o + '</span>'; };
+    var age = Math.round(x.age * 10) / 10;
+    return '<div class="fx" role="group" aria-label="Defined benefit formula">' +
+      term(money(x.salary), ['Benefit Salary', 'Benefit Salary'], x.pre ? 'three- and five-year, by years' : 'five-year average', 'salary') + op('×') +
+      term(yrs(x.service), ['Benefit Service', 'Benefit Service'], x.pre ? yrs(x.pre) + ' before 2015' : '', 'service') + op('×') +
+      term(pct2(x.lsf), ['LSF', 'Lump Sum Factor'], 'at age ' + age, 'age') + op('×') +
+      term(pct2(x.asf), ['ASF', 'Average Service Fraction'], '', 'asf') + op('×') +
+      term(pct2(x.acf), ['ACF', 'Average Contribution Factor'], focus && x.acfGiven ? 'as entered' : x.reducedYears ? yrs(x.reducedYears) + ' at ' + pct2(x.cf) : '', focus && x.acfGiven ? 'acf' : 'level') +
+      (x.extras ? op('+') + term(money(x.extras), ['Before 2002', 'Extra for service before 2002'], '', 'pre2002') : '') +
+      op('=') + '<span class="fx-term fx-total"><b>' + money(x.db) + '</b><span>Defined benefit</span></span></div>';
+  }
 
   function runDrawdown() {
     var out = $('dd-out'), dd = state.dd;
@@ -2729,8 +2822,16 @@
     if (t.hasAttribute('data-seg') && /^cf-/.test(t.getAttribute('data-seg'))) {
       var sk = t.getAttribute('data-seg').slice(3);
       state.cf[state.calc][sk] = t.getAttribute('data-val');
-      document.querySelectorAll('[data-seg="' + t.getAttribute('data-seg') + '"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
-      runSimple(state.calc); return;
+      document.querySelectorAll('[data-seg="' + t.getAttribute('data-seg') + '"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-val') === t.getAttribute('data-val'))); });
+      // A choice that shows or hides fields redraws the form.
+      if (SIMPLE[state.calc].fields.some(function (f) { return f.show; })) renderSimple($('calc-body'), state.calc); else runSimple(state.calc);
+      return;
+    }
+    // A formula term: to the box that sets it.
+    if (t.hasAttribute('data-focus')) {
+      var fx = $(t.getAttribute('data-focus'));
+      if (fx) { fx.scrollIntoView({ block: 'center', behavior: 'smooth' }); fx.focus({ preventScroll: true }); }
+      return;
     }
     if (t.hasAttribute('data-seg')) {
       setSeg(t.getAttribute('data-seg'), t.getAttribute('data-val'));

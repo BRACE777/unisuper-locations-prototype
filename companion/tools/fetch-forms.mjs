@@ -3,6 +3,8 @@
 //
 // Run:  node companion/tools/fetch-forms.mjs                 (fetches the live page)
 //       node companion/tools/fetch-forms.mjs --file page.html (uses a page saved from a browser)
+//       node companion/tools/fetch-forms.mjs --rebuild        (no fetch: re-merges forms-extra.json into the
+//                                                             forms-page entries already in forms.json)
 //
 // The site sometimes answers scripts with a bot-check page. When that happens this script stops;
 // save https://www.unisuper.com.au/tools-and-learning/forms-and-documents from a browser
@@ -16,8 +18,11 @@ const dataFile = new URL('data/forms.json', root);
 const extraFile = new URL('data/forms-extra.json', root);
 
 const fileArg = process.argv.indexOf('--file');
-let html;
-if (fileArg > 0) {
+const rebuild = process.argv.includes('--rebuild');
+let html = '';
+if (rebuild) {
+  // nothing to fetch
+} else if (fileArg > 0) {
   html = readFileSync(process.argv[fileArg + 1], 'utf8');
 } else {
   const res = await fetch(PAGE, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; forms-finder)' } });
@@ -27,7 +32,7 @@ if (fileArg > 0) {
     writeFileSync(new URL('sources/forms-page.html', root), html);
   }
 }
-if (/Pardon Our Interruption/i.test(html) || !html.includes('Find by topic')) {
+if (!rebuild && (/Pardon Our Interruption/i.test(html) || !html.includes('Find by topic'))) {
   console.error('The site returned its bot-check page, not the forms page. Save the page from a browser and re-run with --file <saved.html>.');
   process.exit(1);
 }
@@ -47,9 +52,12 @@ const forms = [];
 tabStarts.forEach((start, t) => {
   const seg = html.slice(start, tabStarts[t + 1] ?? html.indexOf('Important documents', start));
   const topicsAt = seg.indexOf('Find by topic');
-  const topicChunks = seg.slice(topicsAt).split('class="toggle-header').slice(1);
+  // A tab without topics (For Employers) lists its forms directly: those are read with no topic. Forms that are
+  // also under a topic are matched up with it below.
+  const topicChunks = topicsAt < 0 ? [seg] : seg.slice(topicsAt).split('class="toggle-header').slice(1);
+  if (topicsAt >= 0) topicChunks.push(seg.slice(0, topicsAt));
   for (const chunk of topicChunks) {
-    const topic = text(chunk.match(/field-heading">([\s\S]*?)<\/div>/)?.[1] ?? '');
+    const topic = chunk.includes('field-heading') ? text(chunk.match(/field-heading">([\s\S]*?)<\/div>/)?.[1] ?? '') : '';
     for (const item of chunk.split('class="component popular-item').slice(1)) {
       const title = text(item.match(/field-title">([\s\S]*?)<\/div>/)?.[1] ?? '');
       if (!title) continue;
@@ -73,6 +81,7 @@ tabStarts.forEach((start, t) => {
         pdf_size: size,
         online: online[0]?.url ?? null,
         online_label: online[0]?.label ?? null,
+        listed: PAGE,
       });
     }
   }
@@ -84,10 +93,13 @@ for (const f of forms) {
   const key = f.pdf ?? f.online ?? f.id;
   const seen = byId.get(key);
   if (seen) {
-    if (!seen.topics.includes(f.topic)) seen.topics.push(f.topic);
-  } else byId.set(key, { ...f, topics: [f.topic] });
+    if (f.topic && !seen.topics.includes(f.topic)) seen.topics.push(f.topic);
+  } else byId.set(key, { ...f, topics: f.topic ? [f.topic] : [] });
 }
 let merged = [...byId.values()].map(({ topic, ...f }) => f);
+const previousForms = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')).forms : [];
+// --rebuild: the forms-page entries already in forms.json stand in for the page.
+if (rebuild) merged = previousForms.filter((f) => f.site_tab).map((f) => ({ ...f, listed: PAGE }));
 
 // Ensure unique ids after de-duplication.
 const used = new Set();
@@ -105,7 +117,7 @@ for (const f of merged) {
 }
 merged = merged.concat(extra.manual ?? []);
 
-const previous = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')).forms : [];
+const previous = previousForms;
 const prevIds = new Set(previous.map((f) => f.id));
 const nowIds = new Set(merged.map((f) => f.id));
 const added = merged.filter((f) => !prevIds.has(f.id)).map((f) => f.id);

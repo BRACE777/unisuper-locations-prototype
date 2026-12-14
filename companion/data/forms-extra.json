@@ -69,7 +69,13 @@
       ]
     },
     "super-request-family-law-information": {
-      "keywords": "family law separation divorce split information request"
+      "keywords": "family law separation divorce split information request",
+      "form_quotes": [
+        {
+          "doc": "form:super-request-family-law-information",
+          "quote": "This form is also known as a Form 6 Declaration"
+        }
+      ]
     },
     "super-change-your-personal-details": {
       "keywords": "change details address name email phone tfn non-binding nomination",
@@ -169,7 +175,13 @@
       ]
     },
     "super-change-default-member-contributions": {
-      "keywords": "member contributions default rate dbd accumulation 2 change"
+      "keywords": "member contributions default rate dbd accumulation 2 change",
+      "form_quotes": [
+        {
+          "doc": "form:super-change-default-member-contributions",
+          "quote": "If you’re a DBD member, you can reduce your default member contributions to the levels outlined in the following tables."
+        }
+      ]
     },
     "super-notice-of-intent-to-claim-a-tax-deduction": {
       "keywords": "noi notice of intent tax deduction personal contribution claim vary s290",
@@ -221,13 +233,35 @@
       ]
     },
     "super-opt-into-the-defined-benefit-division": {
-      "keywords": "dbd opt in defined benefit"
+      "keywords": "dbd opt in defined benefit",
+      "form_quotes": [
+        {
+          "doc": "form:super-opt-into-the-defined-benefit-division",
+          "quote": "Please use this form if you wish to opt in to Defined Benefit Division (DBD) membership from Accumulation 1 and you meet all the eligibility criteria."
+        }
+      ]
     },
     "super-transfer-from-dbd-to-accumulation-2": {
-      "keywords": "dbd accumulation 2 transfer defined benefit"
+      "keywords": "dbd accumulation 2 transfer defined benefit",
+      "form_quotes": [
+        {
+          "doc": "form:super-transfer-from-dbd-to-accumulation-2",
+          "quote": "As a Defined Benefit Division (DBD) member, you have two years from the date you joined the DBD to choose to stay a DBD member or transfer to Accumulation 2."
+        }
+      ],
+      "requirements": [
+        "Within two years of joining the DBD.",
+        "The move is irrevocable: no return to the DBD later."
+      ]
     },
     "super-keep-your-low-balance-account-active": {
-      "keywords": "inactive low balance 16 months ato keep account active"
+      "keywords": "inactive low balance 16 months ato keep account active",
+      "form_quotes": [
+        {
+          "doc": "form:super-keep-your-low-balance-account-active",
+          "quote": "Use this form if you have an inactive low-balance account and want to remain at UniSuper."
+        }
+      ]
     },
     "super-nominate-unisuper-as-your-super-fund": {
       "keywords": "choice of fund nominate employer sg stapled",
@@ -241,7 +275,13 @@
       }
     },
     "super-download-a-trustee-compliance-letter": {
-      "keywords": "compliance letter employer complying fund"
+      "keywords": "compliance letter employer complying fund",
+      "form_quotes": [
+        {
+          "doc": "form:super-download-a-trustee-compliance-letter",
+          "quote": "The Fund is a complying superannuation fund and a resident regulated superannuation fund"
+        }
+      ]
     },
     "super-manage-your-investment-choices": {
       "keywords": "switch investment option future contributions strategy rollover strategy move to cash change",
@@ -337,7 +377,13 @@
       "account_source": {
         "doc": "flexi",
         "quote": "Log in to your account and select the `Your payments' option from the `pension payments' tab menu."
-      }
+      },
+      "form_quotes": [
+        {
+          "doc": "form:pension-change-your-personal-details-or-pension-payments",
+          "quote": "Use this form to update your personal details, update a non-binding beneficiary or to make changes to your income payments."
+        }
+      ]
     },
     "pension-change-your-bank-account-details": {
       "keywords": "bank account pension change bsb",
@@ -365,6 +411,12 @@
         "Not available for BIS pensions.",
         "Overrides other nominations on that pension.",
         "May affect Centrelink assessment: suggest advice."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:pension-nominate-a-reversionary-beneficiary",
+          "quote": "Your nominated reversionary beneficiary must be an eligible dependant at the date of your death."
+        }
       ]
     },
     "pension-manage-your-investment-choices": {
@@ -372,10 +424,22 @@
       "account_path": {
         "path": "Investment details, Switch investments",
         "verified": false
-      }
+      },
+      "form_quotes": [
+        {
+          "doc": "form:pension-manage-your-investment-choices",
+          "quote": "Applications made on this Investment choice form only apply to the account you nominate in Section 1."
+        }
+      ]
     },
     "pension-rollover-your-flexi-pension": {
-      "keywords": "pension rollover transfer out another fund"
+      "keywords": "pension rollover transfer out another fund",
+      "form_quotes": [
+        {
+          "doc": "form:pension-rollover-your-flexi-pension",
+          "quote": "Use this form to rollover all or part of your UniSuper Flexi Pension account to another complying super fund, including self-managed super funds (SMSFs)."
+        }
+      ]
     },
     "pension-transfer-your-flexi-pension-to-a-super-account": {
       "keywords": "close pension transfer back to super accumulation",
@@ -393,16 +457,34 @@
       "requirements": [
         "Requires health evidence.",
         "Can be done by phone: a consultant can call the member."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-apply-for-cover",
+          "quote": "If you apply for and receive insurance cover using this form, you will not later receive default cover if otherwise eligible."
+        }
       ]
     },
     "insurance-accumulation-1-changing-your-default-insurance-cover": {
       "keywords": "opt out default cover opt in early income protection 180 days convert fixed",
       "requirements": [
         "Used to opt out, start default cover early, apply for Income Protection, or convert unitised cover to fixed."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-accumulation-1-changing-your-default-insurance-cover",
+          "quote": "Use this form to change your default insurance cover if you have joined UniSuper through an eligible UniSuper employer and have commenced employment with them in the last 180 days."
+        }
       ]
     },
     "insurance-top-up-your-cover": {
-      "keywords": "top-up additional default cover 10 units"
+      "keywords": "top-up additional default cover 10 units dbd defined benefit",
+      "form_quotes": [
+        {
+          "doc": "form:insurance-top-up-your-cover",
+          "quote": "you want to apply for up to 10 extra units of top-up cover without having to provide evidence of health to the Insurer."
+        }
+      ]
     },
     "insurance-change-your-insurance-cover": {
       "keywords": "change reduce cancel cover",
@@ -412,31 +494,46 @@
       },
       "requirements": [
         "Cover can also be cancelled by phone on 1800 331 685."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-change-your-insurance-cover",
+          "quote": "If you have Death and TPD cover, and cancel only the Death cover, then you will continue to have TPD-only cover."
+        }
       ]
     },
     "insurance-convert-between-fixed-and-unitised-cover": {
-      "keywords": "fixed cover unitised convert"
-    },
-    "insurance-apply-for-the-new-professional-classification": {
-      "keywords": "professional occupation classification rating factor 0.88",
-      "requirements": [
-        "Degree or five years as a manager, 90% office-based, and income of at least $130,000."
+      "keywords": "fixed cover unitised convert",
+      "form_quotes": [
+        {
+          "doc": "form:insurance-convert-between-fixed-and-unitised-cover",
+          "quote": "convert your current unitised Death and/or Total and Permanent Disablement (TPD) cover to fixed cover"
+        }
       ]
-    },
-    "insurance-update-your-current-occupation-classification-pa-members-only": {
-      "keywords": "occupation classification update personal account"
     },
     "insurance-elect-to-keep-your-insurance-cover": {
       "keywords": "keep cover inactive 16 months protecting your super",
       "account_path": {
         "path": "Insurance, Keep my insurance",
         "verified": false
-      }
+      },
+      "form_quotes": [
+        {
+          "doc": "form:insurance-elect-to-keep-your-insurance-cover",
+          "quote": "Complete this form if you want to keep your insurance while you’re not receiving regular super contributions."
+        }
+      ]
     },
     "insurance-reinstate-your-cover": {
       "keywords": "reinstate restart cover stopped 90 days",
       "requirements": [
         "Apply within 90 days of cover stopping."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-reinstate-your-cover",
+          "quote": "If your application to reinstate cover is accepted, your cover will be reinstated from the date it ceased and treated like it had never been cancelled."
+        }
       ]
     },
     "insurance-increase-your-cover-after-a-life-event": {
@@ -448,7 +545,7 @@
       "form_quotes": [
         {
           "doc": "form:insurance-increase-your-cover-after-a-life-event",
-          "quote": "If the Insurer accepts your Life Events cover application, a pre-existing condition exclusion will apply for a minimum of 24 months after your Life Events cover starts."
+          "quote": "If my application for Life Events cover is accepted, a pre-existing condition (PEC) exclusion will apply for a minimum of 24 months after my Life Events cover starts."
         }
       ]
     },
@@ -460,6 +557,81 @@
       },
       "requirements": [
         "Under age 65."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-transfer-your-cover",
+          "quote": "If your application to transfer cover is successful, it will constitute an election to keep your insurance cover, even if you’re not receiving regular contributions into your account."
+        }
+      ]
+    },
+    "pension-term-allocated-pension-withdrawal": {
+      "keywords": "tap term allocated pension legacy commute commutation exit rollover withdraw",
+      "form_quotes": [
+        {
+          "doc": "form:pension-term-allocated-pension-withdrawal",
+          "quote": "The law only allows for full commutations to be made."
+        }
+      ],
+      "requirements": [
+        "Full commutation only: to another retirement income stream, a super account, or a lump sum."
+      ]
+    },
+    "insurance-update-your-occupation-classification": {
+      "keywords": "occupation classification professional white collar rating factor premium dbd accumulation",
+      "requirements": [
+        "Accumulation 1, Accumulation 2 and DBD: Professional or White Collar. White Collar unless they apply for and meet all the Professional criteria."
+      ],
+      "form_quotes": [
+        {
+          "doc": "form:insurance-update-your-occupation-classification",
+          "quote": "For Accumulation 1, Accumulation 2 and Defined Benefit Division (DBD) members, Professional and White Collar classifications apply."
+        }
+      ]
+    },
+    "employer-reclassify-or-refund-contributions": {
+      "keywords": "employer clearing house contribution error reclassify refund wrong fund overpaid",
+      "form_quotes": [
+        {
+          "doc": "form:employer-reclassify-or-refund-contributions",
+          "quote": "UniSuper’s Trustee can only provide a reclassification or refund where it’s satisfied the payment was allocated in error, and UniSuper still holds the contribution."
+        }
+      ]
+    },
+    "employer-contribution-error-guide-for-employers": {
+      "keywords": "employer contribution error guide notification",
+      "form_quotes": [
+        {
+          "doc": "form:employer-contribution-error-guide-for-employers",
+          "quote": "Use this guide if you’re an employer who’s made a contribution to UniSuper and you’ve received notification of an error."
+        }
+      ]
+    },
+    "employer-nominate-eft-details-for-refunds": {
+      "keywords": "employer eft bank refund financial institution",
+      "form_quotes": [
+        {
+          "doc": "form:employer-nominate-eft-details-for-refunds",
+          "quote": "Use this form to nominate the financial institution details to receive money that UniSuper is required to refund to your organisation in future."
+        }
+      ]
+    },
+    "employer-download-a-benefit-certificate": {
+      "keywords": "employer benefit certificate actuary defined benefit dbd superannuation guarantee sg",
+      "form_quotes": [
+        {
+          "doc": "form:employer-download-a-benefit-certificate",
+          "quote": "This certificate has been prepared at the request of UniSuper Ltd, the trustee of UniSuper, pursuant to Section 10 of the Act."
+        }
+      ]
+    },
+    "employer-download-a-funding-and-solvency-certificate": {
+      "keywords": "employer funding solvency certificate actuary defined benefit dbd regulation 9.09",
+      "form_quotes": [
+        {
+          "doc": "form:employer-download-a-funding-and-solvency-certificate",
+          "quote": "requires the Trustee of a defined benefit fund to obtain a funding and solvency certificate from an actuary"
+        }
       ]
     }
   },
@@ -496,7 +668,8 @@
           "doc": "form:pension-apply-retirement-ttr",
           "quote": "You must lodge a notice of intent to claim or vary a deduction for personal super contributions and receive an acknowledgement from your super fund before you apply."
         }
-      ]
+      ],
+      "listed": "https://www.unisuper.com.au/tools-and-learning/product-disclosure-statements"
     },
     {
       "id": "pension-apply-bis",
@@ -515,7 +688,116 @@
       "pds": {
         "doc": "flexi",
         "quote": "You can only start a BIS Flexi Pension if you're entitled to receive a super death benefit and you're the spouse of the deceased."
-      }
+      },
+      "listed": "https://www.unisuper.com.au/tools-and-learning/product-disclosure-statements"
+    },
+    {
+      "id": "pension-apply-dbip",
+      "title": "Start a Defined Benefit Indexed Pension (DBIP)",
+      "group": "Pension",
+      "site_tab": null,
+      "topics": [
+        "Start a pension",
+        "Defined Benefit Division"
+      ],
+      "summary": "DBD members who joined before 1 July 1998. The application is printed at the back of the Defined Benefit Indexed Pension PDS.",
+      "pdf": "https://www.unisuper.com.au/-/media/files/pds/pensions/defined-benefit-indexed-pension/defined-benefit-indexed-pension-pds.pdf",
+      "pdf_pages": [
+        23,
+        27
+      ],
+      "pdf_name": "Defined Benefit Indexed Pension application (in the DBIP PDS, pages 23–27)",
+      "say": "unisuper.com.au/pds",
+      "where": "In the Defined Benefit Indexed Pension PDS, pages 23–27, on the Product Disclosure Statements page. Not on the forms page.",
+      "listed": "https://www.unisuper.com.au/tools-and-learning/product-disclosure-statements",
+      "keywords": "dbip defined benefit indexed pension apply application start dbd division a b lifetime",
+      "requirements": [
+        "A current DBD member who joined UniSuper before 1 July 1998, with continuous DBD membership since.",
+        "Starting it ends DBD membership; the rest of the defined benefit component goes to an accumulation account."
+      ],
+      "pds": {
+        "doc": "dbip",
+        "quote": "To be eligible, you must be a current Defined Benefit Division (DBD) member who joined UniSuper before 1 July 1998 and has maintained continuous DBD membership since."
+      },
+      "form_quotes": [
+        {
+          "doc": "form:pension-apply-dbip",
+          "quote": "When you start a DBIP, you’ll cease to be a DBD member."
+        }
+      ]
+    },
+    {
+      "id": "pension-apply-lifetime-income",
+      "title": "Start a Lifetime Income account",
+      "group": "Pension",
+      "site_tab": null,
+      "topics": [
+        "Start a pension"
+      ],
+      "summary": "Single Life or Joint Life. The application is printed at the back of the Lifetime Income PDS; a quote first is recommended (1800 331 685).",
+      "pdf": "https://www.unisuper.com.au/-/media/files/pds/pensions/lifetime-income/lifetime-income-pds.pdf",
+      "pdf_pages": [
+        17,
+        24
+      ],
+      "pdf_name": "Lifetime Income application (in the Lifetime Income PDS, pages 17–24)",
+      "say": "unisuper.com.au/pds",
+      "where": "In the Lifetime Income PDS, pages 17–24, on the Product Disclosure Statements page. Not on the forms page.",
+      "listed": "https://www.unisuper.com.au/tools-and-learning/product-disclosure-statements",
+      "keywords": "lifetime income annuity single life joint life apply application start quote",
+      "form_quotes": [
+        {
+          "doc": "form:pension-apply-lifetime-income",
+          "quote": "Use this form to apply for a Lifetime Income account - Single Life or Joint Life."
+        }
+      ],
+      "requirements": [
+        "A quote first is recommended: 1800 331 685.",
+        "Lodge any notice of intent, and get the acknowledgement, before applying."
+      ]
+    },
+    {
+      "id": "super-tax-file-number-collection",
+      "title": "Provide a tax file number",
+      "group": "Super",
+      "site_tab": null,
+      "topics": [
+        "Account"
+      ],
+      "summary": "For super accounts. Not for starting a pension: that needs the ATO Tax file number declaration.",
+      "pdf": "https://www.unisuper.com.au/-/media/files/forms/change-details-and-manage-account/tax-file-number-collection-form.pdf",
+      "pdf_name": "Tax File Number Collection form",
+      "pdf_size": "78 KB",
+      "where": "On the How your super is taxed page. Not on the forms page.",
+      "listed": "https://www.unisuper.com.au/super/grow-your-super/how-your-super-is-taxed",
+      "keywords": "tfn tax file number provide collection no tfn tax after-tax contributions",
+      "form_quotes": [
+        {
+          "doc": "form:super-tax-file-number-collection",
+          "quote": "If you’re commencing a pension please don’t use this form."
+        }
+      ]
+    },
+    {
+      "id": "super-acc1-change-default-options",
+      "title": "Change your default options (Accumulation 1)",
+      "group": "Super",
+      "site_tab": null,
+      "topics": [
+        "Account"
+      ],
+      "summary": "New Accumulation 1 members: TFN, investment choice, opting out of default Death and TPD, and more. Returned to UniSuper, not the employer.",
+      "pdf": "https://www.unisuper.com.au/-/media/files/forms/default-options/changing-your-default-options-form-accumulation-1.pdf",
+      "pdf_name": "Changing your default options - Accumulation 1 form",
+      "where": "On the How insurance through super works page. Not on the forms page.",
+      "listed": "https://www.unisuper.com.au/insurance/how-insurance-through-super-works",
+      "keywords": "accumulation 1 default options new member tfn investment opt out default cover",
+      "form_quotes": [
+        {
+          "doc": "form:super-acc1-change-default-options",
+          "quote": "If you’d prefer to use this form, please return it directly to UniSuper (not your employer)."
+        }
+      ]
     },
     {
       "id": "manual-personal-account-join",
@@ -533,7 +815,8 @@
       "pds": {
         "doc": "hsw",
         "quote": "Complete an application online at unisuper.com.au/join"
-      }
+      },
+      "listed": "https://www.unisuper.com.au/super/products/personal-account"
     },
     {
       "id": "manual-death-benefit-claim",
@@ -558,7 +841,8 @@
         "late partner",
         "passed away",
         "death claim"
-      ]
+      ],
+      "listed": "https://www.unisuper.com.au/insurance/make-a-claim"
     },
     {
       "id": "manual-insurance-claim",
@@ -575,7 +859,8 @@
       "pds": {
         "doc": "hsw",
         "quote": "To make a claim, you or your beneficiaries will need to call us on 1800 825 246 (1800 UCLAIM)"
-      }
+      },
+      "listed": "https://www.unisuper.com.au/insurance/make-a-claim"
     },
     {
       "id": "manual-complaint",
@@ -594,7 +879,8 @@
       "pds": {
         "doc": "flexi",
         "quote": "Online form or chat service accessible at unisuper.com.au/ complaints."
-      }
+      },
+      "listed": "https://www.unisuper.com.au/contact-us/complaints"
     },
     {
       "id": "ato-tfn-declaration",
